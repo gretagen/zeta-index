@@ -1,23 +1,25 @@
--- zeta.recipe — Zeta package manager 2.1: HEAD as of 2026-11-21
--- (d4a6192 — faster updates; e1d0bbe — base generation protected
--- from deletion). Carries the earlier rooted-system-ops + atomic-
--- transcendence + precise-listing work (ldconfig -r for non-host
--- roots — plain ldconfig had only ever rewritten the host cache,
--- leaving deployed trees with the stale cache shipped inside the
--- glibc payload; plus the missing top-level etc/ld.so.conf whose
--- include makes ld.so.conf.d snippets visible; desktop/icon caches
--- rooted, gdk-pixbuf chrooted — host branch unchanged). Built from
--- the exact commit on main. Payload mirrors the previous package:
--- launcher + entry point + library tree; the launcher resolves
--- zeta.lua relative to itself, so staged runs work for the -Help
--- smoke test.
+-- zeta.recipe — Zeta package manager 2.2: HEAD as of 2026-11-28
+-- (25bd114 — quote-style pass + timings for -Provide/-ReProvide/
+-- -LocalProvide/-Provide solve; f61d031 — dead code removal;
+-- d4a6192 — faster updates). The launcher now prefers LuaJIT when
+-- installed (ZETA_LUA forces one), falling back to plain lua.
+-- Carries the earlier rooted-system-ops + atomic-transcendence +
+-- precise-listing work (ldconfig -r for non-host roots — plain
+-- ldconfig had only ever rewritten the host cache, leaving deployed
+-- trees with the stale cache shipped inside the glibc payload; plus
+-- the missing top-level etc/ld.so.conf whose include makes
+-- ld.so.conf.d snippets visible; desktop/icon caches rooted,
+-- gdk-pixbuf chrooted — host branch unchanged). Built from the exact
+-- commit on main. Payload mirrors the previous package: launcher +
+-- entry point + library tree; the launcher resolves zeta.lua
+-- relative to itself, so staged runs work for the -Help smoke test.
 
 return {
   name           = "zeta",
-  version        = "2.1",
+  version        = "2.2",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/d4a6192e71644d7cdeb9bc0ecbb408a57079337c.tar.gz",
-  sha256         = "8027982f262b4bd7d11ecb337d7d2ca778c351752249e46ab69961ad5a0db33f",
+  url            = "https://github.com/gretagen/ZETA/archive/25bd114079f7a9c10aee759941470d48b2a18261.tar.gz",
+  sha256         = "408d8ceb981fdf6fcd8dc0ae0731685d4c9eac782ede7848f62060b6095b7c91",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
