@@ -1,8 +1,10 @@
--- zeta.recipe — Zeta package manager 2.2: HEAD as of 2026-11-28
--- (25bd114 — quote-style pass + timings for -Provide/-ReProvide/
--- -LocalProvide/-Provide solve; f61d031 — dead code removal;
--- d4a6192 — faster updates). The launcher now prefers LuaJIT when
--- installed (ZETA_LUA forces one), falling back to plain lua.
+-- zeta.recipe — Zeta package manager 2.3: HEAD as of 2026-12-02
+-- (4c51aa1 — timing receipt layered into the finish() path: the
+-- phase-timing report now prints before the success quote, and only
+-- on success; 25bd114 — quote-style pass + timings for -Provide/
+-- -ReProvide/-LocalProvide/-Provide solve; f61d031 — dead code
+-- removal; d4a6192 — faster updates). The launcher prefers LuaJIT
+-- when installed (ZETA_LUA forces one), falling back to plain lua.
 -- Carries the earlier rooted-system-ops + atomic-transcendence +
 -- precise-listing work (ldconfig -r for non-host roots — plain
 -- ldconfig had only ever rewritten the host cache, leaving deployed
@@ -16,10 +18,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.2",
+  version        = "2.3",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/25bd114079f7a9c10aee759941470d48b2a18261.tar.gz",
-  sha256         = "408d8ceb981fdf6fcd8dc0ae0731685d4c9eac782ede7848f62060b6095b7c91",
+  url            = "https://github.com/gretagen/ZETA/archive/4c51aa125cf7e51cb03e367f98b72e41851c4bd3.tar.gz",
+  sha256         = "dfc7ca1ca2c6962f58f060f77c860dae23a84461ae2af26bd1b9285bc52b5bb2",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
