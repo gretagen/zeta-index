@@ -1,9 +1,9 @@
 return {
   name    = "zeta",
-  version = "2.3",
+  version = "2.4",
   summary = "Zeta package manager for Haliade system",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/zeta/zeta-2.3.tar.gz",
-  sha256  = "4a2291b2cc0ce87465a633d7c900f225bf22ce4c040a1b831db963d345a7f141",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/zeta/zeta-2.4.tar.gz",
+  sha256  = "dc0e70ce248d53f4d627ccbe54d78e2ce8693caab04ee05c3d83c839c0955010",
   deps    = { "lua", "patchelf", "desktop-file-utils" },
   archive = { strip = 1 },
   test    = function(p)

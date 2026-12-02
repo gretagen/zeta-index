@@ -1,9 +1,13 @@
--- zeta.recipe — Zeta package manager 2.3: HEAD as of 2026-12-02
--- (4c51aa1 — timing receipt layered into the finish() path: the
--- phase-timing report now prints before the success quote, and only
--- on success; 25bd114 — quote-style pass + timings for -Provide/
--- -ReProvide/-LocalProvide/-Provide solve; f61d031 — dead code
--- removal; d4a6192 — faster updates). The launcher prefers LuaJIT
+-- zeta.recipe — Zeta package manager 2.4: HEAD as of 2026-12-02
+-- (3fcf3ac — bugfix: the duplicate timing-receipt block in zeta.lua
+-- is gone; after 4c51aa1 layered the receipt into finish(), the old
+-- top-level TIMED_COMMANDS block printed it a second time — the
+-- receipt now comes only from finish(); 4c51aa1 — timing receipt
+-- layered into the finish() path: the phase-timing report now
+-- prints before the success quote, and only on success; 25bd114 —
+-- quote-style pass + timings for -Provide/-ReProvide/-LocalProvide/
+-- -Provide solve; f61d031 — dead code removal; d4a6192 — faster
+-- updates). The launcher prefers LuaJIT
 -- when installed (ZETA_LUA forces one), falling back to plain lua.
 -- Carries the earlier rooted-system-ops + atomic-transcendence +
 -- precise-listing work (ldconfig -r for non-host roots — plain
@@ -18,10 +22,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.3",
+  version        = "2.4",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/4c51aa125cf7e51cb03e367f98b72e41851c4bd3.tar.gz",
-  sha256         = "dfc7ca1ca2c6962f58f060f77c860dae23a84461ae2af26bd1b9285bc52b5bb2",
+  url            = "https://github.com/gretagen/ZETA/archive/3fcf3ac2b214ea411e684a41acd44817c4575b31.tar.gz",
+  sha256         = "6a1acb7534ab4a0ef4a996d36c9fbf1c9de37ea4269f4aeb7b06eb01d14f5dfd",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
