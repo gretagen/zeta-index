@@ -1,0 +1,31 @@
+-- kakoune.recipe — 2026.05.21: modal code editor (github.com/mawww/
+-- kakoune, latest tag). Plain POSIX make, and unusually lean: no
+-- external libraries at all — kakoune does its own terminal handling
+-- (zero curses/terminfo references), so deps are just glibc + the gcc
+-- runtime (C++2b against the indexed gcc). The github tarball carries
+-- neither a .version file nor git metadata, so the release version is
+-- passed to make on the command line (it compiles into src/.version.cc
+-- and surfaces via `kak -version`). Upstream's headless test suite
+-- (test/run — drives src/kak through a json-ui fifo, no TTY needed)
+-- runs in the build script. Install: PREFIX=/usr, standard
+-- bin + libexec/kak + share/kak + share/doc/kak + man layout.
+
+return {
+  name         = "kakoune",
+  version      = "2026.05.21",
+  summary      = "Modal code editor focused on efficiency",
+  url          = "https://github.com/mawww/kakoune/archive/refs/tags/v2026.05.21.tar.gz",
+  sha256       = "7ef778bd199e05977841e6f69aad2bee6cd58fb23b0e4bc265d012d42de17580",
+  deps         = { "glibc", "gcc" },
+  build_system = "custom",
+  build_script = "build-kakoune.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/kak"
+    -- relative symlink must resolve inside the staged tree
+    .. " && test -e ${DESTDIR}/usr/libexec/kak/kak"
+    .. " && test -f ${DESTDIR}/usr/share/kak/kakrc"
+    .. " && test -d ${DESTDIR}/usr/share/kak/rc"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/kak.1.gz"
+    .. " && test -f ${DESTDIR}/usr/share/doc/kak/README.asciidoc"
+    -- proves the version override landed in the compiled binary
+    .. " && ${DESTDIR}/usr/bin/kak -version | grep -q '2026.05.21'",
+}
