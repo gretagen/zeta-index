@@ -720,6 +720,7 @@ return {
   { name = "lmdb", version = "0.9.35", summary = "Symas Lightning Memory-Mapped Database" },
   { name = "lsd", version = "1.2.0", summary = "A ls replacement with colors and icons (Rust binary)" },
   { name = "lua", version = "5.5.1-2", summary = "Lua 5.5 shared library (liblua) for embedding" },
+  { name = "lua-filesystem", version = "1.9.0", summary = "luafilesystem (lfs) C module for LuaJIT/Lua 5.1" },
   { name = "lua51", version = "5.1.5", summary = "Lua 5.1 interpreter library" },
   { name = "lua54", version = "5.4.9", summary = "Powerful lightweight programming language designed for extending applications" },
   { name = "luajit", version = "2.1.1785763465", summary = "Just-in-time compiler and drop-in replacement for Lua 5.1" },
