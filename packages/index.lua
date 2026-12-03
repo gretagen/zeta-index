@@ -724,6 +724,7 @@ return {
   { name = "lua51", version = "5.1.5", summary = "Lua 5.1 interpreter library" },
   { name = "lua54", version = "5.4.9", summary = "Powerful lightweight programming language designed for extending applications" },
   { name = "luajit", version = "2.1.1785763465", summary = "Just-in-time compiler and drop-in replacement for Lua 5.1" },
+  { name = "luakit", version = "2.4.0", summary = "Customizable webkit web browser" },
   { name = "luv", version = "1.52.1-0", summary = "libuv bindings for LuaJIT" },
   { name = "lxappearance", version = "0.6.4", summary = "LXDE GTK theme switcher" },
   { name = "lxappearance-obconf", version = "0.2.4", summary = "Openbox theme plugin for lxappearance (Arch binary)" },

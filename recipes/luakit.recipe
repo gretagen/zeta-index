@@ -1,0 +1,34 @@
+-- luakit.recipe — 2.4.0: highly customizable webkit browser
+-- (github.com/luakit/luakit, latest release tag 2.4.0). Plain make
+-- over pkg-config: gtk+-3.0 + webkit2gtk-4.1 + javascriptcoregtk-4.1
+-- (both ship with the indexed webkit2gtk-4.1) + sqlite3 + luajit —
+-- USE_LUAJIT defaults to 1, matching the indexed luajit, which is
+-- also the LUA_BIN used by the token generator and the apidoc
+-- docgen (both pure lua, no external tools). VERSION=2.4.0 is passed
+-- on the command line: getversion.sh's export-subst hash from the
+-- github archive would otherwise leak a commit hash into -V. Install
+-- layout: /usr/bin/luakit, /usr/lib/luakit/luakit.so,
+-- /usr/share/luakit/{lib,doc,resources}, system config under
+-- /etc/xdg/luakit (XDGPREFIX default, baked into buildopts.h).
+-- Upstream run-tests is skipped: it drives a real webkit view and
+-- needs a display the build sandbox doesn't have.
+
+return {
+  name         = "luakit",
+  version      = "2.4.0",
+  summary      = "Customizable webkit web browser",
+  url          = "https://github.com/luakit/luakit/archive/refs/tags/2.4.0.tar.gz",
+  sha256       = "65f73939db561de21bba735bdf92c2b32d28c6610e3d114d1420a8477d531802",
+  deps         = { "glibc", "gtk3", "webkit2gtk-4.1", "luajit", "sqlite",
+                   "lua-filesystem" },
+  build_system = "custom",
+  build_script = "build-luakit.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/luakit"
+    .. " && test -f ${DESTDIR}/usr/lib/luakit/luakit.so"
+    .. " && test -f ${DESTDIR}/usr/share/luakit/lib/lousy/init.lua"
+    .. " && test -f ${DESTDIR}/etc/xdg/luakit/rc.lua"
+    .. " && test -f ${DESTDIR}/usr/share/applications/luakit.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/luakit.1"
+    -- version override must land in the binary (not the archive hash)
+    .. " && ${DESTDIR}/usr/bin/luakit -V | grep -q 'luakit 2.4.0'",
+}
