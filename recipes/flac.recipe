@@ -1,0 +1,30 @@
+-- flac 1.5.0: Free Lossless Audio Codec, lib + flac CLI.
+-- Replaces the old pre-recipes payload: it shipped only 6 .so files
+-- (no headers, no flac.pc, no CLI), so nothing could build against
+-- flac (gst-plugins-good's ext/flac disabled itself on the missing
+-- pc). Source = official release asset (pre-generated build files).
+-- CMake with the host quirks: force libdir=lib (GNUInstallDirs
+-- defaults to lib64 here) and BUILD_SHARED_LIBS=ON (flac defaults to
+-- static). WITH_OGG=OFF: ogg-FLAC needs libogg, which nobody has
+-- installed, and native FLAC is what matters. BUILD_TESTING=OFF
+-- keeps the test suite (needs ctest deps) out of the build.
+-- The old manifest's version ("11.0.0") was not an upstream
+-- version, so this is the first honest one.
+
+return {
+  name         = "flac",
+  version      = "1.5.0",
+  summary      = "Free Lossless Audio Codec library and tools",
+  url          = "https://github.com/xiph/flac/releases/download/1.5.0/flac-1.5.0.tar.xz",
+  sha256       = "f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920",
+  deps         = { "glibc", "gcc", "libz" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_SHARED_LIBS=ON",
+                     "-DBUILD_TESTING=OFF",
+                     "-DWITH_OGG=OFF" },
+  test         = "test -x ${DESTDIR}/usr/bin/flac"
+    .. " && ${DESTDIR}/usr/bin/flac --version | grep -q '1.5.0'"
+    .. " && grep -q 'Version: 1.5.0' ${DESTDIR}/usr/lib/pkgconfig/flac.pc"
+    .. " && test -f ${DESTDIR}/usr/include/FLAC/format.h",
+}

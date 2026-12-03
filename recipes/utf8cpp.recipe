@@ -1,0 +1,25 @@
+-- utf8cpp 4.2.1: header-only UTF-8 decoder/validator (C++).
+-- Ported on demand: taglib 2.x looks for utf8cpp (config package,
+-- with a plain find_path fallback for utf8.h under an utf8cpp/
+-- dir); nothing on the host provided it, so taglib 2.3.2 wouldn't
+-- configure. Header-only payload: just the include tree plus the
+-- cmake package config (which also satisfies the config-mode
+-- lookup). No runtime deps: nothing in the payload is an ELF.
+
+return {
+  name         = "utf8cpp",
+  version      = "4.2.1",
+  summary      = "Header-only UTF-8 library for C++",
+  -- relative url: the tarball sits alongside the recipe (tinfo pattern);
+  -- the github archive URL started 404'ing after the source was fetched
+  url          = "utf8cpp-4.2.1.tar.gz",
+  sha256       = "6d6a5493a111884cc085ee31babfe6d9960c8fb08fc80a64852eaeea8323dbc1",
+  deps         = {},
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF" },
+  test         = "test -f ${DESTDIR}/usr/include/utf8cpp/utf8.h"
+    -- utf8cpp installs its config to share/utf8cpp/cmake/ (cmake's
+    -- config-mode search includes <prefix>/share/<name>/cmake/)
+    .. " && test -f ${DESTDIR}/usr/share/utf8cpp/cmake/utf8cppConfig.cmake",
+}
