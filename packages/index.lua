@@ -824,6 +824,7 @@ return {
   { name = "nmap", version = "7.991", summary = "Network exploration and security auditing tool (includes ncat, nping)" },
   { name = "nnn", version = "5.3", summary = "Terminal file manager" },
   { name = "noctalia", version = "5.3.0", summary = "A sleek, customizable desktop shell crafted for Wayland." },
+  { name = "nodejs", version = "26.14.0", summary = "Node.js LTS runtime with npm" },
   { name = "notepad++", version = "8.9.8", summary = "Notepad++ text editor for Windows (via Wine)" },
   { name = "noto-fonts-cjk", version = "2.004", summary = "Noto CJK fonts (meta: Sans 2.004 + Serif 2.003)" },
   { name = "noto-fonts-cjk-sans", version = "2.004", summary = "Noto Sans CJK fonts (TTC, all weights, upstream release zip)" },

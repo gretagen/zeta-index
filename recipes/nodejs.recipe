@@ -1,0 +1,38 @@
+-- nodejs.recipe — 26.14.0: official Node.js LTS ("Lithium") binary
+-- distribution from nodejs.org — golang-style prebuilt packaging, no
+-- compilation. The tarball's tree is FHS-ready (bin/lib/include/share
+-- map straight onto /usr); npm/npx are relative symlinks
+-- (bin/npm -> ../lib/node_modules/npm/bin/npm-cli.js) that keep
+-- resolving after relocation, and npm derives its global prefix from
+-- node's own path (/usr), so global installs land in
+-- /usr/lib/node_modules + /usr/bin. Headers ship under include/node
+-- for native addons (node-gyp). The binary's only non-glibc NEEDEDs
+-- are libstdc++/libgcc_s (gcc) and libatomic.so.1 (indexed libatomic);
+-- openssl/icu are statically linked upstream. Floor is GLIBC_2.28
+-- (RHEL8-era build), fine for this host.
+
+return {
+  name         = "nodejs",
+  version      = "26.14.0",
+  summary      = "Node.js LTS runtime with npm",
+  url          = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz",
+  sha256       = "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1",
+  deps         = { "glibc", "gcc", "libatomic" },
+  build_system = "custom",
+  build_script = "build-nodejs.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/node"
+    .. " && test -x ${DESTDIR}/usr/bin/npm"
+    .. " && test -x ${DESTDIR}/usr/bin/npx"
+    .. " && test -f ${DESTDIR}/usr/lib/node_modules/npm/bin/npm-cli.js"
+    .. " && test -f ${DESTDIR}/usr/include/node/node_api.h"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/node.1"
+    .. " && test -f ${DESTDIR}/usr/share/doc/node/LICENSE"
+    -- real execution: version strings, arithmetic, and require() to
+    -- prove the runtime + module path work from the staged tree
+    .. " && ${DESTDIR}/usr/bin/node --version | grep -q 'v26.14'"
+    -- npm runs through #!/usr/bin/env node, so the staged bin dir
+    -- must be on PATH during the test (on a real host /usr/bin is)
+    .. " && PATH=${DESTDIR}/usr/bin:$PATH ${DESTDIR}/usr/bin/npm --version | grep -q '11.'"
+    .. " && ${DESTDIR}/usr/bin/node -e \"console.log(6*7)\" | grep -q 42"
+    .. " && ${DESTDIR}/usr/bin/node -e \"require('node:fs'); console.log('ok')\" | grep -q ok",
+}
