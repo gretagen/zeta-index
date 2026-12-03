@@ -1,0 +1,47 @@
+-- gst-plugins-good — 1.28.7: GStreamer "good" plugin set (ogg, flac,
+-- matroska, mp4, png/jpeg, souphttpsrc, pulse, v4l2, speex, mpg123,
+-- ximagesrc, ...). Source = the official per-component tarball from
+-- gstreamer.freedesktop.org: since the monorepo migration (1.24)
+-- the standalone gst-plugins-good repo stopped at 1.19.x, but
+-- freedesktop still publishes component tarballs. Version matches
+-- the indexed/host gstreamer core exactly (1.28.7) — plugins and
+-- core share one ABI series, but exact-match keeps the dependency
+-- edge honest. Meson with upstream defaults (every feature = auto),
+-- libdir forced to lib (meson defaults to lib64 on this host, which
+-- would scatter plugins away from /usr/lib/gstreamer-1.0 where
+-- gst-inspect looks), tests/examples/docs trimmed. The flac/speex/
+-- mpg123/libvpx/taglib edges are why those packages were
+-- re-packaged with dev files; ogg/vorbis need nothing here: good
+-- 1.28 no longer ships those plugins. cairo/libgudev/lame/nettle/
+-- opencore-amr/qtbase/qtdeclarative are the remaining linked libs
+-- closure demanded. wavpack/libshout/libcaca/libdv plugins stay
+-- disabled: those libs aren't indexed.
+
+return {
+  name         = "gst-plugins-good",
+  version      = "1.28.7",
+  summary      = "GStreamer 'good' plugins (mature, permissive license)",
+  url          = "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.7.tar.xz",
+  sha256       = "87256969c82cf3bc8574301f3e7044a90de0ac500a5a27d8ba38c4dde894dd8b",
+  deps         = { "glibc", "gcc", "gstreamer", "gst-plugins-base-libs",
+                   "orc", "libpng", "libz", "bzip2", "flac",
+                   "libsoup3", "speex", "mpg123", "libvpx", "taglib",
+                   "pulseaudio", "gdk-pixbuf", "libjpeg-turbo",
+                   "v4l-utils", "libgudev", "gtk3", "cairo", "lame",
+                   "nettle", "opencore-amr", "qtbase", "qtdeclarative",
+                   "qtwayland", "libavc1394", "libiec61883",
+                   "libraw1394" },
+  build_system = "meson",
+  configure_args = { "-Dlibdir=lib",
+                     "-Dtests=disabled",
+                     "-Dexamples=disabled",
+                     "-Ddoc=disabled" },
+  test         = "ls ${DESTDIR}/usr/lib/gstreamer-1.0/*.so | wc -l | grep -qE '^[5-9][0-9]$|^1[0-9][0-9]$'"
+    -- flagship elements, one per major external dep group:
+    .. " && GST_PLUGIN_PATH=${DESTDIR}/usr/lib/gstreamer-1.0"
+    .. " gst-inspect-1.0 souphttpsrc >/dev/null"      -- libsoup3
+    .. " && GST_PLUGIN_PATH=${DESTDIR}/usr/lib/gstreamer-1.0"
+    .. " gst-inspect-1.0 matroskademux >/dev/null"    -- dep-free always-on
+    .. " && GST_PLUGIN_PATH=${DESTDIR}/usr/lib/gstreamer-1.0"
+    .. " gst-inspect-1.0 pngdec >/dev/null",          -- libpng
+}
