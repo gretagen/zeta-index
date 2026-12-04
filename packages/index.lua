@@ -620,6 +620,7 @@ return {
   { name = "libraqm", version = "0.11.0", summary = "Complex text layout for RTL scripts (HarfBuzz/FriBidi/FreeType glue)" },
   { name = "libraw1394", version = "2.1.2", summary = "IEEE 1394 raw access library" },
   { name = "libreoffice", version = "26.2.5.2", summary = "LibreOffice office suite (single binary .deb package)" },
+  { name = "librespot", version = "0.8.0", summary = "Open source Spotify client library and Connect receiver" },
   { name = "librest", version = "0.10.2", summary = "REST API client library (librest-1.0)" },
   { name = "librist", version = "0.2.20", summary = "libRIST: Reliable Internet Stream Transport protocol library" },
   { name = "librsvg", version = "2.60.0-2", summary = "SVG renderer library (gir-enabled)" },

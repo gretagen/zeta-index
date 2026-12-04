@@ -1,0 +1,50 @@
+-- librespot.recipe, 0.8.0: open source Spotify Connect receiver
+-- (github.com/librespot-org/librespot, tag v0.8.0, MIT). cargo build
+-- --locked against the tag's Cargo.lock, default features (native-tls,
+-- rodio-backend, with-libmdns): the binary links system OpenSSL
+-- (libssl/libcrypto) and ALSA (libasound), nothing beyond libgcc_s and
+-- glibc. with-libmdns is pure Rust, so no avahi/dbus joins the deps.
+--
+-- gcc rather than libgcc for libgcc_s.so.1: both packages ship
+-- usr/lib/libgcc_s.so.1, but db_owners() walks the two database dirs
+-- (packages, then dependencies) with ls -1, so alphabetically gcc claims
+-- the soname first and closure.lua rejects an undeclared owner. This is
+-- exactly why the index's Rust recipes (just, dysk, i3status-rust, uv,
+-- hyfetch) all declare gcc: it is the credited provider, not a
+-- stylistic choice.
+--
+-- Two upstream hazards are defused here. (1) librespot-core 0.8.0's
+-- build.rs drives vergen-gitcl: the published crate re-resolves to a
+-- broken vergen-gitcl 9.1.0 (upstream issue 1760), but the tag's
+-- Cargo.lock pins vergen 9.0.6 / vergen-gitcl 1.0.8 / vergen-lib 0.1.6,
+-- so --locked holds the good pair. (2) Building from a tarball with no
+-- .git is safe because vergen-lib's Emitter defaults to
+-- fail_on_error = false and substitutes placeholder git values.
+--
+-- Hence build_system = custom rather than cargo: openssl-sys always
+-- preprocesses build/expando.c through the cc crate to read
+-- OPENSSL_VERSION_NUMBER and panics if it cannot, cc resolves to the
+-- literal path `cc` when CC is unset, and this host ships no
+-- /usr/bin/cc. The script exports CC=gcc (same fix as luakit).
+--
+-- No man page and no desktop file upstream: this is a headless daemon,
+-- and contrib/*.service is deliberately not installed (init-agnostic
+-- rule, clean_stage would strip it anyway).
+
+return {
+  name           = "librespot",
+  version        = "0.8.0",
+  summary        = "Open source Spotify client library and Connect receiver",
+  -- relative url: the tarball sits alongside the recipe (tinfo pattern)
+  url            = "librespot-0.8.0.tar.gz",
+  sha256         = "0e4922997e1c67d27b3f50dcc388ecb8a3c08eba23b764879071f6e9e8c07ec7",
+  deps           = { "glibc", "gcc", "openssl", "alsa-lib" },
+  build_system   = "custom",
+  build_script   = "build-librespot.sh",
+  -- --version is safe headless: get_setup() only declares option-name
+  -- constants before parsing, then exit(0)s ahead of Session::new, so no
+  -- network or audio is touched. Output reads "librespot 0.8.0 <sha>
+  -- (Built on ...)", hence the version grep rather than the sha.
+  test           = "test -x ${DESTDIR}/usr/bin/librespot"
+    .. " && ${DESTDIR}/usr/bin/librespot --version | grep -q 'librespot 0.8.0'",
+}
