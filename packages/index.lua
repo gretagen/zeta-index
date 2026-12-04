@@ -158,6 +158,7 @@ return {
   { name = "funstuff", version = "0.1.1", summary = "Terminal toys: animations, cowsay bubble, weather" },
   { name = "fuse-common", version = "3.18.3", summary = "Common files for fuse2/3 packages" },
   { name = "fuse3", version = "3.18.3", summary = "FUSE3 userspace tools (fusermount3, mount.fuse3)" },
+  { name = "fuzzel", version = "1.15.0", summary = "App launcher and fuzzy finder for Wayland" },
   { name = "fvwm3", version = "1.1.5", summary = "Virtual window manager for the X Window System" },
   { name = "fzf", version = "0.74.4", summary = "Fuzzy finder for the command line" },
   { name = "garcon", version = "4.20.0", summary = "Freedesktop.org menu library for Xfce" },

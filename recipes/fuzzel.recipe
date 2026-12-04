@@ -1,0 +1,52 @@
+-- fuzzel.recipe, 1.15.0: Wayland application launcher and fuzzy finder
+-- (codeberg.org/dnkl/fuzzel, tag 1.15.0, MIT). No build script: builder's
+-- meson branch already does `meson setup build --prefix=/usr` then ninja,
+-- which is exactly what upstream wants.
+--
+-- The two -D flags are passed explicitly even though they are upstream's
+-- own defaults, because they decide the NEEDED set: png-backend=libpng
+-- links libpng16, and svg-backend=nanosvg keeps SVG handling bundled
+-- (3rd-party/nanosvg is vendored in the tarball, system-nanosvg defaults
+-- to disabled) so librsvg never joins the deps. enable-cairo is left on
+-- auto, which resolves to enabled while cairo is installed, hence the
+-- +cairo in the --version feature string.
+--
+-- doc/meson.build hard-requires scdoc (no `required: false`) to render
+-- fuzzel.1 and fuzzel.ini.5. scdoc 1.11.1 is already in the index and
+-- installed. completions/meson.build only install_data()s static zsh and
+-- fish files, so neither subdir needs a tool beyond scdoc.
+--
+-- generate-version.sh checks for a .git dir before calling git and falls
+-- back to the meson project version, so the archive (which carries only
+-- .gitignore and .gitmodules, no submodule contents for the
+-- wlr-protocols checkout) still yields FUZZEL_VERSION "1.15.0".
+--
+-- deps are the closure verdict rather than meson's dependency list:
+-- tllist is header-only, wayland-protocols and scdoc are build-time
+-- only, and none of them own a NEEDED soname. fcft, libpng, cairo,
+-- fontconfig, pixman, wayland and xkbcommon do.
+--
+-- Init-agnostic, so no systemd unit: fuzzel is a transient client that
+-- connects to the compositor on demand and exits.
+
+return {
+  name           = "fuzzel",
+  version        = "1.15.0",
+  summary        = "App launcher and fuzzy finder for Wayland",
+  url            = "https://codeberg.org/dnkl/fuzzel/archive/1.15.0.tar.gz",
+  sha256         = "95b6c022fc1f1c7ab586d47c1594417cc311bf41ea8f5f8b5641478da7b5cf3b",
+  deps           = { "glibc", "wayland", "xkbcommon", "fontconfig", "pixman", "libpng", "cairo", "fcft" },
+  build_system   = "meson",
+  configure_args = {
+    "--buildtype=release",
+    "--libdir=/usr/lib",
+    "-Dpng-backend=libpng",
+    "-Dsvg-backend=nanosvg",
+  },
+  -- main.c handles --version inside the getopt_long loop and returns
+  -- EXIT_SUCCESS before any Wayland connection, so it is safe headless.
+  -- Output reads "fuzzel version: 1.15.0 +cairo +png +svg(nanosvg)
+  -- -assertions", hence the version grep rather than a bare grep.
+  test           = "test -x ${DESTDIR}/usr/bin/fuzzel"
+    .. " && ${DESTDIR}/usr/bin/fuzzel --version | grep -q 'fuzzel version: 1.15.0'",
+}
