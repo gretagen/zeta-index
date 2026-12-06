@@ -1,0 +1,53 @@
+-- python-cairo.recipe, 1.29.2: Python bindings for cairo
+-- (github.com/pygobject/pycairo, tag 1.29.2, LGPL-2.1-only OR MPL-1.1).
+--
+-- Pulled in by blueman: blueman/gui/GtkAnimation.py does an unguarded
+-- top-level `import cairo`, and that module backs TreeRowFade/CellFade
+-- used by the manager window, so blueman-manager will not start without
+-- it. Nothing in the index provided it before this.
+--
+-- No build script: builder's meson branch already runs
+-- `meson setup build --prefix=/usr` then ninja, which is what upstream
+-- asks for. -Dtests=false because option('tests') defaults to true and
+-- would build a suite we neither run nor ship.
+--
+-- --libdir=/usr/lib is not cosmetic. meson's default libdir on this host
+-- is lib64, which put py3cairo.pc in usr/lib64/pkgconfig, and
+-- `pkg-config --variable=pc_path pkg-config` reports only
+-- /usr/lib/pkgconfig:/usr/share/pkgconfig, so nothing would ever find it.
+-- This is the same reason fuzzel pins --libdir. It does not move the
+-- Python module, which comes from python.get_install_dir() instead.
+--
+-- meson installs through python.get_install_dir(), which resolves to
+-- /usr/lib/python3.14/site-packages (purelib and platlib agree here), so
+-- the staged extension lands where python3 actually looks. The test
+-- points PYTHONPATH at that staged path rather than the host's, so it
+-- exercises the payload we are about to package and not some other copy.
+--
+-- The dist-info check is what pins the version. meson writes
+-- pycairo-<project version>.dist-info from meson.project_version(), so it
+-- is pycairo's own version. cairo.version would report the cairo C
+-- library version instead (1.18.4 here), so asserting on it would test
+-- the wrong thing.
+--
+-- deps are the closure verdict plus the interpreter: _cairo.*.so links
+-- libcairo.so.2 and libc, and `python` is declared because a Python
+-- module has no other way to be loaded, matching the python-wcwidth
+-- convention.
+
+return {
+  name           = "python-cairo",
+  version        = "1.29.2",
+  summary        = "Python bindings for cairo",
+  url            = "https://files.pythonhosted.org/packages/bb/5e/19ab2572981a996ce96b853a189d2dcced40506b67d9555a7568457abcf2/pycairo-1.29.2.tar.gz",
+  sha256         = "3e69fff74fe64f5ba2dfa31f67c6bdf26413342574047437d2ac520d35e9a489",
+  deps           = { "glibc", "cairo", "python" },
+  build_system   = "meson",
+  configure_args = {
+    "--buildtype=release",
+    "--libdir=/usr/lib",
+    "-Dtests=false",
+  },
+  test           = "test -d ${DESTDIR}/usr/lib/python3.14/site-packages/pycairo-1.29.2.dist-info"
+    .. " && PYTHONPATH=${DESTDIR}/usr/lib/python3.14/site-packages python3 -c \"import cairo; assert cairo.__file__.startswith('${DESTDIR}/usr/lib/python3.14/site-packages/cairo/'), cairo.__file__\"",
+}
