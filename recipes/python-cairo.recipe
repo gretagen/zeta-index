@@ -24,11 +24,12 @@
 -- points PYTHONPATH at that staged path rather than the host's, so it
 -- exercises the payload we are about to package and not some other copy.
 --
--- The dist-info check is what pins the version. meson writes
+-- The dist-info check pins the version: meson writes
 -- pycairo-<project version>.dist-info from meson.project_version(), so it
--- is pycairo's own version. cairo.version would report the cairo C
--- library version instead (1.18.4 here), so asserting on it would test
--- the wrong thing.
+-- is pycairo's own version rather than the cairo C library's (1.18.4 on
+-- this host). cairo.version was verified to report pycairo's version too,
+-- so asserting on it would also work; the dist-info form is kept because
+-- it additionally proves the install landed where python3 looks.
 --
 -- deps are the closure verdict plus the interpreter: _cairo.*.so links
 -- libcairo.so.2 and libc, and `python` is declared because a Python
