@@ -1,0 +1,58 @@
+-- gnu-efi.recipe, 4.0.4: headers, static libraries, crt0 and linker script
+-- for building UEFI applications with the GNU toolchain.
+-- (github.com/ncroxon/gnu-efi, tag 4.0.4.)
+--
+-- Canonical source is github.com/ncroxon/gnu-efi. The old SourceForge
+-- project is stale at 3.0.18, so do not use it.
+--
+-- Packaged first because sbsigntools cannot configure without it, for two
+-- independent reasons in its configure.ac: it probes absolute paths for
+-- crt0-efi-$(EFI_ARCH).o and errors with "cannot find the gnu-efi crt
+-- path", and src/efivars.h does `#include <efi/efi.h>`, whose arch
+-- binding header lives at /usr/include/efi/x86_64/efibind.h. Nothing else
+-- in the index provides those paths. efitools, mokutil, refind and
+-- systemd-ukify will want this package too.
+--
+-- build_system = "custom", not "make", because PREFIX=/usr has to reach
+-- both the build and the install. Make.defaults hardcodes
+-- `PREFIX := /usr/local`, which beats the environment, so it must be a
+-- command-line override; and gnuefi/Makefile writes gnu-efi.pc during
+-- `all` by substituting @PREFIX@, so a build without it would bake
+-- /usr/local into the .pc file. builder.lua's make branch passes args
+-- only to the build, never to `make install`. See build-gnu-efi.sh for
+-- the SUBDIRS and -Wno-error decisions.
+--
+-- License is split per directory upstream: GPL-2.0-or-later OR
+-- BSD-3-Clause for the top level, apps/, gnuefi/, docs/ and licenses/;
+-- BSD-3-Clause for inc/ and lib/ (the parts shipped here); plus a
+-- single LGPL-2.1-or-later header. Recorded as the umbrella expression.
+--
+-- deps is empty. The payload is .a archives, .o objects, headers, a
+-- linker script and gnu-efi.pc: nothing links against a shared library,
+-- so there is no NEEDED set for the closure check to resolve. Static
+-- archives are safe here because zeta only ever strips tar paths
+-- (archive.strip), never the payload's binaries, so libefi.a keeps the
+-- symbols consumers need.
+
+return {
+  name         = "gnu-efi",
+  version      = "4.0.4",
+  summary      = "GNU EFI development toolchain",
+  url          = "https://github.com/ncroxon/gnu-efi/archive/refs/tags/4.0.4.tar.gz",
+  sha256       = "40b61e842a4efcbf80f3e53b2f220c044e8cfe46eb4dd6396c83b751240b1c0d",
+  deps         = {},
+  build_system = "custom",
+  build_script = "build-gnu-efi.sh",
+  -- efibind.h pins the exact path sbsigntools' EFI_CPPFLAGS expects, and
+  -- crt0-efi-x86_64.o is what its configure probe searches for. The
+  -- prefix grep guards the PREFIX=/usr decision, and the final assertion
+  -- pins the SUBDIRS choice by proving the demo apps were left out.
+  test         = "test -f ${DESTDIR}/usr/include/efi/efi.h"
+    .. " && test -f ${DESTDIR}/usr/include/efi/x86_64/efibind.h"
+    .. " && test -f ${DESTDIR}/usr/lib/crt0-efi-x86_64.o"
+    .. " && test -f ${DESTDIR}/usr/lib/libefi.a"
+    .. " && test -f ${DESTDIR}/usr/lib/libgnuefi.a"
+    .. " && test -f ${DESTDIR}/usr/lib/elf_x86_64_efi.lds"
+    .. " && grep -q '^prefix=/usr$' ${DESTDIR}/usr/lib/pkgconfig/gnu-efi.pc"
+    .. " && ! test -d ${DESTDIR}/usr/lib/gnuefi",
+}

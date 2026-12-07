@@ -205,6 +205,7 @@ return {
   { name = "gnome-session", version = "51.0-2", summary = "GNOME session manager (init-agnostic wiring)" },
   { name = "gnome-settings-daemon", version = "51.1", summary = "GNOME settings daemons (color, power, media keys)" },
   { name = "gnome-shell", version = "51.1", summary = "GNOME Shell desktop (Wayland compositor UI)" },
+  { name = "gnu-efi", version = "4.0.4", summary = "GNU EFI development toolchain" },
   { name = "gnupg", version = "2.5.21", summary = "The GNU Privacy Guard — GnuPG encryption and signing tool" },
   { name = "gnutls", version = "30.42.0-2", summary = "TLS library" },
   { name = "gobject-introspection", version = "1.86.0", summary = "GObject introspection data and tooling" },
