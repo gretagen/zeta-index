@@ -112,6 +112,7 @@ return {
   { name = "dust", version = "1.2.6", summary = "More intuitive version of du in Rust" },
   { name = "dysk", version = "3.8.2", summary = "Filesystem table with columns, filters, JSON/CSV (df alternative)" },
   { name = "e2fsprogs", version = "1.47.4", summary = "ext2/ext3/ext4 filesystem utilities (mkfs.ext4, e2fsck, tune2fs, resize2fs)" },
+  { name = "efivar", version = "39", summary = "EFI variables storage tool and library" },
   { name = "egl", version = "1.5-3", summary = "EGL interface library (stub pkgconfig for libglvnd EGL)" },
   { name = "ell", version = "0.83", summary = "Embedded Linux Library (used by iwd)" },
   { name = "elogind", version = "257.16", summary = "Standalone logind implementation for non-systemd systems" },
