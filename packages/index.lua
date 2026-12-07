@@ -1052,6 +1052,7 @@ return {
   { name = "tllist", version = "1.1.0-2", summary = "Typed Linked List C header library" },
   { name = "tmux", version = "3.7_c", summary = "Terminal multiplexer (Arch binary)" },
   { name = "tomlplusplus", version = "3.4.0-2", summary = "Header-only TOML config file parser for C++17" },
+  { name = "tpm2-tools", version = "5.8", summary = "Tools for the TPM 2.0 (Trusted Platform Module)" },
   { name = "tpm2-tss", version = "4.2.0", summary = "Implementation of the TCG Trusted Platform Module 2.0 Software Stack (TSS2)" },
   { name = "tree", version = "2.1.1", summary = "Display directories as trees" },
   { name = "tree-sitter", version = "0.26.9", summary = "Incremental parsing system for programming tools" },
