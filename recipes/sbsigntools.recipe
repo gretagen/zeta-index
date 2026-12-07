@@ -1,0 +1,63 @@
+-- sbsigntools.recipe, 0.9.5: sign and verify UEFI binaries, build
+-- authenticated variable signatures and update lists.
+-- (git.kernel.org / github.com/mrcz/sbsigntools, tag v0.9.5.)
+--
+-- Source is Debian's `sbsigntool_0.9.5.orig.tar.gz`, not the kernel.org
+-- snapshot. The snapshot is a plain git archive, so it leaves the
+-- lib/ccan submodule out (0 ccan files) and Debian's repack already has
+-- it vendored (64 files). lib/ccan is required: src/Makefile.am links
+-- every tool against ../lib/ccan/libccan.a. Both tarballs lack a
+-- generated configure, hence build_system = "custom" so autogen can run
+-- first. See build-sbsigntools.sh.
+--
+-- deps names util-linux rather than libuuid, which is the part worth
+-- understanding. closure.lua's db_owners() walks /var/db/zeta/packages
+-- before /var/db/zeta/dependencies and records the first package whose
+-- files list holds a given basename, so ownership is first-wins, not
+-- "most specific wins". Here util-linux ships lib/libuuid.so.1 (line 480
+-- of its files list) and sits in packages, while libuuid ships
+-- usr/lib/libuuid.so.1 and sits in dependencies, so the soname
+-- libuuid.so.1 resolves to util-linux. libuuid only declares { glibc },
+-- so declaring libuuid would never reach util-linux and the closure
+-- check would fail with "undeclared providers: libuuid.so.1 (provided by
+-- undeclared util-linux)". openssl and glibc are the other two owners:
+-- libcrypto.so.3 and libc.so.6.
+--
+-- gnu-efi is deliberately absent from deps. It is a build-time
+-- requirement (crt0 probe plus the efi/ headers) but nothing links
+-- against it: EFI_CPPFLAGS is only -I and -D, so the shipped binaries
+-- carry no NEEDED entry for it.
+--
+-- License is GPL-3.0-or-later, with lib/ccan carrying its own
+-- LGPL-2.1 / MIT / BSD terms and each tool granting an OpenSSL
+-- linking exception.
+
+return {
+  name         = "sbsigntools",
+  version      = "0.9.5",
+  summary      = "Tools to manipulate signatures on UEFI binaries and drivers",
+  url          = "https://deb.debian.org/debian/pool/main/s/sbsigntool/sbsigntool_0.9.5.orig.tar.gz",
+  sha256       = "fa93920ef80a406115c1de6f7764ffa4c34e3d1bd7890b9145c36de899a258f5",
+  deps         = { "glibc", "openssl", "util-linux" },
+  build_system = "custom",
+  build_script = "build-sbsigntools.sh",
+  -- All six binaries must ship, and all six man pages must have been
+  -- produced by help2man, which is the only thing docs/ does. The last
+  -- assertion runs the staged sbsign with no arguments: src/sbsign.c
+  -- hits `if (argc != optind + 1) { usage(); return EXIT_FAILURE; }`
+  -- and usage() prints "Usage: ..." to stdout, so this proves the binary
+  -- starts and resolves libcrypto.so.3 and libuuid.so.1 at runtime.
+  test         = "test -x ${DESTDIR}/usr/bin/sbsign"
+    .. " && test -x ${DESTDIR}/usr/bin/sbverify"
+    .. " && test -x ${DESTDIR}/usr/bin/sbattach"
+    .. " && test -x ${DESTDIR}/usr/bin/sbvarsign"
+    .. " && test -x ${DESTDIR}/usr/bin/sbsiglist"
+    .. " && test -x ${DESTDIR}/usr/bin/sbkeysync"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbsign.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbverify.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbattach.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbvarsign.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbsiglist.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/sbkeysync.1"
+    .. " && ${DESTDIR}/usr/bin/sbsign 2>&1 | grep -qi usage",
+}
