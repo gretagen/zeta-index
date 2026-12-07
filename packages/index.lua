@@ -49,6 +49,7 @@ return {
   { name = "busybox-init", version = "1.37.0", summary = "Busybox boot essentials: PID1 init, ash shell, mdev, and the applets the boot chain needs (nothing else)" },
   { name = "bzip2", version = "1.0.8-3", summary = "bzip2 compression library" },
   { name = "ca-certificates", version = "2026-11-05", summary = "Mozilla CA root certificate bundle for TLS verification" },
+  { name = "cachyos-eac-signing-key", version = "1-2", summary = "CachyOS EAC CA certificate for enrollment into the Secure Boot db" },
   { name = "cairo", version = "1.18.4", summary = "2D graphics library with Xlib/XCB surfaces" },
   { name = "cairomm", version = "1.15.4", summary = "C++ bindings for the Cairo graphics library" },
   { name = "caja", version = "1.28.0", summary = "File manager for MATE" },
