@@ -1,0 +1,68 @@
+-- cython.recipe, 3.3.1: the Cython compiler, a build tool for the gbinder
+-- chain, pulled in so dbus-python and blueman can turn .pyx into C.
+-- (github.com/cython/cython, tag 3.3.1, Apache-2.0.)
+--
+-- This recipe did not exist before. The package was built and provided
+-- back in commit 1a76ddf alongside libglibutil and dbus-python, but only
+-- the index-side package.lua was committed, so the build lived nowhere
+-- and the payload could not be reproduced. The build script reconstructs
+-- it from scratch: running setup.py install --root --prefix --optimize=1
+-- against the published sdist yields a file set identical to the 592
+-- files already installed on this host, which is how the original
+-- command was identified rather than guessed.
+--
+-- The package it produces was defective. It shipped no usr/bin/ entry at
+-- whatsoever, so `cython`, `cythonize` and `cygdb` were all missing even
+-- though the library imported fine. blueman.recipe had to work around it
+-- with CYTHONEXEC='python3 -m cython'. The cause is in setup.py's own
+-- branching, documented in build-cython.sh: with setuptools importable
+-- it sets scripts to an empty list and relies on entry_points, and
+-- setuptools 84 then throws entry_points away as an unknown
+-- distribution option, so nothing is installed. The fix installs the
+-- three scripts upstream ships in bin/ for exactly this fallback.
+--
+-- Source is the PyPI sdist, which is what upstream publishes as the
+-- canonical release artefact. cython-3.3.1.tar.gz is lowercase in
+-- PyPI's own file listing, unusual but that is the name it carries.
+--
+-- deps is the closure verdict plus the interpreter. Every one of the 19
+-- compiled extension modules needs only libc.so.6, Python extension
+-- modules deliberately do not link libpython and resolve interpreter
+-- symbols from the running process instead, so soname scanning yields
+-- glibc alone. python is declared anyway because a Python module has no
+-- other way to be loaded, which is the python-cairo and python-wcwidth
+-- convention rather than a discovery.
+--
+-- The test asserts on the staged copy rather than the host's, which
+-- already has Cython 3.3.1 installed and would otherwise let a broken
+-- payload pass by importing the working one. It then compiles a real
+-- .pyx, writing the scratch file beside DESTDIR and not inside it,
+-- since anything landing in the stage directory gets packaged.
+
+return {
+  name         = "cython",
+  version      = "3.3.1",
+  summary      = "Cython compiler for Python C extensions",
+  url          = "https://files.pythonhosted.org/packages/99/ca/18e324972e5cac914816fdd7bb03e19a455b90039c277a538f7781b50c85/cython-3.3.1.tar.gz",
+  sha256       = "e0e45989e821bef6aa9ae15c7d583ab5e055f7406c4b3624e49e06d24e90375a",
+  deps         = { "glibc", "python" },
+  build_system = "custom",
+  build_script = "build-cython.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/cython"
+    .. " && test -x ${DESTDIR}/usr/bin/cythonize"
+    .. " && test -x ${DESTDIR}/usr/bin/cygdb"
+    .. " && test -L ${DESTDIR}/usr/bin/cython3"
+    .. " && test \"$(readlink ${DESTDIR}/usr/bin/cython3)\" = cython"
+    -- the host also has Cython 3.3.1 installed, so pin the answer to the
+    -- staged copy, both by version and by where the module came from
+    .. " && PYTHONPATH=${DESTDIR}/usr/lib/python3.14/site-packages ${DESTDIR}/usr/bin/cython --version 2>&1 | grep -q '^Cython version 3.3.1$'"
+    .. " && PYTHONPATH=${DESTDIR}/usr/lib/python3.14/site-packages python3 -c \"import Cython; assert Cython.__version__ == '3.3.1'; assert Cython.__file__.startswith('${DESTDIR}/usr/lib/python3.14/site-packages/')\""
+    -- the real point of the package: drive the compiler end to end. The
+    -- scratch files go beside DESTDIR, never inside it, because the stage
+    -- directory is what gets archived after the test passes. The name has
+    -- to be a valid module name, Cython derives one from the filename and
+    -- refuses hyphens, which is why this is underscored
+    .. " && printf 'def f(x):\\n    return x + 1\\n' > ${DESTDIR}/../zeta_cython_test.pyx"
+    .. " && PYTHONPATH=${DESTDIR}/usr/lib/python3.14/site-packages ${DESTDIR}/usr/bin/cython -o ${DESTDIR}/../zeta_cython_test.c ${DESTDIR}/../zeta_cython_test.pyx"
+    .. " && test -s ${DESTDIR}/../zeta_cython_test.c",
+}

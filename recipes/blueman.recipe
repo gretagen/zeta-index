@@ -41,11 +41,15 @@
 -- Upstream offers that flag specifically for package maintainers, and the
 -- restricted build PATH is not where we want that decided.
 --
--- CYTHONEXEC is set explicitly because the cython package in this index
--- ships no bin/ entry at all, so configure's AC_PATH_PROGS probe for
--- cython3/cython finds nothing and aborts. The Cython library itself is
--- installed and works, so pointing CYTHONEXEC at the module invocation is
--- enough: module/Makefile.am runs `$(CYTHONEXEC) -o $@ $<`, which becomes
+-- CYTHONEXEC is set explicitly rather than left to configure's probe.
+-- When this was written the cython package in this index shipped no
+-- bin/ entry at all, so configure's AC_PATH_PROGS probe for
+-- cython3/cython found nothing and aborted, and pointing CYTHONEXEC at
+-- the module invocation was the workaround. cython has since been
+-- repackaged with usr/bin/cython and a cython3 alias, but the override
+-- is kept because it still does the same job while staying independent
+-- of PATH and of the entry point wrappers: module/Makefile.am runs
+-- `$(CYTHONEXEC) -o $@ $<`, which becomes
 -- `python3 -m cython -o _blueman.c _blueman.pyx`. path.run uses
 -- os.execute, so the single quotes survive the shell and configure
 -- receives CYTHONEXEC as one argument.
