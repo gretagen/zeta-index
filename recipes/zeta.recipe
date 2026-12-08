@@ -1,31 +1,32 @@
--- zeta.recipe — Zeta package manager 2.4: HEAD as of 2026-12-02
--- (3fcf3ac — bugfix: the duplicate timing-receipt block in zeta.lua
--- is gone; after 4c51aa1 layered the receipt into finish(), the old
--- top-level TIMED_COMMANDS block printed it a second time — the
--- receipt now comes only from finish(); 4c51aa1 — timing receipt
--- layered into the finish() path: the phase-timing report now
--- prints before the success quote, and only on success; 25bd114 —
--- quote-style pass + timings for -Provide/-ReProvide/-LocalProvide/
--- -Provide solve; f61d031 — dead code removal; d4a6192 — faster
--- updates). The launcher prefers LuaJIT
--- when installed (ZETA_LUA forces one), falling back to plain lua.
--- Carries the earlier rooted-system-ops + atomic-transcendence +
--- precise-listing work (ldconfig -r for non-host roots — plain
--- ldconfig had only ever rewritten the host cache, leaving deployed
--- trees with the stale cache shipped inside the glibc payload; plus
--- the missing top-level etc/ld.so.conf whose include makes
--- ld.so.conf.d snippets visible; desktop/icon caches rooted,
--- gdk-pixbuf chrooted — host branch unchanged). Built from the exact
--- commit on main. Payload mirrors the previous package: launcher +
--- entry point + library tree; the launcher resolves zeta.lua
--- relative to itself, so staged runs work for the -Help smoke test.
+-- zeta.recipe, Zeta package manager 2.5, HEAD as of 2026-12-08
+-- (4dee748, fix: lib/quotes.lua:330 lacked the comma before line
+-- 331, so the error = { table held two adjacent string literals and
+-- Lua rejected the whole file. Every lib file is loadfile()-checked
+-- by the test gate below, so that one missing comma failed the
+-- package outright; 740a6a0, transcending now also provides the new
+-- dependencies an update introduces instead of only rewriting the
+-- existing set; 3b932d2, stray message dropped from the commit
+-- path; 3e9cfce, quotes added to the delete/forget/default/localize/
+-- help/sandbox groups). Carries the 2.4 work: rooted system ops
+-- (ldconfig -r for non-host roots, plain ldconfig had only ever
+-- rewritten the host cache and left deployed trees carrying the
+-- stale cache shipped inside the glibc payload, plus the missing
+-- top-level etc/ld.so.conf whose include makes ld.so.conf.d snippets
+-- visible), atomic transcendence, precise listing, desktop/icon
+-- caches rooted, gdk-pixbuf chrooted with the host branch unchanged,
+-- and the timing receipt layered into finish(). The launcher prefers
+-- LuaJIT when installed (ZETA_LUA forces one), falling back to plain
+-- lua. Built from the exact commit on main. Payload mirrors the
+-- previous package: launcher + entry point + library tree; the
+-- launcher resolves zeta.lua relative to itself, so staged runs work
+-- for the -Help smoke test.
 
 return {
   name           = "zeta",
-  version        = "2.4",
+  version        = "2.5",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/3fcf3ac2b214ea411e684a41acd44817c4575b31.tar.gz",
-  sha256         = "6a1acb7534ab4a0ef4a996d36c9fbf1c9de37ea4269f4aeb7b06eb01d14f5dfd",
+  url            = "https://github.com/gretagen/ZETA/archive/4dee748d2a888bf5310be98b5b6b947abd4066da.tar.gz",
+  sha256         = "e6f3060fbc5f715e4dae2a957c6fd05a8221a2effd3a8f52dad94ec887068351",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -34,7 +35,7 @@ return {
     .. " && ! test -f ${DESTDIR}/usr/lib/zeta/lib/adopt.lua"
     .. " && for f in ${DESTDIR}/usr/lib/zeta/zeta.lua ${DESTDIR}/usr/lib/zeta/lib/*.lua; do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
     -- (the launcher is now a generic flag dispatcher, so -Delete only
-    -- needs to exist in cli.lua — asserted below)
+    -- needs to exist in cli.lua, asserted below)
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/bin/zeta"
     .. " && grep -q -- '-Delete' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"

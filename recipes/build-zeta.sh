@@ -1,5 +1,5 @@
 #!/bin/sh
-# zeta 2.4: launcher + entry point + library tree, byte-for-byte the
+# zeta 2.5: launcher + entry point + library tree, byte-for-byte the
 # layout of the previous package (the launcher finds ../lib/zeta/zeta.lua
 # relative to itself).
 set -e
