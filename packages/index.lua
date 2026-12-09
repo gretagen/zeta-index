@@ -172,6 +172,7 @@ return {
   { name = "gcr-3", version = "3.41.2", summary = "GCR 3-series: PKCS#11 certificate/key/display objects" },
   { name = "gcr-4", version = "4.4.1", summary = "GCR certificate library (Arch binary)" },
   { name = "gdbm", version = "1.26", summary = "GNU database library" },
+  { name = "gdisk", version = "1.0.10", summary = "GPT fdisk text-mode partitioning tool (gdisk, sgdisk, cgdisk, fixparts)" },
   { name = "gdk-pixbuf", version = "2.42.12-3", summary = "Image loading library (gir-enabled rebuild)" },
   { name = "gdkmm", version = "3.24.11", summary = "C++ bindings for GDK (gdkmm, from the gtkmm suite)" },
   { name = "gdm", version = "51.1.1", summary = "GNOME Display Manager (libgdm + Gdm typelib for gnome-shell)" },
