@@ -1,25 +1,52 @@
--- foundation.recipe — 0.3.0: Haliade deployment/filesystem builder —
--- three commands now: tower (place/clone/deploy/climb/enable-
--- generators), capture (ISO building, owns what `tower rebuild` used
--- to do) and harness. 0.3.0 ships capture+harness for the first time
--- and includes a source fix: leftover git conflict markers in tower
--- (committed by an incomplete conflict-resolution pass) are resolved
--- toward HEAD — new header, "Build an ISO with: capture", stale
--- rebuild block dropped — and capture's inherited die() no longer
--- reboots the machine via sysrq on fatal errors (mirrors tower/
--- harness plain-exit). Earlier: 0.2.5 ensure_merge directory merge,
--- 0.2.0 usr-merge symlinks + --shell flag + deploy -ReProvide healing
--- + climb default shell. Source pinned to the exact commit on main.
+-- foundation.recipe, 0.3.1: Haliade deployment/filesystem builder, three
+-- commands: tower (place/clone/deploy/climb/enable-generators), capture
+-- (ISO building, owns what `tower rebuild` used to do) and harness.
+--
+-- 0.3.1 is the "patches" commit, one commit, +287/-79 across capture and
+-- tower only. harness is untouched.
+--
+-- capture stops using hardcoded /tmp paths: every intermediate moves
+-- into one private mktemp -d build dir behind an EXIT trap, so two
+-- builds cannot collide on /tmp/rootfs.squashfs or /tmp/initramfs-live
+-- and nothing survives a failure. A required-files preflight (busybox,
+-- limine blobs, ld-linux, libc) now fails fast instead of dying in a
+-- cryptic xorriso error or shipping an image with no BIOS support. It
+-- also ships GPU firmware for the builtin DRM drivers (nouveau, i915,
+-- xe, amdgpu) so KMS takeover happens before switch_root, reads cmdline
+-- before /proc is relocated, sorts kernel candidates with sort -V alone,
+-- and prefers whole disks when hunting the live device so a dd'd ISO on
+-- a USB stick is found first.
+--
+-- tower gains the BIOS half it was missing: setup_boot_partition_bios()
+-- hard-requires vfat for a BIOS /boot because Limine's BIOS port reads
+-- FAT12/16/32 and ISO9660 only, find_bios_boot_part() and
+-- create_bios_boot_part() carve an EF02 partition out of GPT slack,
+-- parent-disk detection uses lsblk -no pkname instead of a fragile sed,
+-- limine-bios.sys is installed as stage3 into /boot, and BOOTIA32.EFI
+-- covers 32-bit UEFI. verify_boot_files moved after install_bootloader
+-- in cmd_clone so limine-bios.sys is checked once it exists.
+--
+-- create_bios_boot_part() is why gdisk joined the deps. It calls
+-- sgdisk -F for the first free sector, which sfdisk has no equivalent
+-- for, and it dies loudly when sgdisk is absent rather than silently
+-- producing a boot partition that cannot boot. gdisk 1.0.10 was packed
+-- into the index for this. The other eleven deps are unchanged and
+-- still cover every other tool the scripts invoke.
+--
+-- Earlier: 0.3.0 shipped capture+harness for the first time, 0.2.5
+-- ensure_merge directory merge, 0.2.0 usr-merge symlinks + --shell flag
+-- + deploy -ReProvide healing + climb default shell. Source pinned to
+-- the exact commit on main.
 
 return {
   name         = "foundation",
-  version      = "0.3.0",
+  version      = "0.3.1",
   summary      = "Haliade system deployment tool (tower, capture, harness)",
-  url          = "https://github.com/gretagen/foundation/archive/1981ab4e807718a43aa8e35d367efa4465e4a974.tar.gz",
-  sha256       = "044371e72ec320fb787883969d309a5e2d40ffd446ce616c7592cc53d87a7265",
+  url          = "https://github.com/gretagen/foundation/archive/989c1097c72685ba910794459579e70d62ca6822.tar.gz",
+  sha256       = "a2083e9a6fcb65b20f0742be710de52fe5f7f0ad556ad151f4d9221c088bb843",
   deps         = { "bash", "btrfs-progs", "e2fsprogs", "util-linux",
                    "dosfstools", "limine", "rsync", "chronos",
-                   "bubblewrap", "xorriso", "squashfs-tools" },
+                   "bubblewrap", "xorriso", "squashfs-tools", "gdisk" },
   build_system = "custom",
   build_script = "build-foundation.sh",
   test         = "test -x ${DESTDIR}/usr/bin/tower"
@@ -34,7 +61,7 @@ return {
     -- regression guards for 0.2.0 behaviour.
     .. " && ${DESTDIR}/usr/bin/tower help | grep -q -- '--shell'"
     .. " && grep -q 'ensure_merge()' ${DESTDIR}/usr/bin/tower"
-    -- 0.3.0: no conflict markers, no sysrq-reboot die left behind
+    -- 0.3.0: no conflict markers, no sysrq-reboot die left behind.
     .. " && ! grep -q '^<<<<<<<' ${DESTDIR}/usr/bin/tower"
     .. " && ! grep -q 'sysrq-trigger; }' ${DESTDIR}/usr/bin/capture",
 }
