@@ -1121,6 +1121,7 @@ return {
   { name = "x264", version = "0.165.r3222", summary = "H.264/AVC encoder" },
   { name = "x265", version = "4.3", summary = "H.265/HEVC encoder" },
   { name = "xauth", version = "1.1.5", summary = "X authority file utility (X11)" },
+  { name = "xcb", version = "1.17.0", summary = "X C Bindings stack (metapackage): protocol, core library, utilities" },
   { name = "xcb-proto", version = "1.17.0", summary = "XCB protocol descriptions (build-time dependency)" },
   { name = "xcb-util", version = "0.4.1", summary = "Base utilities library for XCB" },
   { name = "xcb-util-cursor", version = "0.1.6", summary = "XCB cursor utility library" },
