@@ -1035,7 +1035,7 @@ return {
   { name = "swig", version = "4.5.1", summary = "SWIG: connect C/C++ to other languages (build tool)" },
   { name = "syndication", version = "6.13.0", summary = "KDE: Syndication Library" },
   { name = "syntax-highlighting", version = "6.13.0", summary = "KDE: Syntax highlighting Engine for Structured Text and Code." },
-  { name = "sysmd-services", version = "1.0.0", summary = "Haliade system systemd units (sysmd-services)" },
+  { name = "sysmd-services", version = "1.1.0", summary = "Haliade system systemd units (sysmd-services)" },
   { name = "systemd", version = "262-4", summary = "System and service manager (init) with full service activation machinery" },
   { name = "systemd-boot-cachyos-signed", version = "262.2_1-1", summary = "systemd-boot signed with the CachyOS Secure Boot key (EAC sidecar only)" },
   { name = "systemd-headers", version = "262", summary = "Systemd/libsystemd public API headers (sd-bus, sd-event, ...)" },
