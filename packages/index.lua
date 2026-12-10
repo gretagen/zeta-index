@@ -254,6 +254,7 @@ return {
   { name = "gvfs", version = "1.60.3", summary = "Virtual filesystem for GNOME (Arch binary)" },
   { name = "gweather-locations", version = "2026.2", summary = "Geographical locations database for GWeather" },
   { name = "gzip", version = "1.13", summary = "GNU gzip compression utilities" },
+  { name = "haliade-eac", version = "1.0.0", summary = "mkinitcpio hook + config + helper for the CachyOS EAC kernel" },
   { name = "haliade-utils", version = "1.0.2", summary = "Haliade system utility scripts (metapackage)" },
   { name = "harfbuzz", version = "11.1.0", summary = "Text shaping library" },
   { name = "harfbuzz-icu", version = "14.4.0", summary = "HarfBuzz ICU integration (Arch binary)" },
