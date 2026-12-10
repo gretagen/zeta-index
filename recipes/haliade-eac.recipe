@@ -1,26 +1,38 @@
 -- haliade-eac.recipe — 1.0.0: mkinitcpio install hook + EAC config +
 -- build helper for the CachyOS EAC kernel initramfs.
 --
--- The hook (haliade-eac-fix) repairs a circular-symlink bug in
--- mkinitcpio's add_file(): on Haliade the live /usr/bin/blkid ->
--- ../sbin/blkid symlink resolves into the buildroot where usr/sbin ->
--- bin already exists, so the real binary lands at usr/bin/blkid and
--- add_symlink() then overwrites it with usr/bin/blkid -> /usr/sbin/blkid,
--- which resolves back to usr/bin/blkid. exec() fails with ELOOP and init
--- dies with exit 127 before systemd starts. Same for switch_root. The
--- udevadm dispatcher also needs its real targets, which the udev hook
--- never pulls in. The hook runs after base/udev and force-copies the
--- real binaries over whatever symlinks exist.
+-- The hook (haliade-eac-fix) repairs three bugs that prevent the EAC
+-- kernel from reaching systemd:
+--
+-- 1. switch_root/blkid circular symlinks. Live /usr/bin/blkid ->
+--    ../sbin/blkid resolves into the buildroot where usr/sbin -> bin
+--    already exists, so add_file() lands the real binary at usr/bin/blkid
+--    then add_symlink() overwrites it with usr/bin/blkid -> /usr/sbin/blkid,
+--    a self-referential loop. exec() fails with ELOOP, init dies exit 127.
+--
+-- 2. missing libc/libm from absolute-symlink resolution. Live
+--    /usr/lib/libc.so.6 -> /usr/lib64/libc.so.6 (absolute). In the
+--    buildroot usr/lib64 -> lib, so add_file() copies the real file to
+--    usr/lib/libc.so.6 then add_symlink() replaces it with a circular
+--    link that bsdtar drops during archiving. libc vanishes entirely and
+--    busybox (dynamically linked) fails with exit 127 before running a
+--    single line of /init. Same for libm.so.6.
+--
+-- 3. udevadm dispatcher targets missing. Haliade ships /usr/bin/udevadm
+--    as a shell script that execs /usr/lib/systemd/udevadm or
+--    /usr/libexec/eudev/udevadm. Neither is in the image, so udev never
+--    starts.
+--
+-- The hook runs after base/udev and force-copies real files with explicit
+-- src/dest, bypassing the symlink branch in add_file() entirely.
 --
 -- This is a pure data package: three shell/config files, no compilation.
--- Source is a local tarball because the files live in this repo's own
--- staging tree, not upstream; a bare filename resolves against the
+-- Source is a local tarball; a bare filename resolves against the
 -- recipe's directory. The sha256 pins the payload itself.
 --
--- deps: mkinitcpio is a stated dependency because the hook is useless
--- without it and the config is read only by it; linux-cachyos-eac is the
--- kernel the whole package exists to boot. Both are shell/config
--- dependencies invisible to NEEDED-based closure.
+-- deps: mkinitcpio is stated because the hook is useless without it;
+-- linux-cachyos-eac is the kernel the package exists to boot. Both are
+-- shell/config dependencies invisible to NEEDED-based closure.
 --
 -- License is GPL-3.0-or-later, matching the surrounding Haliade scripts.
 
@@ -29,21 +41,21 @@ return {
   version      = "1.0.0",
   summary      = "mkinitcpio hook + config + helper for the CachyOS EAC kernel",
   url          = "haliade-eac-src.tar.gz",
-  sha256       = "92e8e1b718ad11d67434499c70ee6faebd6bbcbf636dba49a695897dd37eb16d",
+  sha256       = "15d3f66b7354e0d0776e35ee9dfcbce5f766e0a19b5d7654351c0622e3d4b57c",
   deps         = { "mkinitcpio", "linux-cachyos-eac" },
   build_system = "custom",
   build_script = "build-haliade-eac.sh",
-  -- The hook must be executable and in mkinitcpio's search path; the
-  -- config must name the hook in HOOKS; the helper must be executable.
-  -- The greps pin the actual fix: explicit src/dest add_file calls that
-  -- bypass the symlink branch, and haliade-eac-fix in the HOOKS array
-  -- after base/udev.
+  -- The greps pin the actual fix: explicit src/dest add_file calls for
+  -- switch_root, blkid, udevadm, libc, and libm, plus haliade-eac-fix
+  -- in the HOOKS array after base/udev.
   test         = "test -x ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && test -f ${DESTDIR}/etc/mkinitcpio-eac.conf"
     .. " && test -x ${DESTDIR}/usr/lib/haliade/build-eac-initramfs.sh"
     .. " && grep -q 'add_file /usr/sbin/switch_root /usr/bin/switch_root' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && grep -q 'add_file /usr/sbin/blkid /usr/bin/blkid' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && grep -q 'add_file /usr/lib/systemd/udevadm' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
+    .. " && grep -q 'add_file /usr/lib64/libc.so.6 /usr/lib/libc.so.6' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
+    .. " && grep -q 'add_file /usr/lib64/libm.so.6 /usr/lib/libm.so.6' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && grep -q 'haliade-eac-fix' ${DESTDIR}/etc/mkinitcpio-eac.conf"
     .. " && grep -q 'HOOKS=(base udev haliade-eac-fix' ${DESTDIR}/etc/mkinitcpio-eac.conf",
 }
