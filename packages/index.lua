@@ -163,6 +163,7 @@ return {
   { name = "fuse3", version = "3.18.3", summary = "FUSE3 userspace tools (fusermount3, mount.fuse3)" },
   { name = "fuzzel", version = "1.15.0", summary = "App launcher and fuzzy finder for Wayland" },
   { name = "fvwm3", version = "1.1.5", summary = "Virtual window manager for the X Window System" },
+  { name = "fx", version = "40.0.1", summary = "Terminal JSON viewer and processor (Go binary)" },
   { name = "fzf", version = "0.74.4", summary = "Fuzzy finder for the command line" },
   { name = "garcon", version = "4.20.0", summary = "Freedesktop.org menu library for Xfce" },
   { name = "gawk", version = "5.4.1", summary = "GNU awk - pattern scanning and processing language" },
