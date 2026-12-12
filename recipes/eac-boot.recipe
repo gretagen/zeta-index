@@ -1,0 +1,44 @@
+-- eac-boot.recipe, 1.0.0: reboot once into the CachyOS EAC firmware
+-- entry (systemd-boot sidecar) by arming BootNext.
+--
+-- Pure script package: the script greps efibootmgr for the "CachyOS EAC"
+-- entry, sets BootNext with --bootnext (one-shot, so the reboot after the
+-- gaming session returns to Limine as usual), and calls systemctl reboot.
+-- Same mechanism as CachyOS's `eac-setup boot`.
+--
+-- Source is a local tarball: upstream publishes nothing, the script was
+-- written for this machine, and a bare filename resolves against the
+-- recipe's directory. The sha256 pins the script itself, which is the
+-- property that matters: this file reboots the machine into a signed
+-- boot chain, so a swapped source would be a trust compromise.
+--
+-- deps is stated rather than left to NEEDED closure because the payload
+-- has no ELF at all: bash for the shebang, sed for the efibootmgr parse,
+-- systemd for systemctl reboot. efibootmgr itself is deliberately NOT
+-- declared: no zeta package owns it (the host copy is a static binary
+-- outside the database) and deps.resolve aborts on a name with no
+-- manifest, so it is ambient like the loader-cache sonames closure
+-- accepts.
+--
+-- License is GPL-3.0-or-later, matching the surrounding Haliade scripts.
+
+return {
+  name         = "eac-boot",
+  version      = "1.0.0",
+  summary      = "One-shot reboot into the CachyOS EAC firmware entry (BootNext)",
+  url          = "eac-boot-src.tar.gz",
+  sha256       = "5c807451d1a81e0550917a68a31698baee154148270af908acaf934dc94c984a",
+  deps         = { "bash", "sed", "systemd" },
+  build_system = "custom",
+  build_script = "build-eac-boot.sh",
+  -- The greps pin the actual contract: a bash script that finds the EAC
+  -- entry, arms the one-shot BootNext, and reboots, with the --pass flag
+  -- that skips the confirmation prompt for scripted use.
+  test         = "test -x ${DESTDIR}/usr/bin/eac-boot"
+    .. " && head -1 ${DESTDIR}/usr/bin/eac-boot | grep -q '^#!/bin/bash$'"
+    .. " && grep -q 'efibootmgr' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q 'efibootmgr --bootnext' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q 'systemctl reboot' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q -- '--pass' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q 'CachyOS EAC' ${DESTDIR}/usr/bin/eac-boot",
+}

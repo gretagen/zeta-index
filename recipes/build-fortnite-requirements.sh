@@ -1,5 +1,5 @@
 #!/bin/sh
-# fortnite-requirements 1.0.0: metapackage, README only.
+# fortnite-requirements 1.1.0: metapackage, README only.
 #
 # No files besides the doc: every dependency is a real construct and the
 # package exists to pull the EAC boot chain in one command. The README

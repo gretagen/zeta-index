@@ -1,4 +1,4 @@
--- fortnite-requirements.recipe — 1.0.0: metapackage pulling the full
+-- fortnite-requirements.recipe, 1.1.0: metapackage pulling the full
 -- Easy Anti-Cheat Linux v2 boot chain for running Fortnite.
 --
 -- Pure metapackage in the xcb/base pattern: the only file is a README
@@ -7,14 +7,15 @@
 -- the user. Everything else is in deps.
 --
 -- The dep list is the EAC chain end to end rather than a generic gaming
--- stack: systemd-boot-cachyos-signed is the sidecar that boots the EAC
--- entry, linux-cachyos-eac is the pre-signed kernel (never rebuild it),
--- haliade-eac is the mkinitcpio hook that makes that kernel's initramfs
--- bootable on this machine, cachyos-eac-signing-key is the CA enrolled
--- into Secure Boot db, systemd is the init of the EAC entry, and
--- easyanticheat-eos-setup is the socket-activated service the game
--- connects to. flatpak is deliberately NOT a dep: the Epic launcher is
--- installed by hand as a Flatpak and this package must not drag the
+-- stack: eac-boot is the one-shot BootNext helper that reboots into the
+-- sidecar entry, systemd-boot-cachyos-signed is the sidecar that boots
+-- the EAC entry, linux-cachyos-eac is the pre-signed kernel (never
+-- rebuild it), haliade-eac is the mkinitcpio hook that makes that
+-- kernel's initramfs bootable on this machine, cachyos-eac-signing-key
+-- is the CA enrolled into Secure Boot db, systemd is the init of the EAC
+-- entry, and easyanticheat-eos-setup is the socket-activated service the
+-- game connects to. flatpak is deliberately NOT a dep: the Epic launcher
+-- is installed by hand as a Flatpak and this package must not drag the
 -- sandbox framework in for users who only want the boot chain.
 --
 -- Source is a local tarball (the README lives in this repo); a bare
@@ -25,11 +26,11 @@
 
 return {
   name         = "fortnite-requirements",
-  version      = "1.0.0",
+  version      = "1.1.0",
   summary      = "Metapackage: EAC boot chain + service to run Fortnite",
   url          = "fortnite-requirements-src.tar.gz",
-  sha256       = "671293145e6456bd51133eb2772eea9339ec03ba7d58ebca9f10fab1f85c076f",
-  deps         = { "easyanticheat-eos-setup", "systemd-boot-cachyos-signed", "systemd", "linux-cachyos-eac", "haliade-eac", "cachyos-eac-signing-key" },
+  sha256       = "8874e69a7c8776ca96e536a4fc78361058440f1421f631d691d17f0271fca422",
+  deps         = { "eac-boot", "easyanticheat-eos-setup", "systemd-boot-cachyos-signed", "systemd", "linux-cachyos-eac", "haliade-eac", "cachyos-eac-signing-key" },
   build_system = "custom",
   build_script = "build-fortnite-requirements.sh",
   -- The greps pin both halves of the contract: the README must exist and
@@ -38,6 +39,7 @@ return {
   -- drift from the dep list.
   test         = "test -f ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
     .. " && grep -q 'authorizeuser' ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
+    .. " && grep -q 'eac-boot' ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
     .. " && grep -q 'easyanticheat-eos-setup' ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
     .. " && grep -q 'systemd-boot-cachyos-signed' ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
     .. " && grep -q 'linux-cachyos-eac' ${DESTDIR}/usr/share/doc/fortnite-requirements/README"
