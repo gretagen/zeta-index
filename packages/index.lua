@@ -1040,6 +1040,7 @@ return {
   { name = "svt-av1", version = "4.2.0", summary = "Scalable AV1 encoder" },
   { name = "sway", version = "1.12", summary = "Tiling Wayland compositor (i3-compatible)" },
   { name = "swaybg", version = "1.2.2", summary = "Wallpaper utility for Wayland compositors (sway)" },
+  { name = "swaync", version = "0.12.7", summary = "GTK4 notification daemon for Sway and other wlroots compositors" },
   { name = "swig", version = "4.5.1", summary = "SWIG: connect C/C++ to other languages (build tool)" },
   { name = "syndication", version = "6.13.0", summary = "KDE: Syndication Library" },
   { name = "syntax-highlighting", version = "6.13.0", summary = "KDE: Syntax highlighting Engine for Structured Text and Code." },
