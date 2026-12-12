@@ -1,9 +1,9 @@
 return {
   name    = "polkit",
-  version = "127-3",
+  version = "127-4",
   summary = "Authorization framework for privileged actions",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/polkit/polkit-127-3.tar.gz",
-  sha256  = "02dab3c00e40a56fe423f1c2c1b8a8d722d8378036bb0e69e20a73e19c7c4c23",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/polkit/polkit-127-4.tar.gz",
+  sha256  = "be21b23dff55c2bcdbf718adcafe4c758b564515307f2bca0847d0034eab9c32",
   deps    = { "glibc", "glib", "expat", "duktape", "gobject-introspection", "pam", "elogind" },
   archive = { strip = 1 },
   test    = function(p)
@@ -20,6 +20,9 @@ return {
     p:run("test -f " .. r .. "/usr/share/zeta/hooks/polkit-user.hook")
     p:run("grep -q \"target = { \\\"polkit\\\" }\" " .. r .. "/usr/share/zeta/hooks/polkit-user.hook")
     p:run("grep -q 'useradd -r -M' " .. r .. "/usr/share/zeta/hooks/polkit-user.hook")
+    -- and it must be 0600: zeta refuses any hook whose group or world digit
+    -- is >= 2, which rules out the usual 0644
+    p:run("test \"$(stat -c %a " .. r .. "/usr/share/zeta/hooks/polkit-user.hook)\" = \"600\"")
     -- runit: supervised run script and its sv control shim
     p:run("test -x " .. r .. "/etc/service/polkit/run && test -x " .. r .. "/etc/service/polkit/control")
     -- dinit: the live-tested host definition, verbatim, plus boot.d enablement

@@ -1,9 +1,9 @@
 return {
   name    = "avahi",
-  version = "0.8-3",
+  version = "0.8-4",
   summary = "mDNS/DNS-SD (Bonjour) implementation",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/avahi/avahi-0.8-3.tar.gz",
-  sha256  = "c3e0c695eab1f12f5baa4280a194a34202020e4703e93d7cec02ef367213cd25",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/avahi/avahi-0.8-4.tar.gz",
+  sha256  = "3aaf14f0a1fc10af05a6cfdfa66b4ecab8ad4ac5c84d97d60fb32f4468bd2e6e",
   deps    = { "glibc", "libdaemon", "dbus", "expat", "glib", "libcap" },
   archive = { strip = 1 },
   test    = function(p)
@@ -19,6 +19,9 @@ return {
     p:run("test -f " .. r .. "/usr/share/zeta/hooks/avahi-user.hook")
     p:run("grep -q \"target = { \\\"avahi\\\" }\" " .. r .. "/usr/share/zeta/hooks/avahi-user.hook")
     p:run("grep -q 'useradd -r -M' " .. r .. "/usr/share/zeta/hooks/avahi-user.hook")
+    -- and it must be 0600: zeta refuses any hook whose group or world digit
+    -- is >= 2, which rules out the usual 0644
+    p:run("test \"$(stat -c %a " .. r .. "/usr/share/zeta/hooks/avahi-user.hook)\" = \"600\"")
     -- openrc: init script plus the enablement rc-update would create
     p:run("test -L " .. r .. "/etc/runlevels/default/avahi")
     -- runit: supervised run script and its sv control shim

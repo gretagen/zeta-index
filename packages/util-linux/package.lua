@@ -1,9 +1,9 @@
 return {
   name    = "util-linux",
-  version = "2.42-2",
+  version = "2.42-3",
   summary = "Essential Linux system utilities (mount, losetup, fdisk, blkid, agetty, lsblk, etc.)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/util-linux/util-linux-2.42-2.tar.gz",
-  sha256  = "85435f14cbb15dd565f05c390f382e3a444c30487d87e39997b419a083ad414e",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/util-linux/util-linux-2.42-3.tar.gz",
+  sha256  = "ac7cd3397a39da713da15bb2c1caeb8e1bdec9b51bf3bc80c64562c8d0710f0e",
   deps    = { "glibc", "systemd-libs", "pam", "libz", "file", "libcap-ng", "libxcrypt", "ncurses", "readline" },
   archive = { strip = 1 },
   test    = function(p)
@@ -13,6 +13,9 @@ return {
     p:run("test -x " .. r .. "/usr/sbin/rfkill")
     -- openrc: init script plus the enablement rc-update would create
     p:run("test -x " .. r .. "/etc/init.d/rfkill")
+    -- the loop must be backgrounded: OpenRC runs a runlevel sequentially
+    -- and the loop takes its full 30s on a machine with no radios
+    p:run("grep -q '2>&1 &' " .. r .. "/etc/init.d/rfkill")
     p:run("test -L " .. r .. "/etc/runlevels/default/rfkill")
     -- runit: supervised run script and its sv control shim
     p:run("test -x " .. r .. "/etc/service/rfkill/run && test -x " .. r .. "/etc/service/rfkill/control")
