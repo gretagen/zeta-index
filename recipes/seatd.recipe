@@ -15,7 +15,7 @@
 
 return {
   name           = "seatd",
-  version        = "0.9.3-3",
+  version        = "0.9.3-4",
   summary        = "Seat management daemon and library",
   url            = "https://github.com/kennylevinsen/seatd/archive/refs/tags/0.9.3.tar.gz",
   sha256         = "302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96",
@@ -33,6 +33,11 @@ cat > ${DESTDIR}/etc/init.d/seatd <<'EOF'
 
 description="Seat management daemon"
 
+# supervise-daemon rather than a plain command=: seatd has no daemonize
+# mode at all, so a plain command= makes start-stop-daemon wait forever
+# for a daemon that never forks, which wedges the start and takes every
+# later service in the runlevel with it.
+supervisor=supervise-daemon
 command=/usr/bin/seatd
 command_args="-g video"
 
@@ -102,6 +107,7 @@ ln -sfn ../seatd.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wan
     .. " && PKG_CONFIG_PATH=${DESTDIR}/usr/lib/pkgconfig pkg-config --exists libseat"
     -- openrc: init script plus the enablement rc-update would create
     .. " && test -x ${DESTDIR}/etc/init.d/seatd"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/seatd"
     .. " && grep -q -- '-g video' ${DESTDIR}/etc/init.d/seatd"
     .. " && test -L ${DESTDIR}/etc/runlevels/default/seatd"
     -- runit: supervised run script and its sv control shim

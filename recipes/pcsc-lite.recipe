@@ -17,7 +17,7 @@
 
 return {
   name         = "pcsc-lite",
-  version      = "2.5.3-2",
+  version      = "2.5.3-3",
   summary      = "PC/SC smartcard service and client library",
   url          = "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.3.tar.xz",
   sha256       = "fe2bb733ecf95e52768907eb00da9f9f3daf180960283e514a05dcc090afa3bd",
@@ -36,6 +36,10 @@ cat > ${DESTDIR}/etc/init.d/pcscd <<'EOF'
 
 description="PC/SC smartcard daemon"
 
+# supervise-daemon rather than a plain command=: -f keeps pcscd in the
+# foreground, so a plain command= makes start-stop-daemon wait forever
+# for a daemon that never forks, which wedges the start.
+supervisor=supervise-daemon
 command=/usr/sbin/pcscd
 command_args="-f"
 
@@ -104,6 +108,7 @@ ln -sfn ../pcscd.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wan
     .. " && test -f ${DESTDIR}/usr/include/PCSC/winscard.h"
     -- openrc: init script plus the enablement rc-update would create
     .. " && test -x ${DESTDIR}/etc/init.d/pcscd"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/pcscd"
     .. " && grep -q -- '-f' ${DESTDIR}/etc/init.d/pcscd"
     .. " && test -L ${DESTDIR}/etc/runlevels/default/pcscd"
     -- runit: supervised run script and its sv control shim

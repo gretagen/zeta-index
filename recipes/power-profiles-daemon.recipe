@@ -19,7 +19,7 @@
 
 return {
   name           = "power-profiles-daemon",
-  version        = "0.30-3",
+  version        = "0.30-4",
   summary        = "Makes power profiles management available over D-Bus (laptops)",
   url            = "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz",
   sha256         = "90f2c95024861d9f4062abedd514084939224e7a49edd468f001af7260ec8e6c",
@@ -42,6 +42,10 @@ cat > ${DESTDIR}/etc/init.d/power-profiles-daemon <<'EOF'
 
 description="Power profiles daemon"
 
+# supervise-daemon rather than a plain command=: the daemon stays in the
+# foreground, so a plain command= makes start-stop-daemon wait forever
+# for a daemon that never forks, which wedges the start.
+supervisor=supervise-daemon
 command=/usr/libexec/power-profiles-daemon
 
 depend() {
@@ -122,6 +126,7 @@ ln -sfn ../power-profiles-daemon.service ${DESTDIR}/usr/lib/systemd/system/multi
     .. " && grep -q 'SystemdService=power-profiles-daemon.service' ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service"
     -- openrc: init script plus the enablement rc-update would create
     .. " && test -x ${DESTDIR}/etc/init.d/power-profiles-daemon"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/power-profiles-daemon"
     .. " && grep -q 'need dbus' ${DESTDIR}/etc/init.d/power-profiles-daemon"
     .. " && test -L ${DESTDIR}/etc/runlevels/default/power-profiles-daemon"
     -- runit: supervised run script and its sv control shim

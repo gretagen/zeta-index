@@ -17,7 +17,7 @@
 
 return {
   name           = "ModemManager",
-  version        = "1.24.2-2",
+  version        = "1.24.2-3",
   summary        = "ModemManager daemon and libmm-glib",
   url            = "https://gitlab.freedesktop.org/modemmanager/modemmanager/-/archive/1.24.2/modemmanager-1.24.2.tar.bz2",
   sha256         = "9e2569347e8dc5d2ac891f8ce4f207da760b1787b190296508b28ee2ff9ede97",
@@ -49,6 +49,10 @@ cat > ${DESTDIR}/etc/init.d/ModemManager <<'EOF'
 
 description="Modem daemon"
 
+# supervise-daemon rather than a plain command=: ModemManager stays in
+# the foreground (a dbus service must), so a plain command= makes
+# start-stop-daemon wait forever for a daemon that never forks.
+supervisor=supervise-daemon
 command=/usr/sbin/ModemManager
 
 depend() {
@@ -124,6 +128,7 @@ ln -sfn ../ModemManager.service ${DESTDIR}/usr/lib/systemd/system/multi-user.tar
     .. " && grep -q 'SystemdService=dbus-org.freedesktop.ModemManager1.service' ${DESTDIR}/usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service"
     -- openrc: init script plus the enablement rc-update would create
     .. " && test -x ${DESTDIR}/etc/init.d/ModemManager"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/ModemManager"
     .. " && grep -q 'need dbus' ${DESTDIR}/etc/init.d/ModemManager"
     .. " && test -L ${DESTDIR}/etc/runlevels/default/ModemManager"
     -- runit: supervised run script and its sv control shim
