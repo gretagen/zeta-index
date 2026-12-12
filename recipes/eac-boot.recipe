@@ -1,4 +1,4 @@
--- eac-boot.recipe, 1.1.0: arm BootNext for one reboot into the CachyOS
+-- eac-boot.recipe, 1.2.0: arm BootNext for one reboot into the CachyOS
 -- EAC firmware entry (systemd-boot sidecar).
 --
 -- Pure script package: the script greps efibootmgr for the "CachyOS EAC"
@@ -9,6 +9,11 @@
 -- bounce the machine. Same BootNext mechanism as CachyOS's `eac-setup
 -- boot`.
 --
+-- 1.2.0 prints a first-time warning to run build-eac-initramfs: booting
+-- the EAC entry with no initramfs panics on every machine, so the hint
+-- is part of the contract, not decoration. haliade-eac is declared as a
+-- dep so that command is always on PATH when this script suggests it.
+--
 -- Source is a local tarball: upstream publishes nothing, the script was
 -- written for this machine, and a bare filename resolves against the
 -- recipe's directory. The sha256 pins the script itself, which is the
@@ -16,8 +21,8 @@
 -- chain, so a swapped source would be a trust compromise.
 --
 -- deps is stated rather than left to NEEDED closure because the payload
--- has no ELF at all: bash for the shebang, sed for the efibootmgr parse.
--- systemd was dropped in 1.1.0 along with the systemctl reboot call.
+-- has no ELF at all: bash for the shebang, sed for the efibootmgr parse,
+-- haliade-eac for the build-eac-initramfs helper the script points at.
 -- efibootmgr itself is deliberately NOT declared: no zeta package owns
 -- it (the host copy is a static binary outside the database) and
 -- deps.resolve aborts on a name with no manifest, so it is ambient like
@@ -27,23 +32,25 @@
 
 return {
   name         = "eac-boot",
-  version      = "1.1.0",
+  version      = "1.2.0",
   summary      = "One-shot BootNext arming for the CachyOS EAC firmware entry",
   url          = "eac-boot-src.tar.gz",
-  sha256       = "d2d0715605f77e1ba54b88d5e74064029791815bc7054745b4b9119cfde3564e",
-  deps         = { "bash", "sed" },
+  sha256       = "13a61e666e28086fa3760f101b1f8064b236fdc33e65c4b28f3fa72fad7f6f85",
+  deps         = { "bash", "sed", "haliade-eac" },
   build_system = "custom",
   build_script = "build-eac-boot.sh",
   -- The greps pin the actual contract: a bash script that finds the EAC
-  -- entry, arms the one-shot BootNext, prints the reboot hint instead of
-  -- rebooting itself, and takes --pass to skip the confirmation prompt
-  -- for scripted use. The negative grep keeps systemctl reboot from
-  -- creeping back in: 1.1.0 arms only, the admin restarts.
+  -- entry, arms the one-shot BootNext, points first-time setups at
+  -- build-eac-initramfs (no initramfs means kernel panic), prints the
+  -- reboot hint instead of rebooting itself, and takes --pass to skip
+  -- the confirmation prompt. The negative grep keeps systemctl reboot
+  -- from creeping back in: the script arms only, the admin restarts.
   test         = "test -x ${DESTDIR}/usr/bin/eac-boot"
     .. " && head -1 ${DESTDIR}/usr/bin/eac-boot | grep -q '^#!/bin/bash$'"
     .. " && grep -q 'efibootmgr' ${DESTDIR}/usr/bin/eac-boot"
     .. " && grep -q 'efibootmgr --bootnext' ${DESTDIR}/usr/bin/eac-boot"
-    .. " && grep -q 'You may reboot now' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q 'build-eac-initramfs' ${DESTDIR}/usr/bin/eac-boot"
+    .. " && grep -q 'You may reboot' ${DESTDIR}/usr/bin/eac-boot"
     .. " && ! grep -q 'systemctl reboot' ${DESTDIR}/usr/bin/eac-boot"
     .. " && grep -q -- '--pass' ${DESTDIR}/usr/bin/eac-boot"
     .. " && grep -q 'CachyOS EAC' ${DESTDIR}/usr/bin/eac-boot",

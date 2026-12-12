@@ -1,4 +1,4 @@
--- haliade-eac.recipe — 1.0.0: mkinitcpio install hook + EAC config +
+-- haliade-eac.recipe, 1.1.0: mkinitcpio install hook + EAC config +
 -- build helper for the CachyOS EAC kernel initramfs.
 --
 -- The hook (haliade-eac-fix) repairs three bugs that prevent the EAC
@@ -30,6 +30,12 @@
 -- Source is a local tarball; a bare filename resolves against the
 -- recipe's directory. The sha256 pins the payload itself.
 --
+-- 1.1.0 adds /usr/bin/build-eac-initramfs as a relative symlink to the
+-- helper under /usr/lib/haliade. Booting the EAC entry without a built
+-- initramfs panics on every machine, so eac-boot points first-time
+-- setups at that command and it has to be on PATH. One copy, the link
+-- cannot drift from the helper.
+--
 -- deps: mkinitcpio is stated because the hook is useless without it;
 -- linux-cachyos-eac is the kernel the package exists to boot. Both are
 -- shell/config dependencies invisible to NEEDED-based closure.
@@ -38,7 +44,7 @@
 
 return {
   name         = "haliade-eac",
-  version      = "1.0.0",
+  version      = "1.1.0",
   summary      = "mkinitcpio hook + config + helper for the CachyOS EAC kernel",
   url          = "haliade-eac-src.tar.gz",
   sha256       = "15d3f66b7354e0d0776e35ee9dfcbce5f766e0a19b5d7654351c0622e3d4b57c",
@@ -47,10 +53,14 @@ return {
   build_script = "build-haliade-eac.sh",
   -- The greps pin the actual fix: explicit src/dest add_file calls for
   -- switch_root, blkid, udevadm, libc, and libm, plus haliade-eac-fix
-  -- in the HOOKS array after base/udev.
+  -- in the HOOKS array after base/udev. The symlink assertions pin the
+  -- 1.1.0 PATH entry: relative link, resolves to the helper, executable.
   test         = "test -x ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && test -f ${DESTDIR}/etc/mkinitcpio-eac.conf"
     .. " && test -x ${DESTDIR}/usr/lib/haliade/build-eac-initramfs.sh"
+    .. " && test -L ${DESTDIR}/usr/bin/build-eac-initramfs"
+    .. " && test \"$(readlink ${DESTDIR}/usr/bin/build-eac-initramfs)\" = ../lib/haliade/build-eac-initramfs.sh"
+    .. " && test -x ${DESTDIR}/usr/bin/build-eac-initramfs"
     .. " && grep -q 'add_file /usr/sbin/switch_root /usr/bin/switch_root' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && grep -q 'add_file /usr/sbin/blkid /usr/bin/blkid' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
     .. " && grep -q 'add_file /usr/lib/systemd/udevadm' ${DESTDIR}/usr/lib/initcpio/install/haliade-eac-fix"
