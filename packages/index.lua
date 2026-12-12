@@ -924,7 +924,7 @@ return {
   { name = "plasma5support", version = "6.3.6", summary = "Plasma 5 compatibility support library" },
   { name = "playerctl", version = "2.4.1", summary = "MPRIS media player command-line controller" },
   { name = "pluma", version = "1.28.0", summary = "Text editor for MATE" },
-  { name = "polkit", version = "127", summary = "Authorization framework for privileged actions" },
+  { name = "polkit", version = "127-2", summary = "Authorization framework for privileged actions" },
   { name = "polkit-qt-1", version = "0.200.0", summary = "Qt6 polkit wrapper library" },
   { name = "poppler", version = "26.08.0-4", summary = "PDF rendering library (pc Requires repaired)" },
   { name = "poppler-data", version = "0.4.12", summary = "Encoding data for the poppler PDF rendering library" },
