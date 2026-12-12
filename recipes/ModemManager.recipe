@@ -1,20 +1,143 @@
--- ModemManager recipe — 1.24.2: modem daemon + libmm-glib, required by
--- gnome-control-center (WWAN/mobile broadband panel). The daemon is never
--- started (init-agnostic: dbus activation only); gitlab source archive.
+-- ModemManager recipe —1.24.2-2: modem daemon + libmm-glib, required by
+-- gnome-control-center (WWAN/mobile broadband panel). The gitlab source
+-- archive.
+--
+-- Upstream never starts it from init: dbus activation only. That does not
+-- work on Haliade for the same reason polkitd needs a real service here —
+-- the messagebus user has no setuid helper without systemd, so an
+-- activation file alone leaves the daemon unstarted under the four
+-- non-systemd inits. -2 therefore ships a service for every init, written
+-- in post_install so it lands after clean_stage has purged upstream units.
+--
+-- The unit is also aliased to dbus-org.freedesktop.ModemManager1.service,
+-- which is the name the shipped activation file names in SystemdService=;
+-- without it, activation under systemd would look for a unit that does not
+-- exist. ModemManager stays in the foreground on its own (dbus services
+-- must), so every init supervises it directly with no extra flag.
 
 return {
   name           = "ModemManager",
-  version        = "1.24.2",
+  version        = "1.24.2-2",
   summary        = "ModemManager daemon and libmm-glib",
   url            = "https://gitlab.freedesktop.org/modemmanager/modemmanager/-/archive/1.24.2/modemmanager-1.24.2.tar.bz2",
   sha256         = "9e2569347e8dc5d2ac891f8ce4f207da760b1787b190296508b28ee2ff9ede97",
-  deps           = { "glibc", "glib", "libgudev", "gobject-introspection", "libxml2", "polkit" },
+  deps           = { "glibc", "glib", "libgudev", "gobject-introspection", "libxml2", "polkit",
+                     -- journal support links libsystemd.so.0; without this the
+                     -- closure check rejects the build as an undeclared provider
+                     "systemd-libs" },
   build_system   = "meson",
   configure_args = { "--buildtype=release", "--libdir=/usr/lib", "--wrap-mode=nodownload",
                      "-Dvapi=false", "-Dgtk_doc=false", "-Dman=false", "-Dtests=false",
-                     "-Dbash_completion=false", "-Dmbim=false", "-Dqmi=false", "-Dqrtr=false" },
-  test           = "ls ${DESTDIR}/usr/lib/libmm-glib.so* | grep -q ."
+                     "-Dbash_completion=false", "-Dmbim=false", "-Dqmi=false", "-Dqrtr=false",
+                     -- udevdir must be explicit: left empty, meson.build calls
+                     -- dependency("udev") for udevdir, and Haliade ships only
+                     -- libudev.pc (systemd-libs), so that lookup fails. This is
+                     -- the directory the shipped rules already land in.
+                     "-Dudevdir=/usr/lib/udev",
+                     -- ditto for the unit dir: left empty, meson.build calls
+                     -- dependency("systemd") for systemdsystemunitdir, and there
+                     -- is no systemd.pc here. We ship our own unit in
+                     -- post_install anyway, and the shipped payload has none.
+                     "-Dsystemdsystemunitdir=no" },
+  post_install = [[
+mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/runlevels/default ${DESTDIR}/etc/service/ModemManager ${DESTDIR}/etc/dinit.d ${DESTDIR}/etc/dinit.d/boot.d ${DESTDIR}/etc/shepherd.d ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants
+cat > ${DESTDIR}/etc/init.d/ModemManager <<'EOF'
+#!/sbin/openrc-run
+# ModemManager — modem daemon.
+# The daemon stays in the foreground on its own (dbus services must), so
+# no flag is needed. It talks to the system bus, so it waits for dbus.
+
+description="Modem daemon"
+
+command=/usr/sbin/ModemManager
+
+depend() {
+	need dbus
+	after bootmisc
+}
+EOF
+chmod +x ${DESTDIR}/etc/init.d/ModemManager
+cat > ${DESTDIR}/etc/service/ModemManager/run <<'EOF'
+#!/bin/sh
+# ModemManager — modem daemon, foreground by nature (a dbus service).
+exec 2>&1
+exec /usr/sbin/ModemManager
+EOF
+cat > ${DESTDIR}/etc/service/ModemManager/control <<'EOF'
+#!/bin/sh
+exec sv "$1" ModemManager
+EOF
+chmod +x ${DESTDIR}/etc/service/ModemManager/run ${DESTDIR}/etc/service/ModemManager/control
+cat > ${DESTDIR}/etc/dinit.d/ModemManager <<'EOF'
+# ModemManager — modem daemon.
+# Foreground by nature, so type = process. The sh -c string is not needed
+# here, which also means no dinit quoting trap applies.
+type = process
+command = /usr/sbin/ModemManager
+smooth-recovery = yes
+log-type = buffer
+depends-on: dbus
+EOF
+cat > ${DESTDIR}/etc/shepherd.d/ModemManager.scm <<'EOF'
+;; ModemManager — modem daemon, foreground by nature (a dbus service).
+(haliade-service!
+ 'ModemManager
+ (service
+  '(ModemManager)
+  #:requirement '(dbus)
+  #:start (make-forkexec-constructor
+           '("/usr/sbin/ModemManager"))
+  #:stop (make-kill-destructor)
+  #:respawn? #t))
+EOF
+cat > ${DESTDIR}/usr/lib/systemd/system/ModemManager.service <<'EOF'
+[Unit]
+Description=ModemManager
+# Started directly rather than by dbus activation: the messagebus user has
+# no setuid helper without systemd, so activation alone leaves the daemon
+# unstarted under the other four inits. Wants/After order it after the bus
+# without socket-activation semantics.
+Wants=dbus.service
+After=dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/ModemManager
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+ln -sfn ModemManager.service ${DESTDIR}/usr/lib/systemd/system/dbus-org.freedesktop.ModemManager1.service
+ln -sfn ../ModemManager ${DESTDIR}/etc/dinit.d/boot.d/ModemManager
+ln -sfn /etc/init.d/ModemManager ${DESTDIR}/etc/runlevels/default/ModemManager
+ln -sfn ../ModemManager.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/ModemManager.service
+]],
+  test           = "test -x ${DESTDIR}/usr/sbin/ModemManager"
+    .. " && ls ${DESTDIR}/usr/lib/libmm-glib.so* | grep -q ."
     .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/mm-glib.pc"
-    .. " && test -x ${DESTDIR}/usr/sbin/ModemManager"
-    .. " && test -f ${DESTDIR}/usr/share/gir-1.0/ModemManager-1.0.gir",
+    .. " && test -f ${DESTDIR}/usr/share/gir-1.0/ModemManager-1.0.gir"
+    -- the activation file must survive clean_stage: it carries the
+    -- [D-BUS Service] header that exempts it from the purge
+    .. " && test -f ${DESTDIR}/usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service"
+    .. " && grep -q 'SystemdService=dbus-org.freedesktop.ModemManager1.service' ${DESTDIR}/usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service"
+    -- openrc: init script plus the enablement rc-update would create
+    .. " && test -x ${DESTDIR}/etc/init.d/ModemManager"
+    .. " && grep -q 'need dbus' ${DESTDIR}/etc/init.d/ModemManager"
+    .. " && test -L ${DESTDIR}/etc/runlevels/default/ModemManager"
+    -- runit: supervised run script and its sv control shim
+    .. " && test -x ${DESTDIR}/etc/service/ModemManager/run && test -x ${DESTDIR}/etc/service/ModemManager/control"
+    -- dinit: definition plus boot.d enablement
+    .. " && test -f ${DESTDIR}/etc/dinit.d/ModemManager"
+    .. " && grep -q 'depends-on: dbus' ${DESTDIR}/etc/dinit.d/ModemManager"
+    .. " && grep -q '^command = /usr/sbin/ModemManager$' ${DESTDIR}/etc/dinit.d/ModemManager"
+    .. " && test -L ${DESTDIR}/etc/dinit.d/boot.d/ModemManager"
+    -- shepherd drop-in, auto-loaded by /etc/shepherd.scm
+    .. " && test -f ${DESTDIR}/etc/shepherd.d/ModemManager.scm"
+    -- systemd: unit, the alias the activation file names, and enablement
+    .. " && test -f ${DESTDIR}/usr/lib/systemd/system/ModemManager.service"
+    .. " && grep -q 'ExecStart=/usr/sbin/ModemManager' ${DESTDIR}/usr/lib/systemd/system/ModemManager.service"
+    .. " && test -L ${DESTDIR}/usr/lib/systemd/system/dbus-org.freedesktop.ModemManager1.service"
+    .. " && test -L ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/ModemManager.service",
 }

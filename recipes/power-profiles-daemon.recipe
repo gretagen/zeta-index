@@ -1,16 +1,25 @@
--- power-profiles-daemon.recipe — PPD 0.30: D-Bus power profile service
--- (balanced/performance/power-saver) for laptops. Init-agnostic per the
--- toolchain's clean_stage policy: no systemd units can ship (they are
--- purged from staging by design) — systemdsystemunitdir=no just skips
--- generating one. Upstream's dbus system-service is a systemd-only
--- placeholder (Exec=/bin/false + SystemdService=), so under any non-systemd
--- init the daemon is started by init itself: a local /etc/dinit.d file, in
--- the same style as connmand/pipewire. deps declare python-gobject for
+-- power-profiles-daemon.recipe — PPD0.30-3: D-Bus power profile service
+-- (balanced/performance/power-saver) for laptops.
+--
+-- -3 adds service files for every init Haliade supports, written in
+-- post_install so they land after clean_stage has purged anything
+-- upstream-shaped. The dinit definition is the live-tested host file,
+-- verbatim, the same way the pipewire package canonizes its own.
+--
+-- post_install also re-applies the fix that the hand-repacked0.30-2
+-- payload carries and this recipe never did: upstream ships the dbus
+-- activation Exec as /bin/false, a systemd-only placeholder, so without
+-- the rewrite dbus activation hands out a daemon that does nothing. The
+-- test asserts the rewritten path, so a rebuild can never silently
+-- regress it again.
+--
+-- Under any non-systemd init the daemon is started by init itself, in the
+-- foreground, which is what the host runs. deps declare python-gobject for
 -- powerprofilesctl, a python+gi script the closure check cannot see.
 
 return {
   name           = "power-profiles-daemon",
-  version        = "0.30",
+  version        = "0.30-3",
   summary        = "Makes power profiles management available over D-Bus (laptops)",
   url            = "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz",
   sha256         = "90f2c95024861d9f4062abedd514084939224e7a49edd468f001af7260ec8e6c",
@@ -18,11 +27,115 @@ return {
   build_system   = "meson",
   configure_args = { "--buildtype=release", "--libdir=/usr/lib", "-Dtests=false", "-Dgtk_doc=false",
                      "-Dsystemdsystemunitdir=no" },
+  post_install = [[
+# restore the Exec rewrite the0.30-2 repack carries: upstream ships a
+# /bin/false placeholder here, which only makes sense as a systemd hint
+sed -i 's|^Exec=/bin/false$|Exec=/usr/libexec/power-profiles-daemon|' ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service
+sed -i 's|^Exec=/bin/false$|Exec=/usr/libexec/power-profiles-daemon|' ${DESTDIR}/usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service
+mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/runlevels/default ${DESTDIR}/etc/service/power-profiles-daemon ${DESTDIR}/etc/dinit.d ${DESTDIR}/etc/dinit.d/boot.d ${DESTDIR}/etc/shepherd.d ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants
+cat > ${DESTDIR}/etc/init.d/power-profiles-daemon <<'EOF'
+#!/sbin/openrc-run
+# power-profiles-daemon — power profile switching over D-Bus.
+# Started by init in the foreground, which is how the host runs it: the
+# upstream dbus activation is a systemd-only placeholder. It authorises
+# profile switches through PolicyKit, so it waits for both.
+
+description="Power profiles daemon"
+
+command=/usr/libexec/power-profiles-daemon
+
+depend() {
+	need dbus
+	after polkit
+	after bootmisc
+}
+EOF
+chmod +x ${DESTDIR}/etc/init.d/power-profiles-daemon
+cat > ${DESTDIR}/etc/service/power-profiles-daemon/run <<'EOF'
+#!/bin/sh
+# power-profiles-daemon — foreground, same argv as the live-tested dinit
+# service on the host. runit has no ordering, so bus and polkit readiness
+# are left to the daemon itself.
+exec 2>&1
+exec /usr/libexec/power-profiles-daemon
+EOF
+cat > ${DESTDIR}/etc/service/power-profiles-daemon/control <<'EOF'
+#!/bin/sh
+exec sv "$1" power-profiles-daemon
+EOF
+chmod +x ${DESTDIR}/etc/service/power-profiles-daemon/run ${DESTDIR}/etc/service/power-profiles-daemon/control
+cat > ${DESTDIR}/etc/dinit.d/power-profiles-daemon <<'EOF'
+# power-profiles-daemon — laptop power profile switching (power-saver /
+# balanced / performance) over D-Bus (net.hadess.PowerProfiles).
+# Upstream dbus activation is systemd-only (Exec=/bin/false placeholder),
+# so dinit starts the daemon directly. After dbus.
+type = process
+command = /usr/libexec/power-profiles-daemon
+smooth-recovery = yes
+log-type = buffer
+depends-on: dbus
+depends-on: polkit
+EOF
+cat > ${DESTDIR}/etc/shepherd.d/power-profiles-daemon.scm <<'EOF'
+;; power-profiles-daemon — power profile switching over D-Bus.
+;; Same invocation as the live-tested dinit service; both peers are
+;; drop-ins shipped by their own packages, so shepherd can order them.
+(haliade-service!
+ 'power-profiles-daemon
+ (service
+  '(power-profiles-daemon)
+  #:requirement '(dbus polkit)
+  #:start (make-forkexec-constructor
+           '("/usr/libexec/power-profiles-daemon"))
+  #:stop (make-kill-destructor)
+  #:respawn? #t))
+EOF
+cat > ${DESTDIR}/usr/lib/systemd/system/power-profiles-daemon.service <<'EOF'
+[Unit]
+Description=Power profiles daemon
+# The name matches SystemdService= in the shipped dbus activation files,
+# so activation and boot enablement resolve to the same unit.
+Wants=dbus.service polkit.service
+After=dbus.service polkit.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/power-profiles-daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+ln -sfn ../power-profiles-daemon ${DESTDIR}/etc/dinit.d/boot.d/power-profiles-daemon
+ln -sfn /etc/init.d/power-profiles-daemon ${DESTDIR}/etc/runlevels/default/power-profiles-daemon
+ln -sfn ../power-profiles-daemon.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/power-profiles-daemon.service
+]],
   test           = "test -x ${DESTDIR}/usr/libexec/power-profiles-daemon"
     .. " && test -x ${DESTDIR}/usr/bin/powerprofilesctl"
     .. " && python3 -c \"import ast; ast.parse(open('${DESTDIR}/usr/bin/powerprofilesctl').read())\""
-    .. " && test -f ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service"
-    .. " && grep -q SystemdService=power-profiles-daemon.service ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service"
     .. " && test -f ${DESTDIR}/usr/share/polkit-1/actions/power-profiles-daemon.policy"
-    .. " && grep -q switch-profile ${DESTDIR}/usr/share/polkit-1/actions/power-profiles-daemon.policy",
+    .. " && grep -q switch-profile ${DESTDIR}/usr/share/polkit-1/actions/power-profiles-daemon.policy"
+    -- the Exec rewrite from0.30-2 must survive a rebuild
+    .. " && grep -q '^Exec=/usr/libexec/power-profiles-daemon$' ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service"
+    .. " && grep -q '^Exec=/usr/libexec/power-profiles-daemon$' ${DESTDIR}/usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service"
+    .. " && grep -q 'SystemdService=power-profiles-daemon.service' ${DESTDIR}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service"
+    -- openrc: init script plus the enablement rc-update would create
+    .. " && test -x ${DESTDIR}/etc/init.d/power-profiles-daemon"
+    .. " && grep -q 'need dbus' ${DESTDIR}/etc/init.d/power-profiles-daemon"
+    .. " && test -L ${DESTDIR}/etc/runlevels/default/power-profiles-daemon"
+    -- runit: supervised run script and its sv control shim
+    .. " && test -x ${DESTDIR}/etc/service/power-profiles-daemon/run && test -x ${DESTDIR}/etc/service/power-profiles-daemon/control"
+    -- dinit: the live-tested host definition, verbatim, plus enablement
+    .. " && test -f ${DESTDIR}/etc/dinit.d/power-profiles-daemon"
+    .. " && grep -q 'depends-on: dbus' ${DESTDIR}/etc/dinit.d/power-profiles-daemon"
+    .. " && grep -q 'depends-on: polkit' ${DESTDIR}/etc/dinit.d/power-profiles-daemon"
+    .. " && grep -q '^command = /usr/libexec/power-profiles-daemon$' ${DESTDIR}/etc/dinit.d/power-profiles-daemon"
+    .. " && test -L ${DESTDIR}/etc/dinit.d/boot.d/power-profiles-daemon"
+    -- shepherd drop-in, auto-loaded by /etc/shepherd.scm
+    .. " && test -f ${DESTDIR}/etc/shepherd.d/power-profiles-daemon.scm"
+    -- systemd: unit named after SystemdService=, plus enablement
+    .. " && test -f ${DESTDIR}/usr/lib/systemd/system/power-profiles-daemon.service"
+    .. " && grep -q 'ExecStart=/usr/libexec/power-profiles-daemon' ${DESTDIR}/usr/lib/systemd/system/power-profiles-daemon.service"
+    .. " && test -L ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/power-profiles-daemon.service",
 }
