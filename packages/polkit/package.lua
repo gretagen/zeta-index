@@ -1,9 +1,9 @@
 return {
   name    = "polkit",
-  version = "127-4",
+  version = "127-5",
   summary = "Authorization framework for privileged actions",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/polkit/polkit-127-4.tar.gz",
-  sha256  = "be21b23dff55c2bcdbf718adcafe4c758b564515307f2bca0847d0034eab9c32",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/polkit/polkit-127-5.tar.gz",
+  sha256  = "221580d87e549cb33be8a9f93a8a20ee60394f4d9b2de230ca372239f933a1f8",
   deps    = { "glibc", "glib", "expat", "duktape", "gobject-introspection", "pam", "elogind" },
   archive = { strip = 1 },
   test    = function(p)
@@ -35,5 +35,13 @@ return {
     -- systemd: upstream unit already in the payload, plus the wants symlink
     p:run("test -f " .. r .. "/usr/lib/systemd/system/polkit.service")
     p:run("test -L " .. r .. "/usr/lib/systemd/system/multi-user.target.wants/polkit.service")
+    -- the dbus activation entry must be GONE: when it is present, a client
+    -- asking for org.freedesktop.PolicyKit1 before our service owns it
+    -- makes dbus activate polkitd itself, that instance grabs the name,
+    -- and the unit's own polkitd then exits with "Lost the name" and
+    -- restart-loops into start-limit-hit. The bus policy file in
+    -- system.d is unrelated and stays.
+    p:run("test ! -e " .. r .. "/usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service")
+    p:run("test -f " .. r .. "/usr/share/dbus-1/system.d/org.freedesktop.PolicyKit1.conf")
   end,
 }
