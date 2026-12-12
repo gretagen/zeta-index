@@ -1105,6 +1105,7 @@ return {
   { name = "vulkan-headers", version = "1.4.357", summary = "Vulkan API headers" },
   { name = "vulkan-loader", version = "1.4.357", summary = "Vulkan loader library" },
   { name = "vulkan-tools", version = "1.4.363.0-1-x86_64", summary = "Vulkan tools (vulkaninfo, vkcube)" },
+  { name = "wallust", version = "3.5.2", summary = "Generate a 16 color scheme based on an image (pywal in Rust)" },
   { name = "waybar", version = "0.15.0-2", summary = "Highly customizable Wayland bar (Sway/Waybar)" },
   { name = "waydroid", version = "1.6.3", summary = "Android container manager (LXC-based)" },
   { name = "wayland", version = "1.26.0", summary = "Wayland display server protocol" },
