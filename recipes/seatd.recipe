@@ -1,9 +1,16 @@
--- seatd.recipe — seatd 0.9.3-3: seat management daemon and library.
--- Rebuilt to ship service files for every init Haliade supports, plus the
--- enablement each init reads: the default runlevel symlink for openrc, the
--- boot.d symlink for dinit, the wants symlink for systemd. runit and
--- shepherd enable by presence (stage2 scans /etc/service, /etc/shepherd.scm
--- loads /etc/shepherd.d), so only the definitions land for those two.
+-- seatd.recipe — seatd 0.9.3-5: seat management daemon and library.
+-- Rebuilt to ship a service DEFINITION for every init Haliade supports
+-- and nothing else: the definition is what the init runs, the enablement
+-- is what the nacelle decides, so this version ships no runlevel, boot.d
+-- or wants links at all.
+--
+-- openrc, dinit and systemd keep their definitions at the paths they
+-- already read (/etc/init.d, /etc/dinit.d, /usr/lib/systemd/system) and
+-- simply get no link. runit and shepherd have no such distinction:
+-- runsvdir -P /etc/service and /etc/shepherd.scm treat presence in those
+-- directories AS enablement, so their definitions are written to /usr/lib
+-- instead, where nothing scans, and the nacelle generator links them
+-- back when the service is declared.
 --
 -- post_install is the right hook here rather than clean_stage = false: it
 -- runs after the purge, so only the files we mean to ship survive, instead
@@ -15,7 +22,7 @@
 
 return {
   name           = "seatd",
-  version        = "0.9.3-4",
+  version        = "0.9.3-5",
   summary        = "Seat management daemon and library",
   url            = "https://github.com/kennylevinsen/seatd/archive/refs/tags/0.9.3.tar.gz",
   sha256         = "302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96",
@@ -23,13 +30,16 @@ return {
   build_system   = "meson",
   configure_args = { "--buildtype=release", "--libdir=/usr/lib", "-Dlibseat-logind=systemd" },
   post_install = [[
-mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/runlevels/default ${DESTDIR}/etc/service/seatd ${DESTDIR}/etc/dinit.d ${DESTDIR}/etc/dinit.d/boot.d ${DESTDIR}/etc/shepherd.d ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants
+mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/dinit.d ${DESTDIR}/usr/lib/runit/services/seatd ${DESTDIR}/usr/lib/shepherd/services ${DESTDIR}/usr/lib/systemd/system
 cat > ${DESTDIR}/etc/init.d/seatd <<'EOF'
 #!/sbin/openrc-run
 # seatd — seat management daemon for Wayland compositors.
 # seatd has no daemonize mode, it stays in the foreground by design, so
 # the init supervises it directly. -g video lets compositors running as a
 # regular user reach the socket; they are all in the video group.
+#
+# This file is the definition only. It starts when the nacelle lists
+# seatd in ["rc-services"], which creates the default runlevel link.
 
 description="Seat management daemon"
 
@@ -46,30 +56,36 @@ depend() {
 }
 EOF
 chmod +x ${DESTDIR}/etc/init.d/seatd
-cat > ${DESTDIR}/etc/service/seatd/run <<'EOF'
+cat > ${DESTDIR}/usr/lib/runit/services/seatd/run <<'EOF'
 #!/bin/sh
 # seatd — seat management daemon. No daemonize mode, foreground by design.
 exec 2>&1
 exec /usr/bin/seatd -g video
 EOF
-cat > ${DESTDIR}/etc/service/seatd/control <<'EOF'
+cat > ${DESTDIR}/usr/lib/runit/services/seatd/control <<'EOF'
 #!/bin/sh
 exec sv "$1" seatd
 EOF
-chmod +x ${DESTDIR}/etc/service/seatd/run ${DESTDIR}/etc/service/seatd/control
+chmod +x ${DESTDIR}/usr/lib/runit/services/seatd/run ${DESTDIR}/usr/lib/runit/services/seatd/control
 cat > ${DESTDIR}/etc/dinit.d/seatd <<'EOF'
 # seatd — seat management daemon for Wayland compositors.
 # No daemonize mode, so type = process. No sh -c wrapper, so the dinit
 # quoting rules do not apply here.
+#
+# Definition only: it starts when the nacelle lists seatd in
+# ["dinit-services"], which creates the boot.d link.
 type = process
 command = /usr/bin/seatd -g video
 smooth-recovery = yes
 log-type = buffer
 EOF
-cat > ${DESTDIR}/etc/shepherd.d/seatd.scm <<'EOF'
+cat > ${DESTDIR}/usr/lib/shepherd/services/seatd.scm <<'EOF'
 ;; seatd — seat management daemon for Wayland compositors.
 ;; No daemonize mode, foreground by design. Requirement is boot rather
 ;; than a specific peer: seatd has no dependency on the system bus.
+;;
+;; Definition only: it starts when the nacelle lists seatd in
+;; ["shepherd-services"], which links this into /etc/shepherd.d.
 (haliade-service!
  'seatd
  (service
@@ -85,6 +101,9 @@ cat > ${DESTDIR}/usr/lib/systemd/system/seatd.service <<'EOF'
 Description=Seat management daemon
 # No dbus dependency and no daemonize mode: seatd stays in the foreground
 # by design, so Type=simple tracks it directly.
+#
+# Definition only: it starts when the nacelle lists seatd in
+# ["sysmd-services"], which creates the multi-user.target.wants link.
 
 [Service]
 Type=simple
@@ -95,9 +114,6 @@ RestartSec=2
 [Install]
 WantedBy=multi-user.target
 EOF
-ln -sfn ../seatd ${DESTDIR}/etc/dinit.d/boot.d/seatd
-ln -sfn /etc/init.d/seatd ${DESTDIR}/etc/runlevels/default/seatd
-ln -sfn ../seatd.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/seatd.service
 ]],
   test           = "test -f ${DESTDIR}/usr/lib/libseat.so.1"
     .. " && test -f ${DESTDIR}/usr/include/libseat.h"
@@ -105,22 +121,26 @@ ln -sfn ../seatd.service ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wan
     .. " && test -x ${DESTDIR}/usr/bin/seatd"
     .. " && test -x ${DESTDIR}/usr/bin/seatd-launch"
     .. " && PKG_CONFIG_PATH=${DESTDIR}/usr/lib/pkgconfig pkg-config --exists libseat"
-    -- openrc: init script plus the enablement rc-update would create
+    -- openrc: definition present, no runlevel link
     .. " && test -x ${DESTDIR}/etc/init.d/seatd"
     .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/seatd"
     .. " && grep -q -- '-g video' ${DESTDIR}/etc/init.d/seatd"
-    .. " && test -L ${DESTDIR}/etc/runlevels/default/seatd"
-    -- runit: supervised run script and its sv control shim
-    .. " && test -x ${DESTDIR}/etc/service/seatd/run && test -x ${DESTDIR}/etc/service/seatd/control"
-    -- dinit: definition plus boot.d enablement
+    .. " && test ! -e ${DESTDIR}/etc/runlevels/default/seatd"
+    -- runit: definition OUTSIDE /etc/service, since runsvdir -P
+    -- /etc/service makes presence itself the enablement
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/seatd/run"
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/seatd/control"
+    .. " && test ! -e ${DESTDIR}/etc/service/seatd/run"
+    -- dinit: definition present, no boot.d link
     .. " && test -f ${DESTDIR}/etc/dinit.d/seatd"
     .. " && grep -q 'type = process' ${DESTDIR}/etc/dinit.d/seatd"
     .. " && grep -q -- '-g video' ${DESTDIR}/etc/dinit.d/seatd"
-    .. " && test -L ${DESTDIR}/etc/dinit.d/boot.d/seatd"
-    -- shepherd drop-in, auto-loaded by /etc/shepherd.scm
-    .. " && test -f ${DESTDIR}/etc/shepherd.d/seatd.scm"
-    -- systemd: unit plus the wants symlink
+    .. " && test ! -e ${DESTDIR}/etc/dinit.d/boot.d/seatd"
+    -- shepherd: drop-in outside /etc/shepherd.d, which is scanned
+    .. " && test -f ${DESTDIR}/usr/lib/shepherd/services/seatd.scm"
+    .. " && test ! -e ${DESTDIR}/etc/shepherd.d/seatd.scm"
+    -- systemd: unit present, no wants link
     .. " && test -f ${DESTDIR}/usr/lib/systemd/system/seatd.service"
     .. " && grep -q 'ExecStart=/usr/bin/seatd -g video' ${DESTDIR}/usr/lib/systemd/system/seatd.service"
-    .. " && test -L ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/seatd.service",
+    .. " && test ! -e ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/seatd.service",
 }
