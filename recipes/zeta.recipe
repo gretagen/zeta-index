@@ -1,45 +1,40 @@
--- zeta.recipe, Zeta package manager 2.6, HEAD as of 2026-12-12
--- (dd65451). Five commits past 2.5 (4dee748), tree clean and in sync
+-- zeta.recipe, Zeta package manager 2.7, HEAD as of 2026-12-13
+-- (3f1b56a). Two commits past 2.6 (dd65451), tree clean and in sync
 -- with origin/main.
 --
--- The headline is -Transcend reporting: a new fresh_under() walks the
--- dependency closure of each upgrade over manifests resolve already
--- fetched, so it costs no downloads, and prints the fresh plan items
--- that upgrade pulls in as "new dependents" under a warning line. It
--- stops at any dependency that is already installed and satisfied,
--- because nothing below it is being installed either, and the result
--- comes back in plan order so it is stable and topological. Two counts
--- were fixed alongside it: the description and the confirm prompt now
--- use #upgrades rather than #plan, so a plan containing satisfied deps
--- no longer claims more constructs than it will actually touch.
+-- The headline is quote volume: lib/quotes.lua gains 32 lines across
+-- the delete, okay, success, warn, solve, error and finish tables, one
+-- long-empty slot in okay gets filled with "Hi there", and "perfect!"
+-- is promoted to "Fascinating!"/"Perfect!". These are data-only
+-- edits, so they cannot change control flow, but they are exactly the
+-- kind of edit that breaks a table constructor, and this batch did:
+-- the intermediate commit 9c472e1 shipped a missing comma before
+-- "Pro-tip :" and a stray bang after "And another one bites the
+-- dust!". Both are fixed here and the whole tree parses.
 --
--- The ENOSPC fix (dd65451): tmp_dir moved from <root>/var/tmp/zeta to
--- <root>/var/lib/zeta/tmp, because /var/tmp is a tmpfs on HaliadeSYS
--- and several VM images and large extractions ran out of space there.
--- cache_dir moved from var/cache/zeta to var/db/zeta-cache for the same
--- reason, and ZETA_TMP is now documented in the help text alongside the
--- new defaults. ensure_dir silences mkdir's stderr, since the default
--- under /var/lib is not creatable by a normal user and writable_tmp_dir
--- already answers that by falling back to $TMPDIR, so a raw permission
--- error on every run was pure noise.
---
--- The rest is test coverage: commit and deps suites added, e2e grown by
--- 187 lines, and one pass fixing up e2e. Those live in tests/ and are
--- deliberately not shipped, the payload is still exactly launcher plus
--- zeta.lua plus the library tree, so they do not change what installs.
+-- lib/actions.lua is terminology only, three places where the help
+-- text said "dependency" where the rest of the tool says "dependent":
+-- the --isolate closure description, the dependencies/<name> registry
+-- line, and the -Transcend finish line, which now reads "provided %d
+-- new dependent%s" and agrees with the confirm prompt that f4c331a
+-- added. tests/suites/e2e.lua was updated to assert that same
+-- wording. Tests are deliberately not shipped, the payload is still
+-- exactly launcher plus zeta.lua plus the library tree, so they do
+-- not change what installs.
 --
 -- The gate is unchanged and still worth its cost: every lib file is
--- loadfile()-checked, which is what caught the missing comma in 2.5,
--- plus the adopt.lua and -Remove removals, the rooted ldconfig guard,
--- and a -Help smoke test that works staged because the launcher finds
+-- loadfile()-checked, which is what caught the missing comma in 2.5
+-- and what caught both of these before this package was cut, plus the
+-- adopt.lua and -Remove removals, the rooted ldconfig guard, and a
+-- -Help smoke test that works staged because the launcher finds
 -- zeta.lua relative to itself. Built from the exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.6",
+  version        = "2.7",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/dd65451cf3f50bb5b79803759bb44d6efa200ca5.tar.gz",
-  sha256         = "cdec1e2bc824d55c7cebeb5e126d9da8c53d755d48e5aa7e2ee466f6c9fbb3e5",
+  url            = "https://github.com/gretagen/ZETA/archive/3f1b56a9da022f87520574cb82d8633f704a8912.tar.gz",
+  sha256         = "45c59c03a24ceab50030572aa98a7f8d2676143d3fb73880bcb4c6673a8a4f39",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -47,7 +42,8 @@ return {
     .. " && test -f ${DESTDIR}/usr/lib/zeta/zeta.lua"
     .. " && ! test -f ${DESTDIR}/usr/lib/zeta/lib/adopt.lua"
     -- Every shipped library file must parse, this is the check that
-    -- failed 2.5 outright over one missing comma.
+    -- failed 2.5 outright over one missing comma, and would have
+    -- failed 2.7 over two.
     .. " && for f in ${DESTDIR}/usr/lib/zeta/zeta.lua ${DESTDIR}/usr/lib/zeta/lib/*.lua; do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
     -- (the launcher is now a generic flag dispatcher, so -Delete only
     -- needs to exist in cli.lua, asserted below)
