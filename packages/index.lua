@@ -654,6 +654,7 @@ return {
   { name = "libsigc++", version = "3.6.0", summary = "Typesafe callback framework for C++" },
   { name = "libsigc++2", version = "2.10.8", summary = "Typesafe callback framework for C++ (sigc++ 2.x ABI)" },
   { name = "libsixel", version = "1.10.5", summary = "Provides a codec for DEC SIXEL graphics and some converter programs" },
+  { name = "libslirp", version = "4.9.8", summary = "User-mode networking library for qemu and friends" },
   { name = "libsndfile", version = "1.2.2", summary = "Library for reading and writing audio files" },
   { name = "libsodium", version = "1.0.22", summary = "Modern crypto library" },
   { name = "libsoup2", version = "2.74.3", summary = "HTTP client/server library for GNOME (libsoup 2.x)" },
