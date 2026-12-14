@@ -1,9 +1,9 @@
 return {
   name    = "setuptools",
-  version = "84.2.1",
+  version = "84.2.1-2",
   summary = "Python build system and distutils shim (setuptools)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/setuptools/setuptools-84.2.1.tar.gz",
-  sha256  = "bb039b33355f14287b3267b4727a21c09768514449ec04a5d57da29407d3b464",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/setuptools/setuptools-84.2.1-2.tar.gz",
+  sha256  = "7b18420812020e240eb3df6217285d51f1964532bdce8e2e6dbc71b166ff2a08",
   deps    = { "python", "glibc" },
   archive = { strip = 1 },
   test    = function(p)
