@@ -1,0 +1,25 @@
+-- glm.recipe, 1.0.3: OpenGL Mathematics, header-only
+-- (github.com/g-truc/glm, tag 1.0.3, MIT/Happy Bunny). slop and maim both
+-- run find_package(GLM REQUIRED) at configure time and then use glm::ivec2
+-- and friends in their sources, but the index carried no glm construct at
+-- all, so neither could ever be built from a recipe. This closes that gap.
+--
+-- glm is pure templates: nothing compiles and no soname is produced, so a
+-- custom script just copies the header tree and drops the glm/CMakeLists.txt
+-- that rides along, keeping /usr/include/glm headers-only. deps is empty
+-- because an ELF-less payload has no NEEDED closure for closure.verify to
+-- walk -- glm never appears in any runtime manifest, exactly like cmake.
+
+return {
+  name         = "glm",
+  version      = "1.0.3",
+  summary      = "OpenGL Mathematics (header-only)",
+  url          = "https://github.com/g-truc/glm/archive/refs/tags/1.0.3.tar.gz",
+  sha256       = "6775e47231a446fd086d660ecc18bcd076531cfedd912fbd66e576b118607001",
+  deps         = {},
+  build_system = "custom",
+  build_script = "build-glm.sh",
+  test         = "test -f ${DESTDIR}/usr/include/glm/glm.hpp"
+    .. " && test -f ${DESTDIR}/usr/include/glm/gtx/string_cast.hpp"
+    .. " && ! test -e ${DESTDIR}/usr/include/glm/CMakeLists.txt",
+}

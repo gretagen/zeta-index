@@ -1,0 +1,57 @@
+-- maim.recipe, 5.8.2: X11 screenshot utility (github.com/naelstrof/maim,
+-- tag v5.8.2, GPL3).
+--
+-- Like slop, the payload this replaces is a prebuilt Artix pkg.tar.zst from
+-- zeta-nemesis, and it failed the same way: its build chroot had icu-78.3
+-- installed, maim's CMakeLists does
+--     find_package(ICU COMPONENTS uc)
+--     set(MAIM_UNICODE TRUE CACHE BOOL "...")
+--     if (MAIM_UNICODE AND ICU_FOUND)
+--         add_definitions(-DCXXOPTS_USE_UNICODE)   # "required for old nvidia
+--                                                   # drivers to work for
+--                                                   # whatever reason"
+-- so it linked libicuuc.so.78 and died at load after icu moved to 79.
+--
+-- -DMAIM_UNICODE=OFF drops the dependency for good. The only consumer of
+-- CXXOPTS_USE_UNICODE in cxxopts.hpp is help-string width/wrapping (the
+-- String typedef flips between icu::UnicodeString and std::string); every
+-- option value maim parses is a typed cxxopts::value<> and is unaffected,
+-- and all of its help text is ASCII. The vague upstream nvidia note buys
+-- nothing here, while keeping ICU would re-pin maim to icu's major soname
+-- and reproduce this exact breakage on the next bump.
+--
+-- -DCMAKE_BUILD_TYPE=Release: maim's CMakeLists never sets a build type.
+--
+-- slop is a real runtime dependency (maim links libslopy and calls
+-- slop::SlopSelect directly) and also supplies the slop.hpp and libslopy.so
+-- the build links against. glm is build-time only and has no soname, so it
+-- stays out of deps exactly as it does for slop. The C++ runtime is named as
+-- gcc/libgcc/libstdc++ because the db credits libstdc++.so.6 and
+-- libgcc_s.so.1 to gcc first, which is what closure.verify resolves them to.
+
+return {
+  name           = "maim",
+  version        = "5.8.2-2",
+  summary        = "Screenshot utility that takes a shot of the screen X11 (maim = make image magick)",
+  url            = "https://github.com/naelstrof/maim/archive/refs/tags/v5.8.2.tar.gz",
+  sha256         = "2252c95c7eeebdee190c0a8cae3adeb1bb9c70858aef807060669fd02180204c",
+  deps           = { "glibc", "gcc", "libgcc", "libstdc++", "slop", "libX11",
+                     "libXext", "libpng", "libXfixes", "libXcomposite",
+                     "libXrandr", "libjpeg-turbo", "libXrender", "libwebp" },
+  build_system   = "cmake",
+  configure_args = {
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DMAIM_UNICODE=OFF",
+    -- Same reason as slop: Arch/Artix link with --as-needed, and the
+    -- reference maim binary carries no libICE/libSM NEEDED entries even
+    -- though CMake's FindX11 folds them into X11_LIBRARIES.
+    "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--as-needed",
+  },
+  -- Same shape as slop's test: --version is answered from cxxopts before
+  -- any X11 connection (the source says so explicitly), staged libslopy is
+  -- on LD_LIBRARY_PATH, and the readelf guard fails the build if icu ever
+  -- creeps back into NEEDED.
+  test           = "test -x ${DESTDIR}/usr/bin/maim"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/maim --version"
+    .. " && ! readelf -d ${DESTDIR}/usr/bin/maim | grep -q libicu",
+}
