@@ -959,6 +959,7 @@ return {
   { name = "python-yaml", version = "6.0.3", summary = "PyYAML: YAML parser and emitter for Python 3" },
   { name = "qca", version = "2.3.12", summary = "KDE: Qt Cryptographic Architecture - straightforward cross-platform crypto API" },
   { name = "qcoro", version = "0.13.0", summary = "Qt coroutine helpers library (QCoro)" },
+  { name = "qemu", version = "11.1.4", summary = "QEMU machine emulator and virtualizer" },
   { name = "qqc2-desktop-style", version = "6.13.0", summary = "KDE: Qt Quick Controls 2: Desktop Style" },
   { name = "qrcodegencpp", version = "1.8.0", summary = "QR Code generator library (C++, Nayuki)" },
   { name = "qt5", version = "5.15.19", summary = "Qt 5 runtime libraries (Core/Gui/Widgets/Svg/X11Extras/XcbQpa + plugins)" },
