@@ -1,0 +1,60 @@
+-- gdisk.recipe, 1.0.10: GPT fdisk by Rod Smith, four commands (gdisk,
+-- cgdisk, sgdisk, fixparts). Packed on request because foundation 0.3.1
+-- needs sgdisk: tower's new create_bios_boot_part() carves an EF02 BIOS
+-- boot partition out of GPT slack space and calls sgdisk -F for the
+-- first free sector, which sfdisk cannot report, so util-linux is not a
+-- substitute for it.
+--
+-- build_system is custom rather than make for two reasons. This host's
+-- make is an LFS build with CXX=x86_64-lfs-linux-gnu-g++ compiled in as
+-- its default, and that compiler does not exist, so the make branch
+-- would fail on the first .o. gdisk's Makefile also has no install
+-- target at all, so `make install DESTDIR=` would fail even past that.
+-- build-gdisk.sh passes CXX=g++ on the command line, where a variable
+-- assignment overrides a make built-in, so nothing has to be exported.
+--
+-- ICU is deliberately not a dependency. The Linux branch of the
+-- Makefile has `#LIBS += -licuio -licuuc` commented out, so only the
+-- Windows target links it, despite current.spec carrying a libicu-devel
+-- BuildRequires. cgdisk is what pulls ncurses in.
+--
+-- SourceForge answers plain curl with an HTML interstitial, so the url
+-- is the author's own mirror of the identical tarball. Its sha256
+-- matches Debian's gdisk_1.0.10.orig.tar.gz byte for byte, which is the
+-- cross-check that this really is the upstream release and not a
+-- repack.
+--
+-- deps is the closure verdict, one entry per package owning a soname a
+-- staged ELF declares NEEDED, first owner wins: libuuid.so.1 goes to
+-- util-linux ahead of dependencies/libuuid, libstdc++.so.6 and
+-- libgcc_s.so.1 both go to gcc ahead of the libstdc++/libgcc packages,
+-- and libpopt.so.0 exists only in dependencies/popt.
+
+return {
+  name         = "gdisk",
+  version      = "1.0.10",
+  summary      = "GPT fdisk text-mode partitioning tool (gdisk, sgdisk, cgdisk, fixparts)",
+  url          = "https://www.rodsbooks.com/gdisk/gptfdisk-1.0.10.tar.gz",
+  sha256       = "2abed61bc6d2b9ec498973c0440b8b804b7a72d7144069b5a9209b2ad693a282",
+  deps         = { "glibc", "gcc", "util-linux", "ncurses", "popt" },
+  build_system = "custom",
+  build_script = "build-gdisk.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/gdisk"
+    .. " && test -x ${DESTDIR}/usr/bin/sgdisk"
+    .. " && test -x ${DESTDIR}/usr/bin/cgdisk"
+    .. " && test -x ${DESTDIR}/usr/bin/fixparts"
+    .. " && test -f ${DESTDIR}/usr/share/man/man8/sgdisk.8"
+    .. " && ${DESTDIR}/usr/bin/sgdisk --version | grep -q '1.0.10'"
+    -- Round trip on a throwaway image: open a GPT, create a named
+    -- partition, read the name back. That is the code path foundation
+    -- 0.3.1 leans on, and executing the binary at all also proves
+    -- libpopt and libuuid resolve at runtime rather than only at link
+    -- time. cgdisk is deliberately not executed, it is an interactive
+    -- curses program and would sit waiting on the terminal.
+    .. " && T=/tmp/gdisk-test.$$ && mkdir -p $T"
+    .. " && dd if=/dev/zero of=$T/disk.img bs=1M count=64 2>/dev/null"
+    .. " && ${DESTDIR}/usr/bin/sgdisk -o $T/disk.img >/dev/null 2>&1"
+    .. " && ${DESTDIR}/usr/bin/sgdisk -n 0:0:0 -c 0:zeta $T/disk.img >/dev/null 2>&1"
+    .. " && ${DESTDIR}/usr/bin/sgdisk -p $T/disk.img 2>/dev/null | grep -q zeta"
+    .. " && rm -rf $T",
+}

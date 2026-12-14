@@ -1,4 +1,4 @@
--- pcsc-lite.recipe — 2.5.3: PC/SC smartcard daemon + client library
+-- pcsc-lite.recipe — 2.5.3-4: PC/SC smartcard daemon + client library
 -- (Ludovic Rousseau, canonical tarball from pcsclite.apdu.fr). Ported
 -- because sbctl's YubiKey backend (piv-go) links libpcsclite via cgo —
 -- no way around it at build time, so it becomes a real runtime dep.
@@ -6,10 +6,26 @@
 -- the distro is init-agnostic (udevd already runs for hotplug) and
 -- polkitd would gate reader access. Any units upstream installs are
 -- stripped by clean_stage regardless.
+--
+-- This version ships service DEFINITIONS for every init Haliade
+-- supports and no enablement at all: the nacelle decides what runs, so
+-- there is no runlevel, boot.d or wants link here. openrc, dinit and
+-- systemd keep their definitions at the paths those inits already read;
+-- runit and shepherd get theirs written under /usr/lib instead, because
+-- runsvdir -P /etc/service and /etc/shepherd.scm treat presence in their
+-- directories AS enablement.
+--
+-- Definitions are written in post_install, which runs after clean_stage,
+-- so only these survive rather than whatever upstream would have
+-- installed.
+--
+-- pcscd takes -f to stay in the foreground and log to stdout, which is
+-- what every init here supervises. It has no dbus dependency of its own:
+-- polkit support is compiled out, so nothing orders it after the bus.
 
 return {
   name         = "pcsc-lite",
-  version      = "2.5.3",
+  version      = "2.5.3-4",
   summary      = "PC/SC smartcard service and client library",
   url          = "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.3.tar.xz",
   sha256       = "fe2bb733ecf95e52768907eb00da9f9f3daf180960283e514a05dcc090afa3bd",
@@ -18,8 +34,115 @@ return {
   configure_args = { "--buildtype=release", "--libdir=/usr/lib", "--wrap-mode=nodownload",
                      "--sysconfdir=/usr/etc", "-Dlibsystemd=false", "-Dpolkit=false",
                      "-Dserialconfdir=/usr/etc/reader.conf.d" },
+  post_install = [[
+mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/dinit.d ${DESTDIR}/usr/lib/runit/services/pcscd ${DESTDIR}/usr/lib/shepherd/services ${DESTDIR}/usr/lib/systemd/system
+cat > ${DESTDIR}/etc/init.d/pcscd <<'EOF'
+#!/sbin/openrc-run
+# pcscd — PC/SC smartcard daemon.
+# -f keeps it in the foreground and sends logs to stdout, which is what
+# the init supervises. No polkit in this build, so no bus to wait for.
+#
+# Definition only: it starts when the nacelle lists pcscd in
+# ["rc-services"], which creates the default runlevel link.
+
+description="PC/SC smartcard daemon"
+
+# supervise-daemon rather than a plain command=: -f keeps pcscd in the
+# foreground, so a plain command= makes start-stop-daemon wait forever
+# for a daemon that never forks, which wedges the start.
+supervisor=supervise-daemon
+command=/usr/sbin/pcscd
+command_args="-f"
+
+depend() {
+	after bootmisc
+}
+EOF
+chmod +x ${DESTDIR}/etc/init.d/pcscd
+cat > ${DESTDIR}/usr/lib/runit/services/pcscd/run <<'EOF'
+#!/bin/sh
+# pcscd — PC/SC smartcard daemon, foreground so runit can supervise it.
+exec 2>&1
+exec /usr/sbin/pcscd -f
+EOF
+cat > ${DESTDIR}/usr/lib/runit/services/pcscd/control <<'EOF'
+#!/bin/sh
+exec sv "$1" pcscd
+EOF
+chmod +x ${DESTDIR}/usr/lib/runit/services/pcscd/run ${DESTDIR}/usr/lib/runit/services/pcscd/control
+cat > ${DESTDIR}/etc/dinit.d/pcscd <<'EOF'
+# pcscd — PC/SC smartcard daemon.
+# -f keeps it in the foreground, so type = process. No sh -c wrapper, so
+# the dinit quoting rules do not apply here. No bus dependency: polkit is
+# compiled out of this build.
+#
+# Definition only: it starts when the nacelle lists pcscd in
+# ["dinit-services"], which creates the boot.d link.
+type = process
+command = /usr/sbin/pcscd -f
+smooth-recovery = yes
+log-type = buffer
+EOF
+cat > ${DESTDIR}/usr/lib/shepherd/services/pcscd.scm <<'EOF'
+;; pcscd — PC/SC smartcard daemon, foreground so shepherd can supervise it.
+;; Requirement is boot rather than a peer: this build has no polkit, so
+;; pcscd does not talk to the system bus.
+;;
+;; Definition only: it starts when the nacelle lists pcscd in
+;; ["shepherd-services"], which links this into /etc/shepherd.d.
+(haliade-service!
+ 'pcscd
+ (service
+  '(pcscd)
+  #:requirement '(boot)
+  #:start (make-forkexec-constructor
+           '("/usr/sbin/pcscd" "-f"))
+  #:stop (make-kill-destructor)
+  #:respawn? #t))
+EOF
+cat > ${DESTDIR}/usr/lib/systemd/system/pcscd.service <<'EOF'
+[Unit]
+Description=PC/SC smartcard daemon
+# Started directly rather than through socket activation: this build has
+# no polkit and no dbus activation file, so the daemon does not need the
+# bus to come up.
+#
+# Definition only: it starts when the nacelle lists pcscd in
+# ["sysmd-services"], which creates the multi-user.target.wants link.
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/pcscd -f
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+]],
   test         = "test -x ${DESTDIR}/usr/sbin/pcscd"
     .. " && test -f ${DESTDIR}/usr/lib/libpcsclite.so.1"
     .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/libpcsclite.pc"
-    .. " && test -f ${DESTDIR}/usr/include/PCSC/winscard.h",
+    .. " && test -f ${DESTDIR}/usr/include/PCSC/winscard.h"
+    -- openrc: definition present, no runlevel link
+    .. " && test -x ${DESTDIR}/etc/init.d/pcscd"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/pcscd"
+    .. " && grep -q -- '-f' ${DESTDIR}/etc/init.d/pcscd"
+    .. " && test ! -e ${DESTDIR}/etc/runlevels/default/pcscd"
+    -- runit: definition outside /etc/service, which runsvdir scans
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/pcscd/run"
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/pcscd/control"
+    .. " && test ! -e ${DESTDIR}/etc/service/pcscd/run"
+    -- dinit: definition present, no boot.d link
+    .. " && test -f ${DESTDIR}/etc/dinit.d/pcscd"
+    .. " && grep -q 'type = process' ${DESTDIR}/etc/dinit.d/pcscd"
+    .. " && grep -q '/usr/sbin/pcscd -f' ${DESTDIR}/etc/dinit.d/pcscd"
+    .. " && test ! -e ${DESTDIR}/etc/dinit.d/boot.d/pcscd"
+    -- shepherd: drop-in outside /etc/shepherd.d, which is scanned
+    .. " && test -f ${DESTDIR}/usr/lib/shepherd/services/pcscd.scm"
+    .. " && test ! -e ${DESTDIR}/etc/shepherd.d/pcscd.scm"
+    -- systemd: unit present, no wants link
+    .. " && test -f ${DESTDIR}/usr/lib/systemd/system/pcscd.service"
+    .. " && grep -q 'ExecStart=/usr/sbin/pcscd -f' ${DESTDIR}/usr/lib/systemd/system/pcscd.service"
+    .. " && test ! -e ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/pcscd.service",
 }

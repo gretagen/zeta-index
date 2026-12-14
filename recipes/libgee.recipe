@@ -1,0 +1,46 @@
+-- libgee.recipe, 0.20.8: the GObject collection framework, packaged as
+-- the first prerequisite for swaync, whose src/meson.build hard-requires
+-- gee-0.8 >= 0.20.6. Nothing else in the index needs it yet, and it is
+-- absent from both the index and the zeta-nemesis Arch mirror, so it is
+-- built from source rather than pointed at a mirror payload the way
+-- popt and libstdc++ are.
+--
+-- Source is the canonical GNOME release tarball from download.gnome.org
+-- rather than the GitHub GNOME/libgee mirror, whose tags stop at
+-- LIBGEE_0_5_0 and are years behind upstream.
+--
+-- autotools rather than meson: this release still ships configure.ac
+-- with a pregenerated configure and Makefile.in, so there is no autogen
+-- step and no need to declare autotools as anything. --prefix=/usr is
+-- supplied by zeta's autotools branch, and --enable-introspection=yes
+-- is passed explicitly because introspection on auto would silently
+-- drop the GIR and typelib if g-ir-scanner ever went missing from the
+-- build PATH, and swaync's Vala build reads the VAPI this produces.
+--
+-- deps is the closure verdict, first owner wins: libgee-0.8.so needs
+-- libgio-2.0, libgobject-2.0 and libglib-2.0, all shipped by glib, plus
+-- libc from glibc. The vapi, gir and typelib are data files with no
+-- soname of their own, so gobject-introspection stays undeclared, it is
+-- build-only here.
+
+return {
+  name         = "libgee",
+  version      = "0.20.8",
+  summary      = "GObject collection framework (gee-0.8, Vala bindings)",
+  url          = "https://download.gnome.org/sources/libgee/0.20/libgee-0.20.8.tar.xz",
+  sha256       = "189815ac143d89867193b0c52b7dc31f3aa108a15f04d6b5dca2b6adfad0b0ee",
+  deps         = { "glibc", "glib" },
+  build_system = "autotools",
+  configure_args = { "--enable-introspection=yes" },
+  test         = "test -f ${DESTDIR}/usr/lib/libgee-0.8.so"
+    .. " && test -f ${DESTDIR}/usr/lib/libgee-0.8.so.2"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/gee-0.8.pc"
+    -- The VAPI is the whole point: swaync is Vala and resolves
+    -- dependency('gee-0.8') through this file, so a build that quietly
+    -- skipped valac would still produce a working library and fail
+    -- downstream instead.
+    .. " && test -f ${DESTDIR}/usr/share/vala/vapi/gee-0.8.vapi"
+    .. " && test -f ${DESTDIR}/usr/lib/girepository-1.0/Gee-0.8.typelib"
+    .. " && grep -q 'Version: 0.20.8' ${DESTDIR}/usr/lib/pkgconfig/gee-0.8.pc"
+    .. " && grep -q 'namespace Gee' ${DESTDIR}/usr/share/vala/vapi/gee-0.8.vapi",
+}

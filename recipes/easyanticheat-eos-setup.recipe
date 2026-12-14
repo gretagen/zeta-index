@@ -1,0 +1,69 @@
+-- easyanticheat-eos-setup.recipe — 0.1.7: the Easy Anti-Cheat EOS
+-- service, shipped as its complete installed state.
+--
+-- The payload is Epic's own setup binary (LicenseRef-proprietary, sha256
+-- pinned below), byte-identical to /usr/local/bin/easyanticheat_eos on a
+-- working install: the same file is both the self-installer and the
+-- socket-activated service executable. Alongside it go the three systemd
+-- units captured from that install and the standalone state marker, so
+-- `zeta -Provide` lands exactly what `install standalone` writes.
+--
+-- ZETA has no post-install hooks, which is why the state ships in the
+-- tarball rather than being created on install. authorizedusers/<uid> is
+-- deliberately absent: it names one account and would authorize the wrong
+-- user on any other machine. The README documents the one-time
+-- `authorizeuser --uid=$(id -u)` instead; on a machine where the service
+-- was already installed the file already exists and is untouched.
+--
+-- The service binary must stay at /usr/local/bin/easyanticheat_eos
+-- because the shipped unit's ExecStart= hardcodes that path; the
+-- /usr/bin/easyanticheat_eos_setup symlink is a relative link so the
+-- documented command name works without a second 3.8 MB copy.
+--
+-- deps: systemd-libs for libsystemd.so.0 (NEEDED by the binary),
+-- glibc and gcc-libs for libc/libgcc_s (same), systemd because the
+-- units are useless without the manager and socket activation is the
+-- whole design. All four are stated rather than left to NEEDED closure
+-- because the units and the socket are file-level dependencies that
+-- soname scanning cannot see.
+--
+-- Source is a local tarball: upstream does not publish one, the binary
+-- is fetched from Epic's CDN at a pinned URL by hand, and a bare filename
+-- resolves against the recipe's directory. The sha256 pins the binary
+-- itself (plus units), which is the property that matters: this file
+-- talks to the anti-cheat service the game trusts.
+--
+-- License: the binary is LicenseRef-proprietary (Epic Games), the units
+-- and README are GPL-3.0-or-later matching surrounding Haliade scripts.
+
+return {
+  name         = "easyanticheat-eos-setup",
+  version      = "0.1.7",
+  summary      = "Easy Anti-Cheat EOS service (setup binary + systemd units, standalone)",
+  url          = "easyanticheat-eos-setup-src.tar.gz",
+  sha256       = "3c744a0d6275434ef4d642bd9401b8a9698986602dc079713cfe443fd0580adc",
+  deps         = { "glibc", "gcc-libs", "systemd-libs", "systemd" },
+  build_system = "custom",
+  build_script = "build-easyanticheat-eos-setup.sh",
+  -- clean_stage = false is REQUIRED and deliberate: the toolchain strips
+  -- usr/lib/systemd/** and *.service/*.socket from every payload (init
+  -- system file protection) — this package IS the sanctioned owner of
+  -- the EAC units, shipping the complete installed state is the whole
+  -- point, so the stage filter steps aside; zeta never filters them at
+  -- install time. Same reasoning as identity.recipe for etc/os-release.
+  clean_stage  = false,
+  -- The greps pin the shipped contract: ExecStart must match the binary
+  -- path, the socket must listen on the abstract name the games connect
+  -- to, the state must say standalone, and the symlink must resolve to
+  -- the service binary. --version proves the payload is the real Epic
+  -- binary and not a truncated copy.
+  test         = "test -x ${DESTDIR}/usr/local/bin/easyanticheat_eos"
+    .. " && test -L ${DESTDIR}/usr/bin/easyanticheat_eos_setup"
+    .. " && test -x ${DESTDIR}/usr/bin/easyanticheat_eos_setup"
+    .. " && grep -q 'ExecStart=/usr/local/bin/easyanticheat_eos' ${DESTDIR}/usr/lib/systemd/system/easyanticheat_eos.service"
+    .. " && grep -q 'ListenSequentialPacket=@easyanticheat_eos' ${DESTDIR}/usr/lib/systemd/system/easyanticheat_eos.socket"
+    .. " && grep -q 'Upholds=easyanticheat_eos.socket' ${DESTDIR}/usr/lib/systemd/system/sockets.target.d/easyanticheat_eos.conf"
+    .. " && grep -q 'ProductId=standalone' ${DESTDIR}/var/lib/easyanticheat_eos/state"
+    .. " && ${DESTDIR}/usr/local/bin/easyanticheat_eos --version | grep -q '0.1.7'"
+    .. " && grep -q 'authorizeuser' ${DESTDIR}/usr/share/doc/easyanticheat-eos-setup/README",
+}

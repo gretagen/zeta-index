@@ -1,0 +1,31 @@
+-- qtsensors.recipe, 6.8.2-2: Qt 6 sensors (accelerometer/gyroscope...) module, REBUILT against qtbase 6.8.2-4.
+--
+-- Why: this module's payload was built 2026-10-23, but qtbase moved to 6.8.2-4
+-- on 2026-11-28 (FEATURE_vulkan=ON) and qtdeclarative to 6.8.2-2 the same
+-- day. Qt exposes QRhi and friends as Qt_6_PRIVATE_API, which is explicitly
+-- not ABI stable, so a module compiled against the older private headers can
+-- misbehave against the current ones. Two such failures are already proven on
+-- this system: qtmultimedia 6.8.2-2 (plasmashell SIGSEGV at si_addr=0x88 in
+-- QRhi::addCleanupCallback) and qttools 6.8.2-2 (qtdiag6 SIGSEGV in
+-- QVariant::toBool). This rebuild removes the skew rather than waiting for the
+-- next one to show up as a crash.
+--
+-- Deps copied verbatim from the proven 6.8.2 manifest; configure flags match
+-- the qtbase/qtdeclarative recipes (tests, examples, benchmarks and docs off).
+
+return {
+  name         = "qtsensors",
+  version      = "6.8.2-2",
+  summary      = "Qt 6 sensors (accelerometer/gyroscope...) module",
+  url          = "https://github.com/qt/qtsensors/archive/refs/tags/v6.8.2.tar.gz",
+  sha256       = "b4b3da4e05964e7998a8eb2cc7d570a68feccb4a71d0c01683665a21e928802d",
+  deps         = { "glibc", "qtbase", "qtdeclarative" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DQT_BUILD_TESTS=OFF",
+                     "-DQT_BUILD_EXAMPLES=OFF",
+                     "-DQT_BUILD_BENCHMARKS=OFF",
+                     "-DQT_BUILD_DOCS=OFF",
+                     "-DBUILD_TESTING=OFF" },
+  test         = "test -e ${DESTDIR}/usr/lib/libQt6Sensors.so.6",
+}

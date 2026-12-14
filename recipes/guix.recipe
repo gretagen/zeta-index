@@ -1,30 +1,207 @@
--- guix.recipe — GNU Guix 1.5.0 built from source (the full scheme
+-- guix.recipe — GNU Guix 1.5.0-3 built from source (the full scheme
 -- dependency stack is now packaged: guile-gnutls/gcrypt/sqlite3/ssh/git/
 -- json/zlib/lzlib/semver/bytestructures + gnutls 3.8.13 with dev files).
 --
 -- Build runs guild compile over guix's modules (the long pole); tests stay
 -- structural-plus-version like the nix package (no daemon in the test).
+--
+-- This version ships service DEFINITIONS for every init Haliade supports
+-- and no enablement at all: no runlevel, boot.d or wants link, so the
+-- nacelle decides whether guix-daemon runs. runit and shepherd get their
+-- definitions under /usr/lib rather than the directories those inits scan,
+-- because presence in /etc/service and /etc/shepherd.d IS enablement
+-- there.
+--
+-- It also keeps dropping the two init files the old payload shipped: the
+-- SysV script only works once Guix has been bootstrapped (it exits 5
+-- unless /usr/var/guix/profiles/per-user/root/current-guix/bin/guix-daemon
+-- exists) and wraps the daemon in daemonize, which none of the five inits
+-- want since they all supervise a foreground process, while the
+-- usr/etc/openrc copy lands at a path openrc never reads. Keeping either
+-- would let the usr/etc mirror overwrite our own init script at install.
+--
+-- The post_install string uses [==[ ]==] rather than [[ ]] because the
+-- hook it writes is itself Lua with a [[ ... ]] exec block, and a nested
+-- ]] would close this string early.
+--
+-- guix-daemon runs in the foreground with no daemonize wrapper needed
+-- (measured: it stays up on its own), and it creates its own socket at
+-- /usr/var/guix/daemon-socket.
 
 return {
   name           = "guix",
-  version        = "1.5.0",
+  version        = "1.5.0-3",
   summary        = "GNU Guile-based functional package manager",
   url            = "https://ftp.gnu.org/gnu/guix/guix-1.5.0.tar.gz",
   sha256         = "df2102eed00aff0b17275654a42f094c8a1117ec065884eb1ff76005e47415c5",
   deps           = {
     "glibc", "guile", "gcc", "libgcc", "libstdc++",
-    "guile-gcrypt", "guile-sqlite3", "guile-ssh", "guile-gnutls",
-    "guile-git", "guile-json", "guile-zlib", "guile-lzlib", "guile-semver",
+    "guile-gcrypt", "guile-sqlite3", "guile-ssh", "guile-gnutls", "guile-git",
+    "guile-json", "guile-zlib", "guile-lzlib", "guile-semver",
     "gnutls", "sqlite", "libgcrypt", "curl", "expat", "bzip2",
   },
   archive_format = "xz",
   build_system   = "custom",
   build_script   = "build-guix.sh",
+  post_install = [==[
+# drop the two init files this package is replacing; keeping them would
+# let the usr/etc mirror overwrite our /etc/init.d/guix-daemon at install
+rm -f ${DESTDIR}/usr/etc/init.d/guix-daemon
+rm -f ${DESTDIR}/usr/etc/openrc/guix-daemon
+mkdir -p ${DESTDIR}/etc/init.d ${DESTDIR}/etc/dinit.d ${DESTDIR}/usr/lib/runit/services/guix-daemon ${DESTDIR}/usr/lib/shepherd/services ${DESTDIR}/usr/lib/systemd/system ${DESTDIR}/usr/share/zeta/hooks
+cat > ${DESTDIR}/etc/init.d/guix-daemon <<'EOF'
+#!/sbin/openrc-run
+# guix-daemon — GNU Guix build daemon.
+#
+# supervise-daemon rather than a plain command=: guix-daemon stays in the
+# foreground (measured, it needs no daemonize wrapper), so a plain
+# command= would make start-stop-daemon wait forever and wedge the start.
+#
+# --build-users-group matches the script this replaces; the group and its
+# build users come from the zeta hook this package ships, because nothing
+# else in Haliade creates accounts for a package. --discover=no is what
+# the old script disabled too.
+#
+# Definition only: it starts when the nacelle lists guix-daemon in
+# ["rc-services"], which creates the default runlevel link.
+
+description="Guix build daemon"
+
+supervisor=supervise-daemon
+command=/usr/bin/guix-daemon
+command_args="--build-users-group=guixbuild --discover=no"
+
+depend() {
+	after bootmisc
+}
+EOF
+chmod +x ${DESTDIR}/etc/init.d/guix-daemon
+cat > ${DESTDIR}/usr/lib/runit/services/guix-daemon/run <<'EOF'
+#!/bin/sh
+# guix-daemon — foreground, see the openrc script for why.
+exec 2>&1
+exec /usr/bin/guix-daemon --build-users-group=guixbuild --discover=no
+EOF
+cat > ${DESTDIR}/usr/lib/runit/services/guix-daemon/control <<'EOF'
+#!/bin/sh
+exec sv "$1" guix-daemon
+EOF
+chmod +x ${DESTDIR}/usr/lib/runit/services/guix-daemon/run ${DESTDIR}/usr/lib/runit/services/guix-daemon/control
+cat > ${DESTDIR}/etc/dinit.d/guix-daemon <<'EOF'
+# guix-daemon — GNU Guix build daemon.
+# Foreground by design, so type = process. No sh -c wrapper, so the dinit
+# quoting rules do not apply here.
+#
+# Definition only: it starts when the nacelle lists guix-daemon in
+# ["dinit-services"], which creates the boot.d link.
+type = process
+command = /usr/bin/guix-daemon --build-users-group=guixbuild --discover=no
+smooth-recovery = yes
+log-type = buffer
+EOF
+cat > ${DESTDIR}/usr/lib/shepherd/services/guix-daemon.scm <<'EOF'
+;; guix-daemon — GNU Guix build daemon, foreground by design.
+;; No bus dependency: it serves its own unix socket.
+;;
+;; Definition only: it starts when the nacelle lists guix-daemon in
+;; ["shepherd-services"], which links this into /etc/shepherd.d.
+(haliade-service!
+ 'guix-daemon
+ (service
+  '(guix-daemon)
+  #:requirement '(boot)
+  #:start (make-forkexec-constructor
+           '("/usr/bin/guix-daemon" "--build-users-group=guixbuild" "--discover=no"))
+  #:stop (make-kill-destructor)
+  #:respawn? #t))
+EOF
+cat > ${DESTDIR}/usr/lib/systemd/system/guix-daemon.service <<'EOF'
+[Unit]
+Description=Guix build daemon
+# Started directly: the payload ships no dbus activation and no socket
+# unit for guix, and guix-daemon creates its own socket.
+#
+# Definition only: it starts when the nacelle lists guix-daemon in
+# ["sysmd-services"], which creates the multi-user.target.wants link.
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/guix-daemon --build-users-group=guixbuild --discover=no
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+cat > ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook <<'HOOKEOF'
+-- guix-daemon is started with --build-users-group=guixbuild, which names
+-- a group that has to exist before any build will run: without it builds
+-- fail at user lookup. Nothing in Haliade creates accounts for a package
+-- (the pipewire account is declared in the nacelle by hand instead), so
+-- this package does it once, following the polkit and avahi hooks.
+--
+-- Ten build users is what Guix's own post-install creates and what the
+-- default --max-jobs expects to draw from. They are system accounts with
+-- no login shell and nowhere to write to.
+return {
+  order   = 10,
+  trigger = { op = "install", type = "package", target = { "guix" } },
+  action  = {
+    when = "post",
+    description = "create the guixbuild group and its ten build users",
+    exec = [[
+if ! grep -q '^guixbuild:' /etc/group; then
+  groupadd -r guixbuild
+  i=1
+  while [ "$i" -le 10 ]; do
+    useradd -r -M -d /var/empty -s /usr/sbin/nologin -g guixbuild "guixbuild$i"
+    i=$((i + 1))
+  done
+fi
+]],
+  },
+}
+HOOKEOF
+chmod 600 ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook
+]==],
   test           = "test -x ${DESTDIR}/usr/bin/guix"
     .. " && test -x ${DESTDIR}/usr/bin/guix-daemon"
     .. " && test -x ${DESTDIR}/usr/libexec/guix/guile"
     .. " && test -f ${DESTDIR}/usr/share/guile/site/3.0/gnu/packages.scm"
     .. " && GUILE_LOAD_PATH=${DESTDIR}/usr/share/guile/site/3.0"
     .. " GUILE_LOAD_COMPILED_PATH=${DESTDIR}/usr/lib/guile/3.0/site-ccache"
-    .. " guile --no-auto-compile -e main -s ${DESTDIR}/usr/bin/guix --version | grep -q 1.5.0",
+    .. " guile --no-auto-compile -e main -s ${DESTDIR}/usr/bin/guix --version | grep -q 1.5.0"
+    -- the two init files this version replaces must be gone, otherwise the
+    -- usr/etc mirror overwrites our /etc/init.d/guix-daemon at install
+    .. " && test ! -e ${DESTDIR}/usr/etc/init.d/guix-daemon"
+    .. " && test ! -e ${DESTDIR}/usr/etc/openrc/guix-daemon"
+    -- openrc: definition present, no runlevel link
+    .. " && test -x ${DESTDIR}/etc/init.d/guix-daemon"
+    .. " && grep -q 'supervisor=supervise-daemon' ${DESTDIR}/etc/init.d/guix-daemon"
+    .. " && grep -q 'build-users-group=guixbuild' ${DESTDIR}/etc/init.d/guix-daemon"
+    .. " && test ! -e ${DESTDIR}/etc/runlevels/default/guix-daemon"
+    -- runit: definition outside /etc/service, which runsvdir scans
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/guix-daemon/run"
+    .. " && test -x ${DESTDIR}/usr/lib/runit/services/guix-daemon/control"
+    .. " && test ! -e ${DESTDIR}/etc/service/guix-daemon/run"
+    -- dinit: definition present, no boot.d link
+    .. " && test -f ${DESTDIR}/etc/dinit.d/guix-daemon"
+    .. " && grep -q 'type = process' ${DESTDIR}/etc/dinit.d/guix-daemon"
+    .. " && grep -q '^command = /usr/bin/guix-daemon ' ${DESTDIR}/etc/dinit.d/guix-daemon"
+    .. " && test ! -e ${DESTDIR}/etc/dinit.d/boot.d/guix-daemon"
+    -- shepherd: drop-in outside /etc/shepherd.d, which is scanned
+    .. " && test -f ${DESTDIR}/usr/lib/shepherd/services/guix-daemon.scm"
+    .. " && test ! -e ${DESTDIR}/etc/shepherd.d/guix-daemon.scm"
+    -- systemd: unit present, no wants link
+    .. " && test -f ${DESTDIR}/usr/lib/systemd/system/guix-daemon.service"
+    .. " && grep -q 'ExecStart=/usr/bin/guix-daemon --build-users-group=guixbuild' ${DESTDIR}/usr/lib/systemd/system/guix-daemon.service"
+    .. " && test ! -e ${DESTDIR}/usr/lib/systemd/system/multi-user.target.wants/guix-daemon.service"
+    -- the hook that creates guixbuild, at 0600 because zeta rejects any
+    -- hook whose group or world digit is 2 or more
+    .. " && test -f ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook"
+    .. " && test \"$(stat -c %a ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook)\" = \"600\""
+    .. " && grep -q 'target = { \"guix\" }' ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook"
+    -- the loop bound, written as guixbuild$i in the hook rather than a
+    -- literal guixbuild10
+    .. " && grep -q 'while \\[ \"\\$i\" -le 10 \\]' ${DESTDIR}/usr/share/zeta/hooks/guix-build-users.hook",
 }
