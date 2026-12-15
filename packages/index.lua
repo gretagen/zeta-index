@@ -152,7 +152,7 @@ return {
   { name = "file", version = "5.46", summary = "File type identification library (libmagic)" },
   { name = "filesystem", version = "1.0", summary = "Haliade system base filesystem hierarchy (FHS)" },
   { name = "findutils", version = "4.10.0", summary = "GNU find, xargs, locate, and updatedb utilities" },
-  { name = "firefox", version = "153.0.3", summary = "Mozilla Firefox web browser (standalone build)" },
+  { name = "firefox", version = "162.0", summary = "Mozilla Firefox web browser (standalone build)" },
   { name = "fish", version = "4.8.1", summary = "Friendly interactive shell" },
   { name = "flac", version = "1.5.0", summary = "Free Lossless Audio Codec library and tools" },
   { name = "flatpak", version = "1.18.0-2", summary = "Linux application sandboxing and distribution framework" },
