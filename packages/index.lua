@@ -267,7 +267,7 @@ return {
   { name = "haliade-eac", version = "1.1.0", summary = "mkinitcpio hook + config + helper for the CachyOS EAC kernel" },
   { name = "haliade-utils", version = "1.0.2", summary = "Haliade system utility scripts (metapackage)" },
   { name = "harfbuzz", version = "11.1.0", summary = "Text shaping library" },
-  { name = "harfbuzz-icu", version = "14.4.0", summary = "HarfBuzz ICU integration (Arch binary)" },
+  { name = "harfbuzz-icu", version = "11.1.0", summary = "HarfBuzz ICU unicode backend (separate module)" },
   { name = "helix", version = "25.07.1", summary = "Post-modern modal text editor with grammar-based syntax highlighting (Arch binary)" },
   { name = "hello", version = "1.1", summary = "A tiny demonstration package for ZETA" },
   { name = "help2man", version = "1.49.3", summary = "Generate man pages from command --help output (GNU)" },

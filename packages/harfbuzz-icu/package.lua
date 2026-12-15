@@ -1,12 +1,12 @@
 return {
   name    = "harfbuzz-icu",
-  version = "14.4.0",
-  summary = "HarfBuzz ICU integration (Arch binary)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/harfbuzz-icu/harfbuzz-icu-14.4.0.pkg.tar.zst",
-  sha256  = "0db9f27b44efe28002f6c3740b4119d47f9346e9f43459005883b2015867727f",
-  deps    = { "harfbuzz", "icu" },
-  archive = { extract_arch_pkg = true },
+  version = "11.1.0",
+  summary = "HarfBuzz ICU unicode backend (separate module)",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/harfbuzz-icu/harfbuzz-icu-11.1.0.tar.gz",
+  sha256  = "1056013f1249ce3dc9bf5a59966baa0aa44b7fdbdfcd80f0e6eb636b0bcaceaf",
+  deps    = { "glibc", "harfbuzz", "icu" },
+  archive = { strip = 1 },
   test    = function(p)
-    p:run("ls " .. p.install_root .. "/usr/lib/ 2>/dev/null || ls " .. p.install_root .. "/usr/share/ 2>/dev/null")
+    p:run("test -f " .. p.install_root .. "/usr/lib/libharfbuzz-icu.so.0 && test -f " .. p.install_root .. "/usr/include/harfbuzz/hb-icu.h && ! test -e " .. p.install_root .. "/usr/lib/libharfbuzz.so.0 && nm -D " .. p.install_root .. "/usr/lib/libharfbuzz-icu.so.0 | grep -q hb_icu_script_to_script && readelf -d " .. p.install_root .. "/usr/lib/libharfbuzz-icu.so.0 | grep -q libicuuc.so.79 && ! readelf -d " .. p.install_root .. "/usr/lib/libharfbuzz-icu.so.0 | grep -q 'libicu.*\\.so\\.78'")
   end,
 }
