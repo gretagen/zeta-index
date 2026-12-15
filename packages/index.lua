@@ -125,7 +125,7 @@ return {
   { name = "ell", version = "0.83", summary = "Embedded Linux Library (used by iwd)" },
   { name = "elogind", version = "257.16", summary = "Standalone logind implementation for non-systemd systems" },
   { name = "emacs", version = "30.2", summary = "Extensible, customizable, self-documenting text editor" },
-  { name = "enchant", version = "2.8.21", summary = "Spell-checking library (Arch binary)" },
+  { name = "enchant", version = "2.8.21-2", summary = "Spell-checking library (hunspell provider only)" },
   { name = "engrampa", version = "1.28.2", summary = "File archiver for MATE" },
   { name = "eom", version = "1.28.0", summary = "Image viewer for MATE" },
   { name = "equibop", version = "3.2.2", summary = "Discord client mod (Equicord, Electron app)" },
