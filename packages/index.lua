@@ -640,7 +640,7 @@ return {
   { name = "libquadmath", version = "16.2.1+r23+gd564253eb6c8", summary = "GCC __float128 library" },
   { name = "libraqm", version = "0.11.0", summary = "Complex text layout for RTL scripts (HarfBuzz/FriBidi/FreeType glue)" },
   { name = "libraw1394", version = "2.1.2", summary = "IEEE 1394 raw access library" },
-  { name = "libreoffice", version = "26.2.5.2", summary = "LibreOffice office suite (single binary .deb package)" },
+  { name = "libreoffice", version = "26.2.5.2-2", summary = "LibreOffice office suite (built from source)" },
   { name = "librespot", version = "0.8.0", summary = "Open source Spotify client library and Connect receiver" },
   { name = "librest", version = "0.10.2", summary = "REST API client library (librest-1.0)" },
   { name = "librist", version = "0.2.20", summary = "libRIST: Reliable Internet Stream Transport protocol library" },

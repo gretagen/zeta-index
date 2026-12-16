@@ -1,0 +1,69 @@
+-- libreoffice.recipe — 26.2.5.2: office suite, built from source
+-- (download.documentfoundation.org/libreoffice/src/26.2.5, tag 26.2.5.2,
+-- MPL-2.0).
+--
+-- Replaces the deliverance .deb. That package was someone else's binary:
+-- it linked libicuuc.so.78, so the icu 78 -> 79 bump left every LibreOffice
+-- binary unloadable, and it linked libboost_locale.so.1.92.0, which no
+-- package in this index ships at all -- packages/boost is headers only,
+-- 16413 files, every one under usr/include/boost. Neither is a dependency
+-- problem that can be declared away, so the fix is to build it here against
+-- this toolchain: system icu 79, and LibreOffice's own bundled Boost
+-- compiled in statically so libboost_locale disappears from NEEDED instead
+-- of becoming another package to maintain.
+--
+-- version is 26.2.5.2-2 rather than 26.2.5.2: the upstream release is
+-- unchanged, the payload is a rebuild, and the -2 is what makes zeta treat
+-- it as newer instead of "already provided".
+--
+-- deps start from the deliverance manifest's closure, with its duplicated
+-- "nss" entry dropped; see the comment on the field for the rest.
+--
+-- The payload will be far too large for git (core alone installs to about
+-- 751 MB), so it goes to a zeta-providence release rather than constructs.
+
+return {
+  name           = "libreoffice",
+  version        = "26.2.5.2-2",
+  summary        = "LibreOffice office suite (built from source)",
+  url            = "https://download.documentfoundation.org/libreoffice/src/26.2.5/libreoffice-26.2.5.2.tar.xz",
+  sha256         = "8ec785ee1fd1a1d9b9d8eba1c8ff7556695ca8f02e1f7a26bef8cd540f669fea",
+  -- The closure verdict over the payload's NEEDED set, plus openjdk. The
+  -- three added here are what closure.verify named on the first pass:
+  -- libdconf (VCL/gio integration), gstreamer and gst-plugins-base-libs
+  -- (libgstaudio/libgstpbutils/libgstvideo, the media pipeline). GStreamer
+  -- plugins are dlopened by name like any other plugin, but these three are
+  -- ordinary NEEDED entries. openjdk is stated rather than derived: no ELF
+  -- NEEDED names the JVM, LibreOffice loads one for its Java features.
+  -- ant is deliberately absent -- a build tool, present on the host the way
+  -- cmake is, and nothing in the payload runs it.
+  deps           = { "glibc", "liblangtag", "libXrender", "libXext", "libX11",
+                     "libdconf", "libxml2", "libxslt", "curl", "dbus", "expat",
+                     "fontconfig", "freetype", "glib", "gst-plugins-base-libs",
+                     "gstreamer", "icu", "lcms2", "libjpeg-turbo", "libpng",
+                     "libtiff", "libwebp", "python", "nss", "poppler", "libz",
+                     "openjdk" },
+  build_system   = "custom",
+  build_script   = "build-libreoffice.sh",
+  -- Asserts the payload shape and, more importantly, that the two sonames
+  -- which made the deliverance .deb unloadable are gone from every ELF in
+  -- it -- not just from soffice.bin, since ICU is also used by the filter
+  -- and layout libraries. grep -a walks the whole tree and inverts: a hit
+  -- means the build regressed to the old linkage and must not ship.
+  -- The two trailing guards cover the FHS step: LO's packaging bookkeeping
+  -- must not reach /, and every symlink must be relative, because
+  -- path.symlink_escapes rejects absolute targets outright and an absolute
+  -- link would resolve against the host rather than the stage -- which is
+  -- also why `test -x .../soffice` above only passes for a relative link.
+  -- The last one pins the desktop entry to a wrapper this payload actually
+  -- ships: without --enable-release-build the product name comes out as
+  -- LibreOfficeDev and every .desktop gains Exec=libreofficedev26.2, which
+  -- is not a file anywhere, so the menu entries would all be dead.
+  -- (A recipe test is a shell string; only package.lua tests are functions.)
+  test           = "test -x ${DESTDIR}/usr/bin/soffice"
+    .. " && test -f ${DESTDIR}/usr/lib/libreoffice/program/soffice.bin"
+    .. " && ! test -e ${DESTDIR}/gid_Module_Root"
+    .. " && ! find ${DESTDIR} -type l -lname '/*' | grep -q ."
+    .. " && grep -q '^Exec=libreoffice ' ${DESTDIR}/usr/lib/libreoffice/share/xdg/writer.desktop"
+    .. " && ! grep -rlaE 'libicu[a-z]*\\.so\\.78|libboost_locale' ${DESTDIR}/usr/lib/libreoffice",
+}
