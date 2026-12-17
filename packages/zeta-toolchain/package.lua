@@ -1,9 +1,9 @@
 return {
   name    = "zeta-toolchain",
-  version = "1.0.2",
+  version = "1.0.7",
   summary = "Zeta build toolchain (zeta-makepkg, zeta-cli)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/zeta-toolchain/zeta-toolchain-1.0.2.tar.gz",
-  sha256  = "0893e9909b551fe4567c1f5f4fa497a2ec4826f2ef12a34cd5f21632c4340485",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/zeta-toolchain/zeta-toolchain-1.0.7.tar.gz",
+  sha256  = "84a292b30cc78e00bf7e43b85089f57ca141616c42814c17ab4ef8d85d403990",
   deps    = { "lua" },
   archive = { strip = 1 },
   test    = function(p)
