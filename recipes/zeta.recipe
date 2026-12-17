@@ -1,50 +1,46 @@
--- zeta.recipe, Zeta package manager 2.7, HEAD as of 2026-12-14
--- (b9af637). Eight commits past 2.6 (dd65451), tree clean and in sync
--- with origin/main, history includes one merge (17d021d).
+-- zeta.recipe, Zeta package manager 2.8, HEAD as of 2026-12-17
+-- (efd9714). Five commits past 2.7 (b9af637), tree clean and in sync
+-- with origin/main, so the archive below is fetchable by anyone.
 --
--- The headline is multi-package providence (a2d9219, +229/-61 in
--- actions.lua): a new install_batch() resolves every target up front and
--- returns a job table instead of erroring out, print_plan() lists the
--- combined plan in order and deduplicates by name-version so a construct
--- reachable from two targets appears once, and confirm_msg() then asks
--- the single prompt for the whole batch rather than one per package. A
--- single target keeps the wording it had before, an empty batch does
--- nothing and never prompts (the old flow's "return 0 before the
--- prompt"), --pass still skips it, and the batch runs in plan order and
--- stops at the first hard failure.
+-- 048d8a5 reworks lib/fetch.lua (+259) for speed: get_parallel() grows a
+-- monitor loop with optional heavy_first (probe sizes and launch the big
+-- transfers first), max_jobs, on_complete and on_idle callbacks so a
+-- caller can interleave its own work with the downloads, plus
+-- settle_row() so a staged package's step lines land on a clean line
+-- instead of on top of an open progress bar, and an uptime() helper
+-- because os.clock is CPU time and the child curl processes are not in
+-- it.
 --
--- Output styling (acc15b0): log.lua gains a per-purpose glyph bullet for
--- detail, transfers, dependency checks, install-listing blocks, warnings,
--- errors, the commit summary and payload digests, all exported as
--- log.*_BULLET so a call site can pass the bullet that matches what it
--- is saying to log.detail's new optional second argument. A dedicated
--- log.commit() carries the transaction summary, which is why commit.lua's
--- "committed N files" lines no longer go through log.info, and log.step's
--- prefix went from ==> to =>. Warn and error were restructured onto the
--- same bullets and both still write to stderr.
+-- af74c38 and efd9714 add the provenance warnings across lib/repo.lua
+-- (+36), lib/config.lua (+12), lib/cli.lua (+14) and lib/actions.lua
+-- (+310): a construct served from zeta-providence is refused unless
+-- cfg.hunfree is set, the --allow-heavy-and-proprietaryslop flag or
+-- ZETA_HUNFREE is given, and a construct from a repository outside the
+-- acknowledged set is refused unless cfg.thirdparty or
+-- --trust-thirdparty is given, both printing the reason through
+-- log.warn so they carry the warn bullet and a quote. The help text
+-- lists both new flags, warn_stage_fit() reports payloads that do not
+-- fit their staging tree, and an already-provided item now says so
+-- instead of failing the batch.
 --
--- deps.lua renamed four messages from "dependency" to "dependent"
--- (e2ac55a), and quotes were added, revised and trimmed across 9c472e1,
--- a829e5c, 3f1b56a and acc15b0, with the bullets that moved into log.lua
--- leaving quotes.lua about 39 lines lighter.
+-- 137e5d5 and 7264da0 touch lib/quotes.lua only.
 --
--- b9af637 adds a log suite and grows e2e, both under tests/, so the
--- payload is unchanged: launcher plus zeta.lua plus the library tree.
+-- The payload is unchanged in shape: launcher plus zeta.lua plus the
+-- library tree, byte-for-byte the layout of 2.7 (the launcher finds
+-- ../lib/zeta/zeta.lua relative to itself).
 --
--- The gate is the same nine clauses as 2.5 and 2.6 and was pre-flighted
--- against a staged copy of this exact tarball before building: every lib
--- file loadfile()-checked, which is what failed 2.5 over one missing
--- comma, plus the adopt.lua and -Remove removals, the rooted ldconfig
--- guard, and a -Help smoke test that works staged because the launcher
--- resolves zeta.lua relative to itself. Built from the exact commit on
--- main.
+-- The gate is the same nine clauses as 2.5, 2.6 and 2.7: every lib file
+-- loadfile()-checked, which is what failed 2.5 over one missing comma,
+-- plus the adopt.lua and -Remove removals, the rooted ldconfig guard,
+-- and a -Help smoke test that works staged because the launcher resolves
+-- zeta.lua relative to itself. Built from the exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.7",
+  version        = "2.8",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/b9af637ee700ef4af53621495cb35edae0848d5e.tar.gz",
-  sha256         = "0c8414ad7a3b85f282c96e1ce39467918ad76f90f21cdce3dd69184721ad03ff",
+  url            = "https://github.com/gretagen/ZETA/archive/efd9714ebe465644f7778281777f2e213e9e485d.tar.gz",
+  sha256         = "c46bbbe976d25c574cb8420d8b7b764f40190b6de231e520125e5bf24b6a8240",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
