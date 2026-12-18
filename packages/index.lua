@@ -327,7 +327,7 @@ return {
   { name = "kakoune", version = "2026.05.21", summary = "Modal code editor focused on efficiency" },
   { name = "karchive", version = "6.13.0", summary = "KDE: Qt addon providing access to numerous types of archives" },
   { name = "kauth", version = "6.13.0", summary = "KDE: KAuth" },
-  { name = "kbd", version = "2.10.0-2", summary = "Keyboard and console utilities (loadkeys, setfont, dumpkeys, showkey, etc.)" },
+  { name = "kbd", version = "2.10.0-3", summary = "Keyboard and console utilities (loadkeys, setfont, dumpkeys, showkey, etc.)" },
   { name = "kbookmarks", version = "6.13.0", summary = "KDE: KBookmarks" },
   { name = "kcmutils", version = "6.13.0", summary = "KDE: Utilities for interacting with KCModules" },
   { name = "kcodecs", version = "6.13.0", summary = "KDE: KCodecs provide a collection of methods to manipulate strings using various encodings" },
