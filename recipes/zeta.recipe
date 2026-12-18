@@ -1,6 +1,14 @@
--- zeta.recipe, Zeta package manager 2.8, HEAD as of 2026-12-17
--- (efd9714). Five commits past 2.7 (b9af637), tree clean and in sync
+-- zeta.recipe, Zeta package manager 2.8-1, HEAD as of 2026-12-18
+-- (0d5f627). Two commits past 2.8 (efd9714), tree clean and in sync
 -- with origin/main, so the archive below is fetchable by anyone.
+--
+-- d92055d and 0d5f627 add the symlink hygiene in commit.apply's
+-- place_one: a real directory where the manifest ships a symlink (stale
+-- provisioning layout, e.g. kbd's /usr/share/keymaps/ppc -> mac) is
+-- moved into the shadow tree first so the swap can land, instead of
+-- ln/mv refusing or the old ln -sfn silently nesting a link inside the
+-- directory. The end-of-commit shadow sweep discards the stale dir. A
+-- commit suite test pins the behavior.
 --
 -- 048d8a5 reworks lib/fetch.lua (+259) for speed: get_parallel() grows a
 -- monitor loop with optional heavy_first (probe sizes and launch the big
@@ -37,10 +45,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.8",
+  version        = "2.8-1",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/efd9714ebe465644f7778281777f2e213e9e485d.tar.gz",
-  sha256         = "c46bbbe976d25c574cb8420d8b7b764f40190b6de231e520125e5bf24b6a8240",
+  url            = "https://github.com/gretagen/ZETA/archive/0d5f627795aadab8ccb96b59542ce13d8c497ea7.tar.gz",
+  sha256         = "d2e1623efd9d82258cecddf74969ca1d4217222e0274ab6a329c99c2376a0de5",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
