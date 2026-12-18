@@ -1,0 +1,22 @@
+-- berry.recipe, 0.1.13: bite-sized X11 window manager (github.com/JLErvin/berry,
+-- tag 0.1.13, MIT). Hand-rolled configure + make, so build_system is custom:
+-- the make branch never runs configure, and the tarball hardcodes pkg_verstr
+-- 0.1.7 (no .git in the archive), which build-berry.sh rewrites first so
+-- berryc -v reports the real version. Runtime closure is the Xft stack the
+-- WM links: libX11, libXinerama, libXft, freetype, fontconfig.
+
+return {
+  name           = "berry",
+  version        = "0.1.13",
+  summary        = "Healthy, bite-sized X11 window manager",
+  url            = "https://github.com/JLErvin/berry/archive/0.1.13.tar.gz",
+  sha256         = "839c0bdafbecbcb999e519a6fc32edbd37d9f010a205ccc34d71aa25ece1a768",
+  deps           = { "glibc", "libX11", "libXft", "libXinerama", "freetype", "fontconfig" },
+  build_system   = "custom",
+  build_script   = "build-berry.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/berry"
+    .. " && test -x ${DESTDIR}/usr/bin/berryc"
+    .. " && ${DESTDIR}/usr/bin/berryc -v | grep -q 'berryc 0.1.13'"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/berry.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/berryc.1",
+}

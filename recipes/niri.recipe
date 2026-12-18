@@ -1,0 +1,30 @@
+-- niri.recipe, 26.04: scrollable-tiling Wayland compositor
+-- (github.com/niri-wm/niri, tag v26.04, GPL-3.0-or-later). Workspace
+-- Cargo.toml with smithay pinned to a git rev in Cargo.lock, so the build
+-- needs network and git; custom build script because the cargo branch only
+-- installs the binary, while niri also ships niri-session, the
+-- wayland-sessions entry and the portal config. Systemd user units are
+-- intentionally not shipped (init-agnostic). Default features kept: dbus,
+-- systemd (sd-notify is a no-op without systemd), xdp-gnome-screencast.
+
+return {
+  name           = "niri",
+  version        = "26.04",
+  summary        = "Scrollable-tiling Wayland compositor",
+  url            = "https://github.com/niri-wm/niri/archive/refs/tags/v26.04.tar.gz",
+  sha256         = "134c602d8e0d53413a52d6cd58f9ce7e79a07d03288ee0a51ba1abd5db1b1ad9",
+  deps           = {
+    "glibc", "gcc",
+    "wayland", "xkbcommon", "libinput", "systemd-libs", "seatd",
+    "libdisplay-info", "libdrm", "mesa-drivers", "libglvnd",
+    "pipewire", "dbus", "pango", "cairo",
+  },
+  build_system   = "custom",
+  build_script   = "build-niri.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/niri"
+    .. " && test -x ${DESTDIR}/usr/bin/niri-session"
+    .. " && test -f ${DESTDIR}/usr/share/wayland-sessions/niri.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/xdg-desktop-portal/niri-portals.conf"
+    .. " && ${DESTDIR}/usr/bin/niri --version | grep -q 'niri 26.04'"
+    .. " && ! test -e ${DESTDIR}/usr/lib/systemd/user/niri.service",
+}
