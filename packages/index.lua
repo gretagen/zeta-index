@@ -1085,6 +1085,7 @@ return {
   { name = "uchardet", version = "0.0.8", summary = "Encoding detector library ported from Mozilla" },
   { name = "udev-rules", version = "262", summary = "Standard udev rules and hwdb (data only, init-agnostic)" },
   { name = "udisks2", version = "2.11.2", summary = "Disk management service (Arch binary)" },
+  { name = "umbriel", version = "1.1.0", summary = "A Wayland compositor built on wlroots" },
   { name = "unibilium", version = "2.1.2", summary = "Library to parse terminal information (terminfo)" },
   { name = "unifdef", version = "2.12", summary = "#ifdef preprocessor stripper (build tooling)" },
   { name = "unimatrix", version = "master", summary = "Matrix-style digital rain for the terminal" },
