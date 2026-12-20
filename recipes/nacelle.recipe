@@ -1,31 +1,19 @@
--- nacelle.recipe, nacelle 3.1.8: HEAD 1a42ac1 (Dec 17, "add more zeta
--- generators"), two commits past 3.1.7 (fd2977d, Nov 21). Tree clean and
--- in sync with origin/main, so the archive below is fetchable by anyone.
+-- nacelle.recipe, nacelle 3.1.9: HEAD 0db78eb, three commits past 3.1.8
+-- (1a42ac1, Dec 17). Tree clean and in sync with origin/main, so the
+-- archive below is fetchable by anyone.
 --
--- 1a42ac1 adds three generators and reworks service provisioning:
+-- 1a42ac1 added generators/zeta.lua and the hunfree/thirdparty pair, and
+-- moved runit service provisioning to /usr/lib/runit/services.
 --
---   generators/zeta.lua          declares Zeta's own configuration in
---       nacelle syntax and writes out the file Zeta reads, so the system
---       definition stays the single source of truth -- same shape as the
---       house "edit" generator (read what is on disk, diff it against the
---       definition, plan one rewrite when they differ).
---   generators/packages-hunfree.lua  declarative state under
---       /var/db/declared-hunfree, one empty file per package, kept in its
---       own directory so the packages generator never reads those entries
---       as "declared but no longer wanted" and deletes them. Imperative
---       installs Zeta tracks under /var/db/zeta/packages are never touched:
---       the config only owns what it declares.
---   generators/packages-thirdparty.lua  the same for third-party
---       repositories, matching Zeta's --trust-thirdparty gate.
---   runit-services.lua and shepherd-services.lua: a package that owns a
---       daemon now ships its run script under /usr/lib/runit/services
---       instead of /etc/service, because `runsvdir -P /etc/service` treats
---       presence there as enablement and would start a definition nobody
---       declared. Linking from the new directory keeps the definition in
---       the package and the service opt-in, with a fallback to a definition
---       the owning package ships.
---
--- d6d64a3 corrects the launcher's usage line, [option] -> [--flags].
+-- Since then the rename from the upgrade announcement: packages*.lua
+-- become constructs*.lua across all four generators (the last two in
+-- 0db78eb), all four read /var/db/zeta/constructs instead of the
+-- pre-rename registry, gen.name matches every filename, and config.lua's
+-- packages-haliade/isolated keys become constructs-haliade/isolated.
+-- 70b5cdc also adds the rules sync.lua applies before the plan:
+-- ["custom-generators"] provisions generators with zeta, and
+-- ["enabled-generators"] is an ordered enable list replacing
+-- /etc/nacelle/enabled_system_generators.lua when non-empty.
 --
 -- The iniswap init handlers stay out (they moved to the iniswap package,
 -- /usr/lib/iniswap) and the Shepherd guard assertions live in the iniswap
@@ -34,10 +22,10 @@
 
 return {
   name           = "nacelle",
-  version        = "3.1.8",
+  version        = "3.1.9",
   summary        = "Haliade declarative definition system and house management (nacelle)",
-  url            = "https://github.com/gretagen/Nacelle/archive/1a42ac11815db39226f8d6f6fc459c1838439c8f.tar.gz",
-  sha256         = "43fe331ee848695962f4b0cf3af142feb0e242cb5d818292608266f6e4158dc4",
+  url            = "https://github.com/gretagen/Nacelle/archive/0db78ebf1479a8a81940184f1922d39c5dc448f6.tar.gz",
+  sha256         = "90b6a7a9a2de6fb005432d43eba370b4ca47ac2dd4e1b6221cb406cc247191d7",
   deps           = { "lua", "bash", "chronos" },
   build_system   = "custom",
   build_script   = "build-nacelle.sh",
@@ -50,18 +38,23 @@ return {
     .. " && test -f ${DESTDIR}/usr/lib/nacelle/house-handlers/config.lua"
     .. " && test -d ${DESTDIR}/usr/lib/nacelle/house-handlers/house_generators"
     .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/shepherd-services.lua"
-    -- the three generators 1a42ac1 added
+    -- the renamed generators; packages.lua must be gone
     .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/zeta.lua"
-    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/packages-hunfree.lua"
-    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/packages-thirdparty.lua"
+    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/constructs.lua"
+    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/constructs-isolated.lua"
+    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/constructs-hunfree.lua"
+    .. " && test -f ${DESTDIR}/usr/lib/nacelle/generators/constructs-thirdparty.lua"
+    .. " && ! test -e ${DESTDIR}/usr/lib/nacelle/generators/packages.lua"
     .. " && test ! -e ${DESTDIR}/usr/lib/nacelle/house-handlers/house-sync"
     .. " && ${DESTDIR}/usr/bin/nacelle help | grep -q 'Usage: nacelle'"
     .. " && ${DESTDIR}/usr/bin/nacelle help | grep -q 'repower'"
     .. " && ${DESTDIR}/usr/bin/nacelle help | grep -q 'see-registered'"
     .. " && ${DESTDIR}/usr/bin/nacelle help | grep -q 'enable-generator'"
-    .. " && grep -q 'zeta -Delete' ${DESTDIR}/usr/lib/nacelle/generators/packages.lua"
-    .. " && ! grep -q 'zeta -Remove' ${DESTDIR}/usr/lib/nacelle/generators/packages.lua"
+    .. " && grep -q 'zeta -Delete' ${DESTDIR}/usr/lib/nacelle/generators/constructs.lua"
+    .. " && ! grep -q 'zeta -Remove' ${DESTDIR}/usr/lib/nacelle/generators/constructs.lua"
     .. " && ! grep -rq '/usr/lib/declaration\\|/usr/lib/house-handlers\\|/etc/haliade' ${DESTDIR}/usr/lib/nacelle ${DESTDIR}/usr/bin/nacelle"
+    -- nothing may still point at the pre-rename registry
+    .. " && ! grep -rq '/var/db/zeta/packages' ${DESTDIR}/usr/lib/nacelle ${DESTDIR}/usr/bin/nacelle"
     .. " && lua -e 'assert(loadfile(\"${DESTDIR}/usr/lib/nacelle/registry.lua\"))'"
     .. " && lua -e 'assert(loadfile(\"${DESTDIR}/usr/lib/nacelle/generators/shepherd-services.lua\"))'"
     .. " && lua -e 'package.path=\"${DESTDIR}/usr/lib/nacelle/?.lua;${DESTDIR}/usr/lib/nacelle/generators/?.lua;\" .. package.path; local p=require(\"plugins\"); local l=p.enabled_generators(\"/nonexistent/enabled_modules.lua\"); assert(type(l)==\"table\" and #l>=20)'",
