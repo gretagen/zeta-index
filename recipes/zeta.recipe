@@ -1,14 +1,22 @@
--- zeta.recipe, Zeta package manager 2.8-3, HEAD as of 2026-12-20
--- (755e7d3). One commit past 2.8-2 (ec47921), tree clean and in sync
+-- zeta.recipe, Zeta package manager 2.8-4, HEAD as of 2026-12-20
+-- (df777c1). One commit past 2.8-3 (755e7d3), tree clean and in sync
 -- with origin/main, so the archive below is fetchable by anyone.
+--
+-- df777c1 comments out the log.detail line that 755e7d3 added to mark
+-- an ld.so.conf rewrite: the repair now happens silently, because that
+-- extra line made the commit output look like garbage. That is the
+-- whole revision, one line in lib/commit.lua. It earns a version suffix
+-- but no new test clause: the read-before-write the eleventh clause
+-- pins is untouched, so the gate still distinguishes this build from a
+-- pre-755e7d3 one, and the source archive sha below already pins the
+-- line's absence.
 --
 -- 755e7d3 turns the ld.so.conf write from create-once into a repair:
 -- the file is read first and rewritten only when its content differs
 -- from the wanted text, so a root that already carries the old /lib-first
 -- order gets corrected instead of being skipped by the previous
--- path.exists() guard, and a log.detail line marks the rewrite. The
--- eleventh test clause pins the read, which is the half a revert would
--- drop.
+-- path.exists() guard. The eleventh test clause pins the read, which is
+-- the half a revert would drop.
 --
 -- ec47921 swaps the two directories written into the ld.so.conf that
 -- commit.run_system_ops generates for a non-host root: /usr/lib now
@@ -64,10 +72,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.8-3",
+  version        = "2.8-4",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/755e7d372443218c43a2b7a44b118f4e4b35b93b.tar.gz",
-  sha256         = "ff89806e623fd34d28e0285b432c9da3a93a1b7bd3ec8f5530fbb017029cf0f0",
+  url            = "https://github.com/gretagen/ZETA/archive/df777c1a42f32fa70032d3adfe280ec018b1721f.tar.gz",
+  sha256         = "028d153e42609d8135ecf2dab6bb91946b22514340e69d11b9ccf33f808cea34",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
