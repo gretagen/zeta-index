@@ -1,6 +1,14 @@
--- zeta.recipe, Zeta package manager 2.8-2, HEAD as of 2026-12-20
--- (ec47921). One commit past 2.8-1 (0d5f627), tree clean and in sync
+-- zeta.recipe, Zeta package manager 2.8-3, HEAD as of 2026-12-20
+-- (755e7d3). One commit past 2.8-2 (ec47921), tree clean and in sync
 -- with origin/main, so the archive below is fetchable by anyone.
+--
+-- 755e7d3 turns the ld.so.conf write from create-once into a repair:
+-- the file is read first and rewritten only when its content differs
+-- from the wanted text, so a root that already carries the old /lib-first
+-- order gets corrected instead of being skipped by the previous
+-- path.exists() guard, and a log.detail line marks the rewrite. The
+-- eleventh test clause pins the read, which is the half a revert would
+-- drop.
 --
 -- ec47921 swaps the two directories written into the ld.so.conf that
 -- commit.run_system_ops generates for a non-host root: /usr/lib now
@@ -46,19 +54,20 @@
 -- library tree, byte-for-byte the layout of 2.7 (the launcher finds
 -- ../lib/zeta/zeta.lua relative to itself).
 --
--- The gate is the same nine clauses as 2.5 through 2.8-1 plus a tenth
--- for the ldconfig order: every lib file loadfile()-checked, which is
--- what failed 2.5 over one missing comma, the adopt.lua and -Remove
--- removals, the rooted ldconfig guard, and a -Help smoke test that
+-- The gate is the same nine clauses as 2.5 through 2.8-1 plus two for
+-- the ld.so.conf work: every lib file loadfile()-checked, which is what
+-- failed 2.5 over one missing comma, the adopt.lua and -Remove
+-- removals, the rooted ldconfig guard, the /usr/lib-first order, the
+-- read that makes that order repairable, and a -Help smoke test that
 -- works staged because the launcher resolves zeta.lua relative to
 -- itself. Built from the exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.8-2",
+  version        = "2.8-3",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/ec47921e4ffc22152c0d1f1572370b9f2c0804e1.tar.gz",
-  sha256         = "bffb9f4008aebbdd780c8b2390c4be5dc0cf6ba4edd41f6c23167cf2cedd23f5",
+  url            = "https://github.com/gretagen/ZETA/archive/755e7d372443218c43a2b7a44b118f4e4b35b93b.tar.gz",
+  sha256         = "ff89806e623fd34d28e0285b432c9da3a93a1b7bd3ec8f5530fbb017029cf0f0",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -80,5 +89,9 @@ return {
     -- is matched literally; the pre-swap text cannot contain this
     -- pattern, so one clause covers both directions of a revert.
     .. " && grep -qF '/usr/lib\\n/lib' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
+    -- ... and the file must be read before it is written (755e7d3), so
+    -- an existing wrong order is repaired rather than left alone by the
+    -- old create-once guard. Fixed-string for the quotes.
+    .. " && grep -qF 'io.open(ldconf, \"r\")' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
 }
