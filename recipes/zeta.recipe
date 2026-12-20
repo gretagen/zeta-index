@@ -3,40 +3,16 @@
 -- 2.8-4 (df777c1), tree clean and in sync with origin/main, so the
 -- archive below is fetchable by anyone.
 --
--- 2.8-6 is a recipe-only revision: same pin, same build script, same
--- payload, but the recipe now carries a provide-time install hook that
--- vacates the pre-rename registries (packages/ and dependencies/ into
--- constructs/ and dependents/).
---
--- The rename itself already ships in the payload (a0a17bf, db.lua's
--- two-step migration), so this is not a second migration, it is a
--- guarantee about when the first one happens. That migration only ever
--- runs from a zeta command that touches the database, and it runs as
--- whoever invoked zeta, so on a legacy host the first `zeta -List` from
--- an ordinary user dies with "could not migrate packages/ to
--- constructs/ ... (permissions?)": /var/db/zeta is root-owned, the mv
--- fails, and db.lua refuses to serve a database that would look empty.
--- Providing the package is always root, so the hook does the two moves
--- once, at the moment the new binary lands, and the marker write that
--- follows in the same provide leaves the walk a no-op for everyone else.
---
--- The hook is guarded rather than literal. mv into an existing target
--- would nest, packages/ becoming constructs/packages/, which the walk
--- would then read as a construct named "packages", so each move runs
--- only when its source exists and its target does not. That same guard
--- makes the hook a no-op on an already-migrated host, in the staged test
--- tree and in a user stage, where ${DESTDIR} points somewhere with no
--- var/db/zeta at all. It deliberately does not write .migrated: a host
--- that has never run schema 0 to 1 still needs the dependents
--- back-references derived from deps, and skipping that would break
--- -Delete's cascade, so db.lua keeps writing the marker itself once the
--- layout verifies. A failed mv exits non-zero and stops the provide
--- rather than half-migrating, which is the same bargain db.lua makes.
---
--- The gate cannot see this hook: the test runs against the staged tree
--- while install is emitted into package.lua after it, so no payload
--- changes and no new clause applies. What the twelfth clause still pins,
--- .migrated in db.lua, is the other half of the pair.
+-- 2.8-6 is a recipe-only revision: same pin and payload, plus a
+-- provide-time install hook that vacates packages/ and dependencies/
+-- into constructs/ and dependents/. The rename already ships in db.lua,
+-- but that migration only runs from a command touching the database, as
+-- whoever ran it, so an ordinary user's first `zeta -List` dies on the
+-- mv; providing runs as root, so the hook does both moves once at
+-- upgrade. Moves are guarded source-present/target-absent, otherwise mv
+-- would nest packages/ inside constructs/. .migrated stays db.lua's job
+-- so schema 0 to 1 still derives dependents. The test runs on the
+-- staged tree and cannot see the hook.
 --
 -- The history branches and merges: 984ec7a and 7c3ad71 sit on a line
 -- cut from 048d8a5, a0a17bf sits on its own line from df777c1, and
@@ -179,11 +155,7 @@ return {
     -- string so the dot is literal.
     .. " && grep -qF '.migrated' ${DESTDIR}/usr/lib/zeta/lib/db.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
-  -- Provided as root, so this is the one place the legacy registries can
-  -- be vacated without an ordinary user's first database command failing
-  -- on the mv (see the header). Guarded on both sides: source present,
-  -- target absent, so a healthy host, the staged test tree and a user
-  -- stage all fall through to a clean exit 0.
+  -- Root at provide time; no-ops unless the legacy dirs are present.
   install      = "db=\"${DESTDIR}/var/db/zeta\"; "
     .. "if [ -d \"$db/dependencies\" ] && [ ! -d \"$db/dependents\" ]; then mv \"$db/dependencies\" \"$db/dependents\"; fi; "
     .. "if [ -d \"$db/packages\" ] && [ ! -d \"$db/constructs\" ]; then mv \"$db/packages\" \"$db/constructs\"; fi",

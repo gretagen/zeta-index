@@ -30,13 +30,7 @@
 -- The iniswap init handlers stay out (they moved to the iniswap package,
 -- /usr/lib/iniswap) and the Shepherd guard assertions live in the iniswap
 -- contract, both as in 3.1.7. Payload is launcher + lua tree only;
--- README/LICENSE stay out. The test still pins the whole surface: the
--- house-handler layout, the legacy house-sync file's absence, the
--- help subcommands, the zeta -Delete spelling, the absence of the old
--- /usr/lib/declaration and /etc/haliade paths, loadfile() over registry
--- and shepherd-services, and enabled_generators() returning at least 20
--- entries for a nonexistent enabled_modules file -- which the three new
--- generators only push further past the threshold.
+-- README/LICENSE stay out.
 
 return {
   name           = "nacelle",
