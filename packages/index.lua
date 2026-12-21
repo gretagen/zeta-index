@@ -1127,6 +1127,7 @@ return {
   { name = "websocketpp", version = "0.8.2", summary = "WebSocket++: header-only C++ WebSocket library" },
   { name = "weechat", version = "4.10.1", summary = "Extensible chat client (IRC, Matrix, …) for the terminal" },
   { name = "wev", version = "1.1.0", summary = "Wayland event viewer (xev for Wayland)" },
+  { name = "wezterm", version = "20240203.110809.5046fc22.r1021.gd3ea91de", summary = "GPU-accelerated terminal emulator and multiplexer (wezterm)" },
   { name = "wget", version = "1.25.0", summary = "Network downloader" },
   { name = "which", version = "2.21", summary = "Locate a command in the PATH" },
   { name = "wine", version = "11.17", summary = "Compatibility layer for running Windows applications (Arch binary)" },
