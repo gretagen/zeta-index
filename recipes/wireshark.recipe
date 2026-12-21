@@ -1,8 +1,9 @@
--- wireshark.recipe, 5.0.1: network protocol analyzer (wireshark.org
--- source tarball, Git commit 87e776871a80). The GUI has been Qt-only
--- since 4.0, so qtbase, qtsvg and qtmultimedia come in with it, and
--- CMake requires c-ares outright (that was ported first). Live capture
--- is libpcap, which is why it is declared.
+-- wireshark.recipe, 5.0.1-2: network protocol analyzer (wireshark.org
+-- source tarball, Git commit 87e776871a80). 5.0.1-2 adds the
+-- dumpcap-caps post-transaction hook below; everything else is 5.0.1.
+-- The GUI has been Qt-only since 4.0, so qtbase, qtsvg and qtmultimedia
+-- come in with it, and CMake requires c-ares outright (that was ported
+-- first). Live capture is libpcap, which is why it is declared.
 --
 -- Deps are the closure verdict over every ELF in the stage, plugins
 -- included: libxml2 is declared as libxml2 even though libreoffice also
@@ -11,7 +12,7 @@
 
 return {
   name           = "wireshark",
-  version        = "5.0.1",
+  version        = "5.0.1-2",
   summary        = "Network protocol analyzer (wireshark, tshark, dumpcap)",
   url            = "https://www.wireshark.org/download/src/all-versions/wireshark-5.0.1.tar.xz",
   sha256         = "5be0b0432a0d9db9a178d71ac3f58b7fc6b53471bfcbdd18be93d4caf79aa251",
@@ -23,6 +24,27 @@ return {
                      "speexdsp" },
   build_system   = "cmake",
   configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib" },
+  -- dumpcap needs cap_net_raw,cap_net_admin or capture only works as
+  -- root. Upstream's own setcap step runs at build time, where it cannot
+  -- succeed, and a provide-time install hook is too early: zeta's commit
+  -- replaces the file and drops the xattr. So ship a post-transaction
+  -- hook instead, which runs after the payload is committed. Mode 600
+  -- because hooks.check_hook_safety rejects group/world bits.
+  post_install   = [[
+mkdir -p usr/share/zeta/hooks
+cat > usr/share/zeta/hooks/dumpcap-caps.hook <<'HOOK'
+return {
+  order   = 50,
+  trigger = { op = "install", type = "package", target = { "wireshark" } },
+  action  = {
+    when = "post",
+    exec = "/usr/sbin/setcap cap_net_raw,cap_net_admin+ep /usr/bin/dumpcap",
+    description = "grant dumpcap capture privileges",
+  },
+}
+HOOK
+chmod 600 usr/share/zeta/hooks/dumpcap-caps.hook
+]],
   -- The staged CLI cannot find its own libs without LD_LIBRARY_PATH
   -- (INSTALL_RPATH points at /usr/lib, not the stage), so both runtime
   -- checks set it. tshark -D proves the dissector plugins load; the GUI
@@ -33,5 +55,7 @@ return {
     .. " && test -f ${DESTDIR}/usr/lib/libwireshark.so.20"
     .. " && test -d ${DESTDIR}/usr/lib/wireshark"
     .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/tshark --version | grep -q 5.0.1"
-    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/tshark -D | grep -q .",
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/tshark -D | grep -q ."
+    .. " && test -f ${DESTDIR}/usr/share/zeta/hooks/dumpcap-caps.hook"
+    .. " && grep -q 'cap_net_raw' ${DESTDIR}/usr/share/zeta/hooks/dumpcap-caps.hook",
 }
