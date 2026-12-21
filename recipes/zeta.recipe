@@ -1,6 +1,13 @@
--- zeta.recipe, Zeta package manager 2.8-7: HEAD 4f23d72, one commit past
--- 2.8-6's pin (690114d), tree clean and in sync with origin/main, so the
+-- zeta.recipe, Zeta package manager 2.8-8: HEAD c0578b7, two commits past
+-- 2.8-7's pin (4f23d72), tree clean and in sync with origin/main, so the
 -- archive below is fetchable by anyone.
+--
+-- 5731dba adds zeta-monsters and extra-generators to TRUSTED_REPOS.
+-- Without zeta-monsters the gate refused the sixteen payloads that live
+-- under files.spectoria.dev/zeta-monsters/ (rust, gcc, linux-bin,
+-- linux-headers, rtw89 and the eleven linux-firmware-*), because
+-- origin_label() maps that path segment to a repository name. c0578b7
+-- adds a quote.
 --
 -- 4f23d72 makes install hooks visible during -Transcend. Transcend stages
 -- upgrades inside begin_extract_row, which turns narration off, and
@@ -120,10 +127,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.8-7",
+  version        = "2.8-8",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/4f23d7250d950513931bad6e1d17aa1ca89a9715.tar.gz",
-  sha256         = "9a924c9b45e3700f42a8ab55f64ffc5ce2c6db299c28143a3781bbb74faf0573",
+  url            = "https://github.com/gretagen/ZETA/archive/c0578b7eed1812dd38aa48b87e0c6dcd7238683a.tar.gz",
+  sha256         = "fe6d8bd6061fb4215af1eeff6647eb4d53e6ff5fe85dae3b6dbf3aef514ff6e9",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -159,6 +166,10 @@ return {
     -- so the leading "function" pins the definition, not a mention.
     .. " && grep -qF 'function log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/log.lua"
     .. " && grep -qF 'log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/builder.lua"
+    -- the trusted set that lets rust/gcc/firmware install without
+    -- --trust-thirdparty (5731dba)
+    .. " && grep -qF '\"zeta-monsters\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
+    .. " && grep -qF '\"extra-generators\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
   -- Root at provide time; no-ops unless the legacy dirs are present.
   install      = "db=\"${DESTDIR}/var/db/zeta\"; "
