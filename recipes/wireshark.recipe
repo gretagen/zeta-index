@@ -1,0 +1,37 @@
+-- wireshark.recipe, 5.0.1: network protocol analyzer (wireshark.org
+-- source tarball, Git commit 87e776871a80). The GUI has been Qt-only
+-- since 4.0, so qtbase, qtsvg and qtmultimedia come in with it, and
+-- CMake requires c-ares outright (that was ported first). Live capture
+-- is libpcap, which is why it is declared.
+--
+-- Deps are the closure verdict over every ELF in the stage, plugins
+-- included: libxml2 is declared as libxml2 even though libreoffice also
+-- ships libxml2.so.16, because either owner satisfies the check and
+-- libreoffice is not a dependency of a packet sniffer.
+
+return {
+  name           = "wireshark",
+  version        = "5.0.1",
+  summary        = "Network protocol analyzer (wireshark, tshark, dumpcap)",
+  url            = "https://www.wireshark.org/download/src/all-versions/wireshark-5.0.1.tar.xz",
+  sha256         = "5be0b0432a0d9db9a178d71ac3f58b7fc6b53471bfcbdd18be93d4caf79aa251",
+  deps           = { "glibc", "gcc", "glib", "libpcap", "libnl", "libcap",
+                     "c-ares", "libgcrypt", "gnutls", "krb5", "libssh",
+                     "libxml2", "libz", "libzstd", "brotli", "lua",
+                     "nghttp2", "opencore-amr", "opus", "pcre2",
+                     "qtbase", "qtmultimedia", "qtsvg", "sbc", "snappy",
+                     "speexdsp" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib" },
+  -- The staged CLI cannot find its own libs without LD_LIBRARY_PATH
+  -- (INSTALL_RPATH points at /usr/lib, not the stage), so both runtime
+  -- checks set it. tshark -D proves the dissector plugins load; the GUI
+  -- binary only gets a static assert, it needs a display.
+  test           = "test -x ${DESTDIR}/usr/bin/wireshark"
+    .. " && test -x ${DESTDIR}/usr/bin/tshark"
+    .. " && test -x ${DESTDIR}/usr/bin/dumpcap"
+    .. " && test -f ${DESTDIR}/usr/lib/libwireshark.so.20"
+    .. " && test -d ${DESTDIR}/usr/lib/wireshark"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/tshark --version | grep -q 5.0.1"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/tshark -D | grep -q .",
+}
