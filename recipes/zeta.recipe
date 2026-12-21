@@ -1,18 +1,18 @@
--- zeta.recipe, Zeta package manager 2.8-6, source unchanged from 2.8-5
--- (690114d, HEAD as of 2026-12-20). The source is eight commits past
--- 2.8-4 (df777c1), tree clean and in sync with origin/main, so the
+-- zeta.recipe, Zeta package manager 2.8-7: HEAD 4f23d72, one commit past
+-- 2.8-6's pin (690114d), tree clean and in sync with origin/main, so the
 -- archive below is fetchable by anyone.
 --
--- 2.8-6 is a recipe-only revision: same pin and payload, plus a
--- provide-time install hook that vacates packages/ and dependencies/
--- into constructs/ and dependents/. The rename already ships in db.lua,
--- but that migration only runs from a command touching the database, as
--- whoever ran it, so an ordinary user's first `zeta -List` dies on the
--- mv; providing runs as root, so the hook does both moves once at
--- upgrade. Moves are guarded source-present/target-absent, otherwise mv
--- would nest packages/ inside constructs/. .migrated stays db.lua's job
--- so schema 0 to 1 still derives dependents. The test runs on the
--- staged tree and cannot see the hook.
+-- 4f23d72 makes install hooks visible during -Transcend. Transcend stages
+-- upgrades inside begin_extract_row, which turns narration off, and
+-- log.step returns immediately when narration is off, so the hook line
+-- was never printed even though the hook ran; -ReProvide never disables
+-- narration, which is why it showed there. log.lua gains step_loud,
+-- which settles the row the way log.ok and log.warn do, and the four
+-- install sites in builder.lua call it.
+--
+-- The 2.8-6 provide-time hook is unchanged: it vacates packages/ and
+-- dependencies/ into constructs/ and dependents/, guarded
+-- source-present/target-absent, and leaves .migrated to db.lua.
 --
 -- The history branches and merges: 984ec7a and 7c3ad71 sit on a line
 -- cut from 048d8a5, a0a17bf sits on its own line from df777c1, and
@@ -120,10 +120,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.8-6",
+  version        = "2.8-7",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/690114d49910f1762e53fdfbcd274b03494bedbb.tar.gz",
-  sha256         = "56db4b7897bddb253e070e8b73112f88c805a8f88728aa024d25bb7c2a32aef8",
+  url            = "https://github.com/gretagen/ZETA/archive/4f23d7250d950513931bad6e1d17aa1ca89a9715.tar.gz",
+  sha256         = "9a924c9b45e3700f42a8ab55f64ffc5ce2c6db299c28143a3781bbb74faf0573",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -154,6 +154,11 @@ return {
     -- half-moved state_dir from reporting an empty database. Fixed
     -- string so the dot is literal.
     .. " && grep -qF '.migrated' ${DESTDIR}/usr/lib/zeta/lib/db.lua"
+    -- ... and install hooks must be visible during -Transcend (4f23d72):
+    -- step_loud exists, and the four install sites call it. Fixed string
+    -- so the leading "function" pins the definition, not a mention.
+    .. " && grep -qF 'function log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/log.lua"
+    .. " && grep -qF 'log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/builder.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
   -- Root at provide time; no-ops unless the legacy dirs are present.
   install      = "db=\"${DESTDIR}/var/db/zeta\"; "
