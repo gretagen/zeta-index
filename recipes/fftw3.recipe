@@ -1,0 +1,19 @@
+-- fftw3.recipe, 3.3.11: Fastest Fourier Transform in the West
+-- (fftw.org, GPL-2.0+). Replaces the runtime-only payload (double
+-- precision only, no float library): LMMS configure does
+-- PKG_CHECK_MODULES(FFTW3F REQUIRED fftw3f) and would abort without
+-- libfftw3f. Built twice from one source, see build-fftw3.sh.
+
+return {
+  name         = "fftw3",
+  version      = "3.3.11-2",
+  summary      = "Fastest Fourier Transform in the West (double + single precision)",
+  url          = "https://www.fftw.org/fftw-3.3.11.tar.gz",
+  sha256       = "5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1",
+  deps         = { "glibc", "gcc" },
+  build_system = "custom",
+  build_script = "build-fftw3.sh",
+  test         = "test -f ${DESTDIR}/usr/lib/libfftw3.so.3"
+    .. " && test -f ${DESTDIR}/usr/lib/libfftw3f.so.3"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/fftw3f.pc",
+}

@@ -1,0 +1,51 @@
+-- lmms.recipe, 1.2.2: Linux MultiMedia Studio, the free DAW
+-- (github.com/LMMS/lmms, GPL-2.0-or-later). Stable 1.2.2, not the
+-- 1.3.0-alpha: alpha project files are a one-way upgrade and crash
+-- proneness is documented upstream; Arch ships 1.2.2 too.
+--
+-- WANT_QT5 must be flipped on: the default still looks for Qt4, which
+-- nothing in the index provides. VST is off deliberately, wine exists
+-- in the index but 64-bit VST support additionally wants gcc-multilib
+-- and a 32-bit wine-dev stack this host does not carry; SDL/soundio/
+-- sndio/gig/stk/carla are optional backends with no index package or
+-- no gain over the ones we enable. Weak jack stays on: JACK is linked
+-- via dlsym, so a root without jack2 degrades instead of failing.
+--
+-- Everything else the CMakeLists marks REQUIRED is satisfied:
+-- sndfile, fftw3f (the float half the old fftw3 payload lacked),
+-- samplerate, Qt5. Optional wins we do enable: alsa, pulse, portaudio,
+-- ogg/vorbis, lame mp3 export, fluidsynth sf2_player.
+
+return {
+  name         = "lmms",
+  version      = "1.2.2",
+  summary      = "Linux MultiMedia Studio, free music production software",
+  url          = "https://github.com/LMMS/lmms/releases/download/v1.2.2/lmms_1.2.2.tar.xz",
+  sha256       = "b185507fb64ecfd8e31145135b58ab244b637f9efc09c4176caf70aa3cbaae1e",
+  deps         = { "glibc", "gcc", "qt5", "libsndfile", "fftw3", "libsamplerate",
+                     "alsa-lib", "pulseaudio", "portaudio", "jack2", "libogg",
+                     "libvorbis", "lame", "fluidsynth" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DWANT_QT5=ON",
+                     "-DWANT_VST=OFF",
+                     "-DWANT_SDL=OFF",
+                     "-DWANT_SOUNDIO=OFF",
+                     "-DWANT_SNDIO=OFF",
+                     "-DWANT_GIG=OFF",
+                     "-DWANT_STK=OFF",
+                     "-DWANT_CARLA=OFF",
+                     "-DWANT_SF2=ON",
+                     "-DWANT_ALSA=ON",
+                     "-DWANT_PULSEAUDIO=ON",
+                     "-DWANT_PORTAUDIO=ON",
+                     "-DWANT_JACK=ON",
+                     "-DWANT_WEAKJACK=ON",
+                     "-DWANT_MP3LAME=ON",
+                     "-DWANT_OGGVORBIS=ON",
+                     "-Wno-dev" },
+  test         = "test -x ${DESTDIR}/usr/bin/lmms"
+    .. " && find ${DESTDIR}/usr -name 'sf2player.so' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'triple_oscillator.so' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'audio_file_processor.so' | grep -q .",
+}
