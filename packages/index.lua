@@ -303,7 +303,7 @@ return {
   { name = "iamb", version = "0.13.1", summary = "Terminal Matrix client (I Am Better Matrix)" },
   { name = "ibus", version = "1.5.34", summary = "Intelligent Input Bus (input method framework)" },
   { name = "icon-naming-utils", version = "0.8.90", summary = "Icon naming utilities and reference for icon themes" },
-  { name = "icu", version = "79.1", summary = "International Components for Unicode (headers + tools)" },
+  { name = "icu", version = "79.1-2", summary = "International Components for Unicode (headers + tools, plus ICU 78 runtime for Qt5)" },
   { name = "identity", version = "1.0", summary = "Haliade system identity (/etc/os-release)" },
   { name = "imagemagick", version = "7.1.2.31", summary = "Image manipulation software and libraries" },
   { name = "imlib2", version = "1.12.6", summary = "Image loading and rendering library" },
