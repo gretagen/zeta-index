@@ -45,7 +45,8 @@ return {
                      "-DWANT_OGGVORBIS=ON",
                      "-Wno-dev" },
   test         = "test -x ${DESTDIR}/usr/bin/lmms"
-    .. " && find ${DESTDIR}/usr -name 'sf2player.so' | grep -q ."
-    .. " && find ${DESTDIR}/usr -name 'triple_oscillator.so' | grep -q ."
-    .. " && find ${DESTDIR}/usr -name 'audio_file_processor.so' | grep -q .",
+    .. " && test -f ${DESTDIR}/usr/lib/lmms/libsf2player.so"
+    .. " && test -f ${DESTDIR}/usr/lib/lmms/libtripleoscillator.so"
+    .. " && test -f ${DESTDIR}/usr/lib/lmms/libaudiofileprocessor.so"
+    .. " && ! test -e ${DESTDIR}/usr/lib/lmms/libvestige.so",
 }

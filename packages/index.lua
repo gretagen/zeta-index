@@ -756,6 +756,7 @@ return {
   { name = "llvm21-libs", version = "21.1.8", summary = "LLVM 21 runtime libraries (libLLVM-21.so)" },
   { name = "lm-sensors", version = "3.6.2-2", summary = "Hardware sensors monitoring library (libsensors)" },
   { name = "lmdb", version = "0.9.35", summary = "Symas Lightning Memory-Mapped Database" },
+  { name = "lmms", version = "1.2.2", summary = "Linux MultiMedia Studio, free music production software" },
   { name = "lsd", version = "1.2.0", summary = "A ls replacement with colors and icons (Rust binary)" },
   { name = "lua", version = "5.5.1-2", summary = "Lua 5.5 shared library (liblua) for embedding" },
   { name = "lua-filesystem", version = "1.9.0", summary = "luafilesystem (lfs) C module for LuaJIT/Lua 5.1" },
