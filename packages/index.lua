@@ -700,7 +700,7 @@ return {
   { name = "libvdpau", version = "1.5", summary = "VDPAU library" },
   { name = "libverto-module-base", version = "0.3.2", summary = "Event loop abstraction (optional, base module)" },
   { name = "libvlc-dev", version = "3.0.23", summary = "libvlc stable API headers (for plugin authors)" },
-  { name = "libvorbis", version = "3.3.8", summary = "Vorbis audio codec" },
+  { name = "libvorbis", version = "1.3.7", summary = "Vorbis audio codec libraries" },
   { name = "libvpl", version = "2.17.0", summary = "Intel Video Processing Library (oneVPL API, libvpl.so.2)" },
   { name = "libvpx", version = "1.17.0", summary = "VP8/VP9 codec library (webm)" },
   { name = "libwacom", version = "2.20.0", summary = "Wacom tablet database and library (fixed udev layout)" },
