@@ -1,0 +1,28 @@
+-- zxing-cpp.recipe, 2.3.0: barcode reader/writer library
+-- (github.com/nu-book/zxing-cpp tag v2.3.0, Apache-2.0). New leaf:
+-- prison 6.14 builds its PrisonScanner module only when Qt Multimedia
+-- and ZXing::ZXing are both present, and spectacle hard-links
+-- KF6::PrisonScanner for scanning codes out of screenshots. Readers on,
+-- writers off with the bundled zint, examples and tests off,
+-- ZXING_DEPENDENCIES=LOCAL so configure never fetches from the network.
+
+return {
+  name           = "zxing-cpp",
+  version        = "2.3.0",
+  summary        = "Barcode image reader/writer library (ZXing-C++)",
+  url            = "https://github.com/nu-book/zxing-cpp/archive/refs/tags/v2.3.0.tar.gz",
+  sha256         = "64e4139103fdbc57752698ee15b5f0b0f7af9a0331ecbdc492047e0772c417ba",
+  deps           = { "glibc", "gcc", "libpng" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DZXING_READERS=ON",
+                     "-DZXING_WRITERS=OFF",
+                     "-DZXING_EXAMPLES=OFF",
+                     "-DZXING_UNIT_TESTS=OFF",
+                     "-DZXING_BLACKBOX_TESTS=OFF",
+                     "-DZXING_DEPENDENCIES=LOCAL",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'libZXing.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'ZXingConfig.cmake' | grep -q .",
+}
