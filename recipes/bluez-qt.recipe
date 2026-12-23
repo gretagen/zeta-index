@@ -1,0 +1,21 @@
+-- bluez-qt.recipe, 6.13.0: Qt/KF6 client library for the BlueZ D-Bus
+-- API (download.kde.org stable frameworks 6.13, LGPL-2.1). Hard build
+-- dependency of bluedevil, it owns the KF6BluezQt cmake package and the
+-- libKF6BluezQt soname. Talks to bluetoothd over D-Bus, it does not link
+-- libbluetooth, so bluez stays out of the closure and lives here as the
+-- daemon the library drives at runtime.
+
+return {
+  name           = "bluez-qt",
+  version        = "6.13.0",
+  summary        = "Qt client library for the BlueZ bluetooth stack",
+  url            = "https://download.kde.org/stable/frameworks/6.13/bluez-qt-6.13.0.tar.xz",
+  sha256         = "1a99954a0aad70d30e7b60e80b67332534743ec4556ebdb27a6f40b6f1149142",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "bluez" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'libKF6BluezQt.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'KF6BluezQtConfig.cmake' | grep -q .",
+}

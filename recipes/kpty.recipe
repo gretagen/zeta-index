@@ -1,0 +1,20 @@
+-- kpty.recipe, 6.13.0: pseudo-terminal library for KDE apps
+-- (download.kde.org stable frameworks 6.13, LGPL-2.1). Hard build
+-- dependency of konsole, it owns the KF6Pty cmake package and the
+-- libKF6Pty soname. Released alongside KF6, so version matches the
+-- framework set already in the index.
+
+return {
+  name           = "kpty",
+  version        = "6.13.0",
+  summary        = "KPty library, pseudo-terminal access for KDE",
+  url            = "https://download.kde.org/stable/frameworks/6.13/kpty-6.13.0.tar.xz",
+  sha256         = "afa8fa8c579bd2ca4b0cccc69427f9035fa7d76cefe258639ec17d966aa43513",
+  deps           = { "glibc", "gcc", "qtbase", "kcoreaddons", "ki18n" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'libKF6Pty.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'KF6PtyConfig.cmake' | grep -q .",
+}
