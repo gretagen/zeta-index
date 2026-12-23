@@ -2,9 +2,12 @@
 -- (github.com/nu-book/zxing-cpp tag v2.3.0, Apache-2.0). New leaf:
 -- prison 6.14 builds its PrisonScanner module only when Qt Multimedia
 -- and ZXing::ZXing are both present, and spectacle hard-links
--- KF6::PrisonScanner for scanning codes out of screenshots. Readers on,
--- writers off with the bundled zint, examples and tests off,
+-- KF6::PrisonScanner for scanning codes out of screenshots. Readers and
+-- writers on, examples and tests off,
 -- ZXING_DEPENDENCIES=LOCAL so configure never fetches from the network.
+-- Writers stay ON even though readers are the reason for the package:
+-- the writer sources are what install BitMatrix.h into the public header
+-- set, and prison's PDF417 encoder includes it.
 
 return {
   name           = "zxing-cpp",
@@ -16,7 +19,7 @@ return {
   build_system   = "cmake",
   configure_args = { "-DCMAKE_BUILD_TYPE=Release",
                      "-DZXING_READERS=ON",
-                     "-DZXING_WRITERS=OFF",
+                     "-DZXING_WRITERS=ON",
                      "-DZXING_EXAMPLES=OFF",
                      "-DZXING_UNIT_TESTS=OFF",
                      "-DZXING_BLACKBOX_TESTS=OFF",

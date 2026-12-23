@@ -1,0 +1,31 @@
+-- kate.recipe, 25.12.4: KDE advanced text editor (kate, kwrite and
+-- the katepart plugin, download.kde.org stable release-service 25.12.4,
+-- GPL-2.0). Pinned to the 25.12 line on purpose: kate 26.08 calls
+-- KConfig::copyFrom, an API that only landed after our kconfig 6.13.0,
+-- while 25.12 declares KF6_DEP 6.0 and builds clean against the index
+-- framework set. Deps come from the top-level find_package(KF6 ...) set
+-- plus the KF6:: targets the subdirs link: karchive, kbookmarks, kio,
+-- knewstuff (snippets addon, found on the build host) and kuserfeedback
+-- (optional integration, found on the build host). katesql and the gpg
+-- addon skip themselves without qtkeychain/gpgmepp, neither is in the
+-- index, so those stay out of the closure.
+
+return {
+  name           = "kate",
+  version        = "25.12.4",
+  summary        = "KDE advanced text editor",
+  url            = "https://download.kde.org/stable/release-service/25.12.4/src/kate-25.12.4.tar.xz",
+  sha256         = "d6fc78f68a27af83396cf08cbe3e52baf1fb341c7e1c4695ef25a47b432658e7",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "karchive",
+                     "kbookmarks", "kconfig", "kcoreaddons", "kcrash",
+                     "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes",
+                     "kio", "knewstuff", "ktexteditor", "kuserfeedback",
+                     "kwidgetsaddons", "kwindowsystem" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/kate"
+    .. " && test -x ${DESTDIR}/usr/bin/kwrite"
+    .. " && find ${DESTDIR}/usr -name 'libkateprivate.so*' | grep -q .",
+}
