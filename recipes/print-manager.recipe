@@ -1,0 +1,26 @@
+-- print-manager.recipe, 6.3.6: printer configuration for Plasma, kcm
+-- plus kded module, print queue and add-printer tools (stable plasma
+-- 6.3.6, GPL-2.0). Cups 2.4 is a REQUIRED find, libcups provides it.
+-- PackageKit and CupsSmb are optional and absent, so packagekit-enabled
+-- install and smb discovery stay off. The kded plugin means no units,
+-- kded loads it on demand.
+
+return {
+  name           = "print-manager",
+  version        = "6.3.6",
+  summary        = "Printer configuration and print queue for Plasma",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/print-manager-6.3.6.tar.xz",
+  sha256         = "426bf876b22073b70bcf2dc35870bd21d79517c429f26b98c78690e928ce650b",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "libcups",
+                     "libplasma", "kconfig", "kconfigwidgets", "kcoreaddons",
+                     "kdbusaddons", "kiconthemes", "ki18n", "kcmutils",
+                     "kirigami", "kio", "knotifications", "kwidgetsaddons",
+                     "kwindowsystem" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/kde-print-queue"
+    .. " && find ${DESTDIR}/usr -path '*kf6/kded/printmanager.so' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'kcm_printer_manager.so' | grep -q .",
+}

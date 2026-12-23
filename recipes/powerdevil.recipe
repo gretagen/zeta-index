@@ -1,0 +1,32 @@
+-- powerdevil.recipe, 6.3.6: power management daemon, KCM and kauth
+-- helpers for Plasma (stable plasma 6.3.6, GPL-2.0). Hard finds:
+-- LibKWorkspace ships inside our plasma-workspace, KF6Screen and its
+-- Dpms helper inside libkscreen, QCoro6 for the coroutine dbus code,
+-- UDev headers from systemd-libs, XCB randr/dpms from the xcb libs,
+-- libcap found at configure time so it links. DDCUtil is absent from
+-- the index, the external-monitor brightness path stays off. The kauth
+-- helpers are plain binaries, no systemd units ship.
+
+return {
+  name           = "powerdevil",
+  version        = "6.3.6",
+  summary        = "Power management daemon and KCM for Plasma",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/powerdevil-6.3.6.tar.xz",
+  sha256         = "c8d8fe8c4dc0991e813fae3ed66c1c942f963d88e859395825a947257331aaf2",
+  deps           = { "glibc", "gcc", "qtbase", "qtwayland", "qcoro",
+                     "libcap", "systemd-libs", "libxcb", "libXrandr",
+                     "wayland", "plasma-wayland-protocols", "libkscreen",
+                     "plasma-workspace", "plasma-activities", "kauth",
+                     "kconfig", "kcoreaddons", "kcrash", "kdbusaddons",
+                     "kglobalaccel", "ki18n", "kidletime", "kio",
+                     "kitemmodels", "kirigami", "kcmutils", "knotifications",
+                     "krunner", "kservice", "solid", "kwindowsystem",
+                     "kxmlgui" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/lib64/libexec/org_kde_powerdevil"
+    .. " && test -x ${DESTDIR}/usr/lib64/libexec/kf6/kauth/backlighthelper"
+    .. " && find ${DESTDIR}/usr -name 'powerdevil_dpmsaction.so' | grep -q .",
+}

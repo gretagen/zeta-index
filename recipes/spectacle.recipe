@@ -1,0 +1,27 @@
+-- spectacle.recipe, 6.3.6: KDE screenshot utility. Spectacle moved to
+-- the Plasma release cadence, so 6.3.6 comes from the stable plasma
+-- dir alongside kwin and friends (GPL-2.0). OpenCV is a hard
+-- find_package(OpenCV REQUIRED core imgproc), KPipeWire is marked TYPE
+-- REQUIRED for the screencast recorder, both come from our opencv and
+-- the existing kpipewire. Purpose is optional and absent from the index,
+-- so the share-to-purpose path stays out.
+
+return {
+  name           = "spectacle",
+  version        = "6.3.6",
+  summary        = "KDE screenshot and screen recording utility",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/spectacle-6.3.6.tar.xz",
+  sha256         = "039f9c64377e5c802f5cba355f778a047565d08b8e9dc4c30ad42a71dd227c72",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "qtwayland",
+                     "opencv", "wayland", "plasma-wayland-protocols",
+                     "layer-shell-qt", "kpipewire", "kconfig",
+                     "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel",
+                     "kguiaddons", "ki18n", "kio", "kirigami",
+                     "knotifications", "prison", "kstatusnotifieritem",
+                     "kwidgetsaddons", "kwindowsystem", "kxmlgui" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/spectacle",
+}
