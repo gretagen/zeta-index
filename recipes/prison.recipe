@@ -1,0 +1,26 @@
+-- prison.recipe, 6.14.0: barcode library, upgraded from the recipe-less
+-- 6.13.0 payload (download.kde.org stable frameworks 6.14, BSD-3).
+-- The bump exists for one consumer: 6.14 adds the KF6PrisonScanner
+-- module (ImageScanner for decoding codes from images), which spectacle
+-- links unconditionally. Scanner builds only with Qt Multimedia and
+-- ZXing::ZXing, hence qtmultimedia and zxing-cpp join the deps, and
+-- QRencode is a TYPE REQUIRED find satisfied by libqrencode. Soname
+-- stays libKF6Prison.so.6, KF6 ABI stability means existing consumers
+-- like plasma-workspace keep running against the upgrade.
+
+return {
+  name           = "prison",
+  version        = "6.14.0",
+  summary        = "Barcode api, Qt library to produce and scan codes",
+  url            = "https://download.kde.org/stable/frameworks/6.14/prison-6.14.0.tar.xz",
+  sha256         = "b50454ab0a0d7891ac1f9b6c4e4e00ccd3269bad630a6a392f410c4e252ffb64",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative",
+                     "qtmultimedia", "libqrencode", "zxing-cpp" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'libKF6Prison.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'libKF6PrisonScanner.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'KF6PrisonConfig.cmake' | grep -q .",
+}
