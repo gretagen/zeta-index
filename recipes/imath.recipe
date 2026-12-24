@@ -1,0 +1,17 @@
+-- imath.recipe, 3.2.3: 2D/3D vector, matrix and math classes (github
+-- AcademySoftwareFoundation/Imath, tag v3.2.3, BSD-3-Clause). The half
+-- float type OpenEXR is built on; Krita reaches it through OpenEXR.
+
+return {
+  name           = "imath",
+  version        = "3.2.3",
+  summary        = "2D/3D vector, matrix and math classes for C++",
+  url            = "https://github.com/AcademySoftwareFoundation/Imath/archive/refs/tags/v3.2.3.tar.gz",
+  sha256         = "e10c12b3f21f45bf08e09d4215d9c7691368d747beebd840de0b6fefed2df9f8",
+  deps           = { "glibc", "gcc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF" },
+  test           = "test -f ${DESTDIR}/usr/include/Imath/ImathVec.h"
+    .. " && test -f ${DESTDIR}/usr/lib/cmake/Imath/ImathConfig.cmake",
+}

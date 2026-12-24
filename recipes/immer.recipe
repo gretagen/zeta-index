@@ -1,0 +1,19 @@
+-- immer.recipe, v0.9.1: immutable data structures for C++ (github
+-- arximboldi/immer, tag v0.9.1, BSD-2-Clause). Header-only. Krita
+-- requires it outright (find_package(Immer REQUIRED)) and the source
+-- tarball ships no vendored copy -- 3rdparty/ is only a README.
+
+return {
+  name           = "immer",
+  version        = "0.9.1",
+  summary        = "Immutable data structures for C++ (headers only)",
+  url            = "https://github.com/arximboldi/immer/archive/refs/tags/v0.9.1.tar.gz",
+  sha256         = "b18b92ba60ec3186dc36ef671d3c2ae542cbb63eb6dc0e258476c6111a67c971",
+  deps           = { "glibc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-Dimmer_BUILD_TESTS=OFF", "-Dimmer_BUILD_EXAMPLES=OFF",
+                     "-Dimmer_BUILD_DOCS=OFF", "-Dimmer_BUILD_EXTRAS=OFF" },
+  test           = "test -d ${DESTDIR}/usr/include/immer"
+    .. " && test -f ${DESTDIR}/usr/lib/cmake/Immer/ImmerConfig.cmake",
+}
