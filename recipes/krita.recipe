@@ -1,0 +1,48 @@
+-- krita.recipe, 6.0.5.1: digital painting studio (download.kde.org
+-- stable/6.0.5, BSD-3-Clause for the app). 6.0.5.1 is the Qt6 branch --
+-- KRITA_VERSION_STRING is set from BUILD_WITH_QT6, so 5.3.5.x would be
+-- the Qt5 build, and Qt5 needs KF5, which this index does not have.
+-- Upstream calls 6.0.5 "more experimental" than 5.3.5 for that reason;
+-- it is the only one buildable here, and CMake enforces that with a
+-- hard error unless ALLOW_UNSTABLE=QT6 is passed. That flag is passed
+-- below, so this package is the Qt6 branch, not a build upstream would
+-- call production-ready.
+--
+-- Deps are the closure verdict: the seven REQUIRED KF6 components plus
+-- ColorScheme, KCrash, the Qt6 modules, and the optional EXR/OCIO/RAW
+-- chain (imath, openexr, tinyxml2, yaml-cpp, opencolorio, libraw,
+-- libkdcraw). LibMyPaint, MLT7, sip and PyQt6 are absent from the index,
+-- so MyPaint brushes, audio/video sync and the Python plugin stay off;
+-- sip/shiboken6/PyQt6 additionally need an llvm21 dev package that does
+-- not exist yet.
+--
+-- The gate is file assertions only: krita is a GUI and only starts with
+-- a display, so the runtime check happens after install instead.
+
+return {
+  name           = "krita",
+  version        = "6.0.5.1",
+  summary        = "Digital painting studio (krita)",
+  url            = "https://download.kde.org/stable/krita/6.0.5/krita-6.0.5.1.tar.xz",
+  sha256         = "1b51add796777b2821de7bab5877aba098ae3eaff78165f7d3f7853a2ee3ef7d",
+  deps           = { "glibc", "gcc", "glib", "qtbase", "qtdeclarative",
+                     "kconfig", "kwidgetsaddons", "kcompletion", "kcoreaddons",
+                     "kguiaddons", "ki18n", "kitemviews", "kcolorscheme",
+                     "kcrash", "xkbcommon", "exiv2", "libunibreak", "libpng",
+                     "boost", "freetype", "harfbuzz", "fontconfig", "libtiff",
+                     "libXi", "xorgproto", "python", "libz",
+                     "eigen", "immer", "zug", "lager", "imath", "openexr",
+                     "tinyxml2", "yaml-cpp", "opencolorio", "lcms2",
+                     "libraw", "libkdcraw", "libmypaint", "xsimd", "quazip",
+                     -- closure verdict: the image/pdf plugins link these
+                     "gsl", "fftw3", "giflib", "libjxl", "openjpeg2",
+                     "poppler" },
+  build_system   = "custom",
+  build_script   = "build-krita.sh",
+  -- 115 MiB gzipped, over constructs' 100 MiB ceiling; xz brings it
+  -- under (see the recipe comment in code-oss for the same pattern).
+  archive_format = "xz",
+  test           = "test -x ${DESTDIR}/usr/bin/krita"
+    .. " && test -f ${DESTDIR}/usr/share/applications/org.kde.krita.desktop"
+    .. " && test -d ${DESTDIR}/usr/share/krita",
+}

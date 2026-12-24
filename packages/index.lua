@@ -386,6 +386,7 @@ return {
   { name = "kpty", version = "6.13.0", summary = "KPty library, pseudo-terminal access for KDE" },
   { name = "kquickcharts", version = "6.13.0", summary = "KDE: A QtQuick plugin providing high-performance charts." },
   { name = "krb5", version = "1.22.2", summary = "MIT Kerberos V5 (libraries and tools)" },
+  { name = "krita", version = "6.0.5.1", summary = "Digital painting studio (krita)" },
   { name = "krunner", version = "6.13.0", summary = "KDE: Framework for providing different actions given a string query." },
   { name = "kscreenlocker", version = "6.3.6", summary = "KDE: Library and components for secure lock screen architecture" },
   { name = "kservice", version = "6.13.0", summary = "KDE: KService" },
