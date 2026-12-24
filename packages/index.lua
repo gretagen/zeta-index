@@ -626,6 +626,7 @@ return {
   { name = "libmodplug", version = "0.8.9.0", summary = "Modplug library" },
   { name = "libmpc", version = "1.3.1", summary = "GNU Multiple Precision Complex Library" },
   { name = "libmtdev", version = "1.1.6", summary = "Multitouch protocol translation library (mtdev)" },
+  { name = "libmypaint", version = "1.6.1", summary = "MyPaint brushstroke rendering library" },
   { name = "libndp", version = "1.9", summary = "IPv6 Neighbor Discovery protocol library" },
   { name = "libnghttp3", version = "1.18.0", summary = "HTTP/3 library written in C" },
   { name = "libngtcp2", version = "1.25.0", summary = "Implementation of IETF QUIC protocol" },

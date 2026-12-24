@@ -1,0 +1,24 @@
+-- libmypaint.recipe, 1.6.1: brushstroke rendering library (github
+-- mypaint/libmypaint, tag v1.6.1, LGPL-2.1). Required here despite
+-- Krita labelling it OPTIONAL: FindLibMyPaint reads
+-- ${LibMyPaint_INCLUDE_DIR}/config.h for the version without guarding
+-- the missing-include case, so a configure without it hard-errors
+-- instead of disabling the feature. With libmypaint.pc present the
+-- pkg-config branch sets the version first and that read never runs.
+-- 1.6.1 is the last stable; 2.0.0 is still beta.
+
+return {
+  name           = "libmypaint",
+  version        = "1.6.1",
+  summary        = "MyPaint brushstroke rendering library",
+  url            = "https://github.com/mypaint/libmypaint/releases/download/v1.6.1/libmypaint-1.6.1.tar.xz",
+  sha256         = "741754f293f6b7668f941506da07cd7725629a793108bb31633fb6c3eae5315f",
+  deps           = { "glibc", "gcc", "glib", "json-c" },
+  build_system   = "autotools",
+  -- g-ir-scanner's shebang points at /usr/sbin/python3, which this host
+  -- does not have, and Krita only links the C library anyway.
+  configure_args = { "--disable-introspection" },
+  test           = "test -f ${DESTDIR}/usr/include/libmypaint/mypaint-config.h"
+    .. " && test -f ${DESTDIR}/usr/lib/libmypaint.so"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/libmypaint.pc",
+}
