@@ -1,0 +1,18 @@
+-- xsimd recipe, 14.3.0: SIMD intrinsics wrappers (github
+-- xtensor-stack/xsimd, tag 14.3.0, BSD-3-Clause). Header-only. Krita
+-- requires it outright ("Required by Krita for vectorization") and
+-- aborts configure without it.
+
+return {
+  name           = "xsimd",
+  version        = "14.3.0",
+  summary        = "C++ wrappers for SIMD intrinsics (headers only)",
+  url            = "https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.3.0.tar.gz",
+  sha256         = "b3d50e7a73fbf4642ceef30131c93414901d69eee41c2a5302db650b03e2c792",
+  deps           = { "glibc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib" },
+  test           = "test -f ${DESTDIR}/usr/include/xsimd/xsimd.hpp"
+    -- xsimd installs its config to share/cmake/xsimd, not lib/cmake
+    .. " && test -f ${DESTDIR}/usr/share/cmake/xsimd/xsimdConfig.cmake",
+}

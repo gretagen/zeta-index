@@ -1,0 +1,17 @@
+-- quazip recipe, 1.7.2: Qt zip library (github stachenov/quazip, tag
+-- v1.7.2, LGPL-2.1). Krita requires it for reading and writing KRA and
+-- ORA files (find_package(QUAZIP >= 0.6)) and aborts configure without
+-- it. 1.7.x is the Qt6 line.
+
+return {
+  name           = "quazip",
+  version        = "1.7.2",
+  summary        = "Qt/C++ zip library (read and write zip files)",
+  url            = "https://github.com/stachenov/quazip/archive/refs/tags/v1.7.2.tar.gz",
+  sha256         = "5240f4a3475648773ba10af8b0ebe549cbfc5d6de00470a517330a80068a4f78",
+  deps           = { "glibc", "gcc", "qtbase", "qt5compat" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF" },
+  test           = "ls ${DESTDIR}/usr/lib/libquazip*.so* >/dev/null 2>&1",
+}
