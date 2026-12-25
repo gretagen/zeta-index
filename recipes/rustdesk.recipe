@@ -6,11 +6,12 @@
 -- path would need a Flutter SDK, and libs/libxdo-sys-stub means no
 -- libxdo is required (Wayland-friendly by design).
 --
--- sciter's runtime (libsciter-gtk.so, proprietary) is NOT in this
--- payload: src/ui.rs loads it from /usr/share/rustdesk/libsciter-gtk.so
--- on demand, so the binary builds and --version works without it, but
--- the GUI needs that file present. Where it should live (separate
--- construct, providence as hunfree) is an open question.
+-- libsciter's runtime (libsciter-gtk.so, proprietary) is a separate
+-- construct: src/ui.rs hardcodes /usr/share/rustdesk/libsciter-gtk.so
+-- and ignores set_library's error, so without it the binary runs but
+-- the GUI panics in rust-sciter's loader. It is declared below so
+-- providing rustdesk pulls it in; the payload sits on providence as
+-- hunfree, which means this cannot be provided until it is uploaded.
 
 return {
   name           = "rustdesk",
@@ -23,7 +24,8 @@ return {
   deps           = { "glibc", "gcc", "libvpx", "opus", "alsa-lib",
                      "pulseaudio", "libyuv", "libX11", "libxcb", "libXtst",
                      "xkbcommon", "glib", "pipewire", "libva", "libvdpau",
-                     "openssl", "libz", "aom", "gtk3", "gdk-pixbuf" },
+                     "openssl", "libz", "aom", "gtk3", "gdk-pixbuf",
+                     "libsciter" },
   build_system   = "custom",
   build_script   = "build-rustdesk.sh",
   test           = "test -x ${DESTDIR}/usr/bin/rustdesk"
