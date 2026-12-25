@@ -1,0 +1,33 @@
+-- rustdesk.recipe, 1.5.5: open-source remote desktop (github.com/
+-- rustdesk/rustdesk, tag 1.5.5, AGPL-3.0). A git source rather than a
+-- tarball: libs/hbb_common is a submodule and GitHub archives omit it,
+-- so the build script pins the tag and runs submodule update. Built
+-- with the `inline` feature, which is rustdesk's sciter UI; the flutter
+-- path would need a Flutter SDK, and libs/libxdo-sys-stub means no
+-- libxdo is required (Wayland-friendly by design).
+--
+-- sciter's runtime (libsciter-gtk.so, proprietary) is NOT in this
+-- payload: src/ui.rs loads it from /usr/share/rustdesk/libsciter-gtk.so
+-- on demand, so the binary builds and --version works without it, but
+-- the GUI needs that file present. Where it should live (separate
+-- construct, providence as hunfree) is an open question.
+
+return {
+  name           = "rustdesk",
+  version        = "1.5.5",
+  summary        = "Open-source remote desktop (rustdesk)",
+  url            = "https://github.com/rustdesk/rustdesk.git",
+  -- generous on purpose: closure verifies the stage, and an extra
+  -- declared dep that is already installed costs nothing. gtk3/gdk-pixbuf
+  -- come in through the clipboard crate, aom through scrap.
+  deps           = { "glibc", "gcc", "libvpx", "opus", "alsa-lib",
+                     "pulseaudio", "libyuv", "libX11", "libxcb", "libXtst",
+                     "xkbcommon", "glib", "pipewire", "libva", "libvdpau",
+                     "openssl", "libz", "aom", "gtk3", "gdk-pixbuf" },
+  build_system   = "custom",
+  build_script   = "build-rustdesk.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/rustdesk"
+    .. " && test -f ${DESTDIR}/usr/share/applications/rustdesk.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/icons/hicolor/128x128/apps/rustdesk.png"
+    .. " && ${DESTDIR}/usr/bin/rustdesk --version | grep -q 1.5.5",
+}

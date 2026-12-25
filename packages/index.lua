@@ -1024,6 +1024,7 @@ return {
   { name = "runit", version = "2.3.1", summary = "The runit init system (init, runsvdir service supervision)" },
   { name = "runit-services", version = "1.0.0", summary = "Haliade system runit service definitions and stage scripts" },
   { name = "rust", version = "1.98.0", summary = "Systems programming language (rustc, cargo, rustfmt, clippy, rustdoc)" },
+  { name = "rustdesk", version = "1.5.5", summary = "Open-source remote desktop (rustdesk)" },
   { name = "samba", version = "4.25.1", summary = "Samba networking suite (SMB/CIFS)" },
   { name = "sassc", version = "3.6.2", summary = "Command-line SASS compiler" },
   { name = "sbc", version = "2.2", summary = "Sub Band Coding (SBC) codec library for Bluetooth audio" },
