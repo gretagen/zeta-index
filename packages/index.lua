@@ -677,7 +677,7 @@ return {
   { name = "libsixel", version = "1.10.5", summary = "Provides a codec for DEC SIXEL graphics and some converter programs" },
   { name = "libslirp", version = "4.9.8", summary = "User-mode networking library for qemu and friends" },
   { name = "libsndfile", version = "1.2.2", summary = "Library for reading and writing audio files" },
-  { name = "libsodium", version = "1.0.22", summary = "Modern crypto library" },
+  { name = "libsodium", version = "1.0.22-2", summary = "Modern crypto library" },
   { name = "libsoup2", version = "2.74.3", summary = "HTTP client/server library for GNOME (libsoup 2.x)" },
   { name = "libsoup3", version = "3.6.6-2", summary = "HTTP client/server library for GLib (gir-enabled)" },
   { name = "libsoxr", version = "0.1.3", summary = "The SoX Resampler library" },

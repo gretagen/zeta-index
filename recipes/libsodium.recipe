@@ -1,0 +1,20 @@
+-- libsodium.recipe, 1.0.22-2: modern crypto library (download.libsodium.org
+-- release tarball, ISC). The index previously carried a runtime-only
+-- payload from zeta-nemesis: shared library, headers and .pc, but no
+-- libsodium.a, which rustdesk's transitive libsodium-sys requires
+-- ("could not find native static library sodium"). Same version, added
+-- release suffix; this rebuild is a superset of the old file list.
+
+return {
+  name           = "libsodium",
+  version        = "1.0.22-2",
+  summary        = "Modern crypto library",
+  url            = "https://download.libsodium.org/libsodium/releases/libsodium-1.0.22.tar.gz",
+  sha256         = "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
+  deps           = { "glibc" },
+  build_system   = "autotools",
+  test           = "test -f ${DESTDIR}/usr/include/sodium.h"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/libsodium.pc"
+    .. " && ls ${DESTDIR}/usr/lib/libsodium.so* >/dev/null 2>&1"
+    .. " && test -f ${DESTDIR}/usr/lib/libsodium.a",
+}
