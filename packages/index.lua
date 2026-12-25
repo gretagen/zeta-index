@@ -734,7 +734,7 @@ return {
   { name = "libxss", version = "1.2.3", summary = "X11 Screen Saver extension library" },
   { name = "libxv", version = "1.0.13", summary = "X Video extension library (Arch mirror)" },
   { name = "libyaml", version = "0.2.5", summary = "YAML 1.1 parser and emitter library" },
-  { name = "libyuv", version = "r2921+644251f25", summary = "Library for YUV scaling" },
+  { name = "libyuv", version = "r2921+644251f25-2", summary = "Library for YUV scaling" },
   { name = "libz", version = "1.3.2", summary = "Zlib compression library" },
   { name = "libzip", version = "1.11.4", summary = "C library for reading, creating, and modifying zip archives" },
   { name = "libzstd", version = "1.5.7", summary = "Zstandard - Fast real-time compression algorithm" },

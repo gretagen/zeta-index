@@ -1,12 +1,16 @@
 return {
   name    = "libyuv",
-  version = "r2921+644251f25",
+  version = "r2921+644251f25-2",
   summary = "Library for YUV scaling",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/refs/heads/main/libyuv/libyuv.pkg.tar.zst",
-  sha256  = "953c7ee536b35be829a3cc8c614f9a0b553830f5d4d030f35fc452d0199612ce",
-  deps    = { "libgcc", "libstdc++", "libjpeg-turbo", },
+  -- Repack of the zeta-nemesis payload with libyuv.pc added: rustdesk's
+  -- scrap crate probes pkg-config for libyuv when the workspace's
+  -- linux-pkg-config feature is on, and the old payload shipped only
+  -- the shared library and headers. Same files otherwise.
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/libyuv/libyuv-r2921-2.tar.gz",
+  sha256  = "044b766381e267853799004fed9f02b5b30dc31d47ee97aa997b0cd8c4824dfa",
+  deps    = { "libgcc", "libstdc++", "libjpeg-turbo" },
   archive = { strip = 1 },
-  test    = function(p)
-    p:run("test -e " .. p.install_root .. "/usr/lib")
-  end,
+  test    = "test -f ${DESTDIR}/usr/lib/libyuv.so"
+    .. " && test -f ${DESTDIR}/usr/include/libyuv.h"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/libyuv.pc",
 }
