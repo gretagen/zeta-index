@@ -10,7 +10,9 @@ return {
   sha256  = "044b766381e267853799004fed9f02b5b30dc31d47ee97aa997b0cd8c4824dfa",
   deps    = { "libgcc", "libstdc++", "libjpeg-turbo" },
   archive = { strip = 1 },
-  test    = "test -f ${DESTDIR}/usr/lib/libyuv.so"
-    .. " && test -f ${DESTDIR}/usr/include/libyuv.h"
-    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/libyuv.pc",
+  test    = function(p)
+    p:run("test -f " .. p.install_root .. "/usr/lib/libyuv.so"
+      .. " && test -f " .. p.install_root .. "/usr/include/libyuv.h"
+      .. " && test -f " .. p.install_root .. "/usr/lib/pkgconfig/libyuv.pc")
+  end,
 }
