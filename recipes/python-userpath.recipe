@@ -1,0 +1,17 @@
+-- python-userpath.recipe — 1.9.2: modify PATH from Python (github
+-- ofek/userpath, MIT). Pure python, hatchling backend; a pipx runtime
+-- dependency (pipx uses it to add venv shims to PATH). Built by the
+-- shared build-python-pkg.sh.
+
+return {
+  name           = "python-userpath",
+  version        = "1.9.2",
+  summary        = "PATH manipulation library (userpath, Python module)",
+  url            = "https://files.pythonhosted.org/packages/d5/b7/30753098208505d7ff9be5b3a32112fb8a4cb3ddfccbbb7ba9973f2e29ff/userpath-1.9.2.tar.gz",
+  sha256         = "6c52288dab069257cc831846d15d48133522455d4677ee69a9781f11dbefd815",
+  deps           = { "python" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/userpath"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import userpath; import importlib.metadata as m; assert m.version('userpath') == '1.9.2'\"",
+}

@@ -1,0 +1,17 @@
+-- python-argcomplete.recipe — 3.9.3: shell completion for argparse
+-- (github kislyuk/argcomplete, Apache-2.0). Pure python, hatchling
+-- backend; pipx lists it as a runtime dependency for completion of its
+-- own CLI. Built by the shared build-python-pkg.sh.
+
+return {
+  name           = "python-argcomplete",
+  version        = "3.9.3",
+  summary        = "Shell completion for argparse (Python module)",
+  url            = "https://files.pythonhosted.org/packages/81/49/ed5eda857def796df933e7f09e44af15f585408f5baa80fe0415197ff751/argcomplete-3.9.3.tar.gz",
+  sha256         = "4a5c5e3fa695b75c0d8691c9240d9720c076f22590009f34f3ee5695f8bef138",
+  deps           = { "python" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/argcomplete"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import argcomplete; import importlib.metadata as m; assert m.version('argcomplete') == '3.9.3'\"",
+}
