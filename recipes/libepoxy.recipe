@@ -1,0 +1,23 @@
+-- libepoxy.recipe — 1.5.10-3: OpenGL/EGL function pointer resolution
+-- (github anholt/libepoxy, MIT). Source-native rebuild that replaces
+-- the lib64-layout payload: the old one installed epoxy.pc under
+-- /usr/lib64/pkgconfig, which pkg-config does not search here, so every
+-- gtk3 consumer failed configure with "Package 'epoxy' ... not found"
+-- (libgnomekbd, cinnamon-desktop both hit it). This build uses
+-- --libdir=/usr/lib so the .pc, the library and the headers all land
+-- where the rest of the system looks. Docs (doxygen/graphviz) stay off.
+
+return {
+  name           = "libepoxy",
+  version        = "1.5.10-3",
+  summary        = "OpenGL/EGL function pointer resolution library",
+  url            = "https://github.com/anholt/libepoxy/archive/refs/tags/1.5.10.tar.gz",
+  sha256         = "a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15",
+  deps           = { "glibc", "libglvnd", "libX11" },
+  build_system   = "meson",
+  configure_args = { "--buildtype=release", "--libdir=/usr/lib", "--wrap-mode=nodownload" },
+  test           = "test -f ${DESTDIR}/usr/lib/pkgconfig/epoxy.pc"
+    .. " && ls ${DESTDIR}/usr/lib/libepoxy.so* | grep -q ."
+    .. " && test -f ${DESTDIR}/usr/include/epoxy/gl.h"
+    .. " && PKG_CONFIG_PATH=${DESTDIR}/usr/lib/pkgconfig pkg-config --exists epoxy",
+}
