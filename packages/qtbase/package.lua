@@ -9,7 +9,7 @@ return {
   -- compatibility across 6.x, so the Plasma/KDE packages installed here
   -- built on 6.8 keep running on these libs. Arch's qt6-base, under the
   -- index's qtbase name.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/qtbase/qtbase-6.12.1-2-x86_64.pkg.tar.zst",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/qtbase/qtbase-6.12.1-2-x86_64.pkg.tar.zst",
   sha256  = "37613eb9ac53b56120da031f1918d73195f2a55f3520301e0b319729328b2eb4",
   deps    = { "glibc", "at-spi2-core", "brotli", "cairo", "dbus", "double-conversion",
               "egl", "fontconfig", "freetype", "gdk-pixbuf", "gcc", "glib", "gtk3",

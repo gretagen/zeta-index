@@ -10,7 +10,7 @@ return {
   -- libcrypto.so symlink, all of which would collide with the
   -- installed openssl 3.6.3, so both ABIs coexist. libcrypto.so.4
   -- itself needs libz, brotli and zstd (verified with readelf).
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/openssl4/openssl4-4.1.1.tar.zst",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/openssl4/openssl4-4.1.1.tar.zst",
   sha256  = "3da04468dff96b2f3dfdd9454ae7c4f081932dbb6011afe71ca167f65742b79e",
   deps    = { "glibc", "libz", "brotli", "zstd" },
   archive = { strip = 1 },

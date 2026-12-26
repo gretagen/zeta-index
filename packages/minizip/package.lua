@@ -4,7 +4,7 @@ return {
   summary = "Mini zip/unzip library (Arch binary)",
   -- Linked by qtwebengine; lives in Arch's core repo, not extra.
   -- Version carries the epoch (1:), filenames never do.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/minizip/minizip-1.4-1-x86_64.pkg.tar.zst",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/minizip/minizip-1.4-1-x86_64.pkg.tar.zst",
   sha256  = "3554d5234b053186f72205a9829ceaff6aa014d39db2e5eca4530087d71836e9",
   deps    = { "glibc", "libz" },
   archive = { extract_arch_pkg = true },

@@ -8,7 +8,7 @@ return {
   -- The gate is file assertions: launching a browser would open a
   -- window on the session, so the runtime check is the version run
   -- after install instead.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/qutebrowser/qutebrowser-3.7.0-1-any.pkg.tar.zst",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/qutebrowser/qutebrowser-3.7.0-1-any.pkg.tar.zst",
   sha256  = "4d029545eda912d2df3211f3bba3bba1b2f1f3c798025fb341870e463fafd610",
   deps    = { "python", "python-jinja2", "python-yaml", "python-pyqt6",
               "python-pyqt6-webengine", "qtbase" },

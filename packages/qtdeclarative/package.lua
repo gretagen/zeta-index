@@ -6,7 +6,7 @@ return {
   -- matches qtbase 6.12: qtwebengine links libQt6Qml and is built
   -- against 6.12. qtshadertools/qtsvg/krb5/keyutils were build-time
   -- features of the source build, not runtime needs.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/qtdeclarative/qtdeclarative-6.12.1-1-x86_64.pkg.tar.zst",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/qtdeclarative/qtdeclarative-6.12.1-1-x86_64.pkg.tar.zst",
   sha256  = "381988b21cc4d6fbfb8007a247f19f1b9ab3f17555fb9d43c33739ce25477cc7",
   deps    = { "glibc", "gcc", "qtbase" },
   archive = { extract_arch_pkg = true },

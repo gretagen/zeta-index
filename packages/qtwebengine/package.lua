@@ -2,12 +2,11 @@ return {
   name    = "qtwebengine",
   version = "6.140.1-1",
   summary = "Qt 6 WebEngine (Chromium) module (Arch binary)",
-  -- The renderer stack qutebrowser requires; 94.9 MiB, just under
-  -- constructs' 100 MiB ceiling and GitHub's raw file limit, so it
-  -- rides on zeta-nemesis like the rest of this chain. Arch numbers it
-  -- 6.140.x (Qt 6 + Chromium 140), not as a Qt version. minizip,
-  -- nspr/nss, openh264, re2 and friends are its linked closure.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/qtwebengine/qtwebengine-6.140.1-1-x86_64.pkg.tar.zst",
+  -- The renderer stack qutebrowser requires. Arch numbers it 6.140.x
+  -- (Qt 6 + Chromium 140), not as a Qt version. minizip, nspr/nss,
+  -- openh264, re2 and friends are its linked closure. At 94.9 MiB it
+  -- sits just under constructs' 100 MiB ceiling.
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/qtwebengine/qtwebengine-6.140.1-1-x86_64.pkg.tar.zst",
   sha256  = "81e17391c414769b5c8ab06f78927c01bbcb3411917e1d57f277d908ac920a9e",
   deps    = { "glibc", "gcc", "alsa-lib", "dbus", "expat", "ffmpeg", "fontconfig",
               "freetype", "glib", "harfbuzz", "icu", "lcms2", "libglvnd",
