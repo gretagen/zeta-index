@@ -1,0 +1,21 @@
+-- fzf.recipe — 0.74.4: command-line fuzzy finder (github junegunn/fzf,
+-- MIT). Same version as the nemesis payload this replaces. Arch's
+-- prepare step patches the Makefile for external link mode (the PIE
+-- build goes through CGO); the install mirrors their package() —
+-- man pages, keybinding shells, fish function and the vim plugin
+-- next to the binaries. Completions are generated at runtime by
+-- `fzf --zsh` / `--bash`, so no completion files ship.
+
+return {
+  name           = "fzf",
+  version        = "0.74.4",
+  summary        = "Command-line fuzzy finder",
+  url            = "https://github.com/junegunn/fzf/archive/refs/tags/v0.74.4.tar.gz",
+  sha256         = "1046857c337f5bd05f6fa482446b5a42a011615105743efbe4efee0970b24bb7",
+  deps           = { "bash", "glibc" },
+  build_system   = "custom",
+  build_script   = "build-fzf.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/fzf"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/fzf.1"
+    .. " && ${DESTDIR}/usr/bin/fzf --version | grep -q 0.74.4",
+}

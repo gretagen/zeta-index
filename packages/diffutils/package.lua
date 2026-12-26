@@ -1,12 +1,12 @@
 return {
   name    = "diffutils",
   version = "3.12",
-  summary = "GNU file comparison utilities (diff, cmp, diff3, sdiff) (Arch binary)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/refs/heads/main/diffutils/diffutils.pkg.tar.zst",
-  sha256  = "53830e09d46ceccde48a0fc1dcee026902e2a639a1b8a5e2a091d2a9d90b6967",
+  summary = "Utility programs used for creating patch files",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/diffutils/diffutils-3.12.tar.gz",
+  sha256  = "7224c4e61fb78cbba77bbed9036b16cb7a7fc7a7eee4d77e9f175f6a7fac1afd",
   deps    = { "glibc" },
   archive = { strip = 1 },
-  test    = function(p)
-    p:run("test -x " .. p.install_root .. "/usr/bin/diff && test -x " .. p.install_root .. "/usr/bin/cmp && test -x " .. p.install_root .. "/usr/bin/sdiff")
+  test = function(p)
+    p:run("test -x " .. p.install_root .. "/usr/bin/diff && test -x " .. p.install_root .. "/usr/bin/cmp && test -x " .. p.install_root .. "/usr/bin/diff3 && test -x " .. p.install_root .. "/usr/bin/sdiff && " .. p.install_root .. "/usr/bin/diff --version | grep -q 3.12")
   end,
 }

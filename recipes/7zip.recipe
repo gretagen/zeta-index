@@ -1,0 +1,25 @@
+-- 7zip.recipe — 26.03: file archiver (github ip7z/7zip, mixed
+-- LGPL/BSD/UnRAR license, upstream release source tarball). Same
+-- version as the nemesis payload this replaces: pure source rebuild.
+-- Arch assembles the x64 code with uasm (the .asm sources are MASM
+-- syntax, nasm cannot read them), so uasm must be installed on the
+-- build host; USE_ASM stays on because the LZMA speedup is the whole
+-- point of 7zip.
+
+return {
+  name           = "7zip",
+  version        = "26.03",
+  summary        = "File archiver for extremely high compression",
+  url            = "https://github.com/ip7z/7zip/releases/download/26.03/7z2603-src.tar.xz",
+  sha256         = "9cbde5099c6deb73691b0579063da5827522ccbbcba3f0020fd04e8c8c16c0d4",
+  deps           = { "bash", "gcc", "glibc" },
+  build_system   = "custom",
+  build_script   = "build-7zip.sh",
+  -- The wrapper in usr/bin execs the absolute /usr/lib/7zip path, which
+  -- does not exist inside the staging root, so the version check runs
+  -- the staged binary directly.
+  test           = "test -x ${DESTDIR}/usr/lib/7zip/7z"
+    .. " && test -f ${DESTDIR}/usr/lib/7zip/7z.so"
+    .. " && test -x ${DESTDIR}/usr/bin/7z"
+    .. " && ${DESTDIR}/usr/lib/7zip/7z | grep -q 26.03",
+}

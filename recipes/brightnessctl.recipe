@@ -1,0 +1,21 @@
+-- brightnessctl.recipe — 0.5.1: lightweight backlight control (github
+-- Hummer12007/brightnessctl, MIT). Same version as the nemesis payload
+-- this replaces: a pure source rebuild, not an upgrade. ENABLE_SYSTEMD=1
+-- enables logind D-Bus brightness control; Arch passes it to both make
+-- and make install, which is why this uses a custom script instead of
+-- the toolchain's stock `make` flow (that one would drop it on the
+-- install line).
+
+return {
+  name           = "brightnessctl",
+  version        = "0.5.1",
+  summary        = "Lightweight brightness control tool",
+  url            = "https://github.com/Hummer12007/brightnessctl/archive/0.5.1.tar.gz",
+  sha256         = "a68869e23f56ac4f2e28f1783002810ddbf10f95e1af9b48b2912fb169f46994",
+  deps           = { "systemd-libs" },
+  build_system   = "custom",
+  build_script   = "build-brightnessctl.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/brightnessctl"
+    -- upstream never bumped VERSION in the 0.5.1 tag: -V prints "0.5"
+    .. " && ${DESTDIR}/usr/bin/brightnessctl --version | grep -qx 0.5",
+}
