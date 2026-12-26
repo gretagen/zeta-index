@@ -596,6 +596,7 @@ return {
   { name = "libgnomekbd", version = "1:3.28.1-1", summary = "Keyboard management library (libgnomekbd)" },
   { name = "libgomp", version = "16.2.1+r23+gd564253eb6c8", summary = "OpenMP library shipped by GCC" },
   { name = "libgpg-error", version = "1.61", summary = "Library defining common GnuPG error values" },
+  { name = "libgsf", version = "1.14.62", summary = "I/O abstraction library for structured file formats" },
   { name = "libgtop", version = "2.41.3", summary = "System monitoring library (libgtop-2.0)" },
   { name = "libgudev", version = "238-2", summary = "GObject bindings for libudev (gir-enabled)" },
   { name = "libgusb", version = "0.4.9", summary = "GObject wrapper for libusb-1.0" },
