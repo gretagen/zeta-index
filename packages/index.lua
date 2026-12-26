@@ -25,6 +25,7 @@ return {
   { name = "attr", version = "2.5.2", summary = "Extended attribute support library for ACL support" },
   { name = "audit", version = "4.2.1", summary = "Linux audit userspace library (libaudit)" },
   { name = "autoconf", version = "2.73", summary = "GNU Autoconf - generate configure scripts (autoconf, autoreconf, autoheader, autom4te)" },
+  { name = "autoconf-archive", version = "2024.10.16", summary = "Collection of freely re-usable Autoconf macros" },
   { name = "autofs", version = "5.2.0", summary = "Kernel automounter daemon and tools (automount)" },
   { name = "automake", version = "1.18.1", summary = "GNU Automake - generates Makefile.in from Makefile.am (automake, aclocal)" },
   { name = "avahi", version = "0.8-5", summary = "mDNS/DNS-SD (Bonjour) implementation" },
