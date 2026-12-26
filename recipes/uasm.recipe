@@ -1,0 +1,23 @@
+-- uasm.recipe — 2.63: MASM-compatible assembler (github
+-- Terraspace/UASM, tag v2.63, Watcom/CC-BY-SA license). Needed as the
+-- assembler for 7zip's x64 build (MY_ASM=uasm): 7zip's .asm sources
+-- are MASM syntax and nasm cannot assemble them, so USE_ASM would
+-- otherwise have to be turned off and LZMA would lose its speedup.
+-- Arch applies repro-date.patch to freeze __DATE__ for reproducible
+-- builds; the release tarball has no .git, so the date comes from the
+-- tag's commit timestamp (2026-12-19) instead of `git show`.
+
+return {
+  name           = "uasm",
+  version        = "2.63",
+  summary        = "MASM-compatible assembler (build tool for 7zip asm)",
+  url            = "https://github.com/Terraspace/UASM/archive/refs/tags/v2.63.tar.gz",
+  sha256         = "d903c304df2aac224243d204c5a956bcac93e4c1d3fa6668e8e2862d75079083",
+  deps           = { "glibc", "bash", "sed" },
+  build_system   = "custom",
+  build_script   = "build-uasm.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/uasm"
+    .. " && test -x ${DESTDIR}/usr/bin/uasm-nocolor"
+    .. " && strings ${DESTDIR}/usr/bin/uasm | grep -q 'Masm-compatible'"
+    .. " && strings ${DESTDIR}/usr/bin/uasm | grep -q 'Dec 19 2026'",
+}

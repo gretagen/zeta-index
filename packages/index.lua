@@ -1131,6 +1131,7 @@ return {
   { name = "ttf-nerdfonts", version = "3.5.1", summary = "Nerd Fonts icon glyphs + patched mono fonts (waybar/terminal)" },
   { name = "twolame", version = "0.0.0", summary = "MPEG-2 AAC encoder library" },
   { name = "tzdata", version = "2026c", summary = "IANA timezone database (zoneinfo)" },
+  { name = "uasm", version = "2.63", summary = "MASM-compatible assembler (build tool for 7zip asm)" },
   { name = "uchardet", version = "0.0.8", summary = "Encoding detector library ported from Mozilla" },
   { name = "udev-rules", version = "262", summary = "Standard udev rules and hwdb (data only, init-agnostic)" },
   { name = "udisks2", version = "2.11.2", summary = "Disk management service (Arch binary)" },
