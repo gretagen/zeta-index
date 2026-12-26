@@ -1,0 +1,20 @@
+-- libgnomekbd.recipe — 1:3.28.1-1: keyboard management library
+-- (gitlab.gnome.org/Archive/libgnomekbd, LGPL-2.0). The last upstream
+-- release still carries a meson build that needs Arch's
+-- 0001-Fixes-for-meson-build.patch (kept next to this recipe and
+-- applied by the build script). A xapp runtime dependency; epoch 1
+-- because upstream's tags restart at 0.x after the history import.
+
+return {
+  name           = "libgnomekbd",
+  version        = "1:3.28.1-1",
+  summary        = "Keyboard management library (libgnomekbd)",
+  url            = "https://gitlab.gnome.org/Archive/libgnomekbd/-/archive/3.28.1/libgnomekbd-3.28.1.tar.gz",
+  sha256         = "27ab973ac5fb6444fbc810829e545b7160499a9d558979e2c9a0ae14fa3c4c99",
+  deps           = { "cairo", "libdconf", "gdk-pixbuf", "glib", "glibc",
+                     "gtk3", "libX11", "libxklavier", "pango" },
+  build_system   = "custom",
+  build_script   = "build-libgnomekbd.sh",
+  test           = "ls ${DESTDIR}/usr/lib/libgnomekbd.so* | grep -q ."
+    .. " && ls ${DESTDIR}/usr/lib/pkgconfig/ | grep -q gnomekbd",
+}
