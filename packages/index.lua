@@ -920,6 +920,7 @@ return {
   { name = "openrgb", version = "1.1", summary = "Open source RGB lighting control" },
   { name = "openssh", version = "10.3p1", summary = "OpenSSH protocol implementation for remote login, command execution and file transfer" },
   { name = "openssl", version = "3.6.3-2", summary = "OpenSSL 3 crypto and TLS libraries (libcrypto/libssl)" },
+  { name = "openssl4", version = "4.1.1", summary = "OpenSSL 4 runtime libraries alongside openssl 3 (Arch subset)" },
   { name = "opsec", version = "1.0.0", summary = "opsec" },
   { name = "opus", version = "1.6.1", summary = "Opus interactive audio codec" },
   { name = "orc", version = "0.4.44", summary = "Optimized Inner Loop Runtime Compiler" },
