@@ -975,6 +975,7 @@ return {
   { name = "polkit", version = "127-6", summary = "Authorization framework for privileged actions" },
   { name = "polkit-kde-agent", version = "6.3.6", summary = "polkit authentication agent for KDE Plasma sessions" },
   { name = "polkit-qt-1", version = "0.200.0", summary = "Qt6 polkit wrapper library" },
+  { name = "polybar", version = "3.7.2", summary = "Highly customizable status bar for X11 window managers" },
   { name = "poppler", version = "26.08.0-4", summary = "PDF rendering library (pc Requires repaired)" },
   { name = "poppler-data", version = "0.4.12", summary = "Encoding data for the poppler PDF rendering library" },
   { name = "poppler-glib", version = "26.08.0", summary = "GLib wrapper for poppler (Arch binary)" },
