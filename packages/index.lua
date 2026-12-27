@@ -412,7 +412,7 @@ return {
   { name = "lame", version = "4.0", summary = "LAME MP3 encoder" },
   { name = "larp", version = "1.0.0", summary = "A simple script that displays a larp ASCII image" },
   { name = "lavat", version = "3.0.0", summary = "Lava lamp simulator for the terminal" },
-  { name = "layer-shell-qt", version = "6.3.6", summary = "KDE: Qt component to allow applications to make use of the Wayland wl-layer-shell protocol." },
+  { name = "layer-shell-qt", version = "6.3.6-1", summary = "KDE: Qt component to allow applications to make use of the Wayland wl-layer-shell protocol" },
   { name = "lazygit", version = "0.66.2", summary = "Simple terminal UI for git commands (Go binary)" },
   { name = "lcms2", version = "2.17", summary = "Little CMS 2 — color management library" },
   { name = "leancrypto", version = "1.0-2", summary = "Lean cryptographic library (PQC-resistant algorithms)" },
