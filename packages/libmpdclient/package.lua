@@ -3,7 +3,7 @@ return {
   version = "2.28",
   summary = "Client library for the Music Player Daemon",
   url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/libmpdclient/libmpdclient-2.28.tar.gz",
-  sha256  = "e197a476f760a83c468431f8143b728ff056f18b7c8db32f854cb7ddec660b13",
+  sha256  = "2e412e38019e5c9bfd53e920f00a5d4df5ff19594720f438c1afcc5111d02fd8",
   deps    = { "glibc" },
   archive = { strip = 1 },
   test = function(p)
