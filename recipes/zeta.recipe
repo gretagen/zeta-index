@@ -1,6 +1,24 @@
--- zeta.recipe, Zeta package manager 2.8-8: HEAD c0578b7, two commits past
--- 2.8-7's pin (4f23d72), tree clean and in sync with origin/main, so the
+-- zeta.recipe, Zeta package manager 2.8-9: HEAD eb19dc6, four commits past
+-- 2.8-8's pin (c0578b7), tree clean and in sync with origin/main, so the
 -- archive below is fetchable by anyone.
+--
+-- 3ca1681 ("lo") reworks the provide flow in lib/actions.lua (+33/-74):
+-- the batch now runs in explicit phases — resolve first (cached payloads
+-- land in pre_fetched right away, only the misses join the download
+-- batch), then one verify pass over every payload, then staging behind a
+-- preflight that runs before the first extract so an ENOSPC aborts with
+-- nothing staged, and commit stays last so nothing on disk is touched
+-- until every construct is staged. The old per-item stage_now helper and
+-- the duplicate on_idle callback are gone from the file entirely; both
+-- directions are pinned below (pre_fetched present, stage_now absent),
+-- the same trick the /usr/lib-first clause uses.
+--
+-- ef420a0 merges origin/main; 10e8042 adds twelve quotes but also left a
+-- stray '*' after the POTATO line, which luac rejects with "unexpected
+-- symbol near '*'"; eb19dc6 removes it. No clause pins the quote text —
+-- the loadfile loop over every shipped library file is the gate that
+-- catches this class of breakage, and it is why the recipe insists on
+-- parsing each one.
 --
 -- 5731dba adds zeta-monsters and extra-generators to TRUSTED_REPOS.
 -- Without zeta-monsters the gate refused the sixteen payloads that live
@@ -127,10 +145,10 @@
 
 return {
   name           = "zeta",
-  version        = "2.8-8",
+  version        = "2.8-9",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/c0578b7eed1812dd38aa48b87e0c6dcd7238683a.tar.gz",
-  sha256         = "fe6d8bd6061fb4215af1eeff6647eb4d53e6ff5fe85dae3b6dbf3aef514ff6e9",
+  url            = "https://github.com/gretagen/ZETA/archive/eb19dc6daec681c808811e1f43256083e80e9647.tar.gz",
+  sha256         = "a4bd43012456fdbd5dfec3a28ecd285d41a4a1e5099b58c05ee6726ae7dab202",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -170,6 +188,12 @@ return {
     -- --trust-thirdparty (5731dba)
     .. " && grep -qF '\"zeta-monsters\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
     .. " && grep -qF '\"extra-generators\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
+    -- the phased provide flow (3ca1681): pre_fetched is the cache-hit
+    -- mark that keeps cached payloads out of the download batch, and the
+    -- old per-item stage_now helper must stay gone — fixed strings, so a
+    -- revert fails one clause in each direction
+    .. " && grep -qF 'pre_fetched' ${DESTDIR}/usr/lib/zeta/lib/actions.lua"
+    .. " && ! grep -qF 'stage_now' ${DESTDIR}/usr/lib/zeta/lib/actions.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
   -- Root at provide time; no-ops unless the legacy dirs are present.
   install      = "db=\"${DESTDIR}/var/db/zeta\"; "
