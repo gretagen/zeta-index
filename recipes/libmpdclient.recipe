@@ -5,6 +5,11 @@
 -- the unit tests want gtest, which this index does not carry.
 --
 -- Links libc only, so glibc is the whole dependency list.
+--
+-- --libdir=lib for the same reason as libuv: meson's GNUInstallDirs
+-- equivalent picks lib64 here, and a .pc file in /usr/lib64/pkgconfig
+-- is invisible to pkg-config, whose search path stops at
+-- /usr/lib/pkgconfig.
 
 return {
   name           = "libmpdclient",
@@ -14,6 +19,7 @@ return {
   sha256         = "3b744c991c2ae9ba80e09a8b73cdbbfe50ef01fa396303757aefe07ccf600d9a",
   deps           = { "glibc" },
   build_system   = "meson",
+  configure_args = { "--libdir=lib" },
   test           = "test -f ${DESTDIR}/usr/include/mpd/client.h"
     .. " && find ${DESTDIR}/usr -name 'libmpdclient.so*' | grep -q ."
     .. " && find ${DESTDIR}/usr -name 'libmpdclient.pc' | grep -q .",

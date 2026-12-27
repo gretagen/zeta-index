@@ -9,6 +9,11 @@
 -- with its gcc/libgcc/libstdc++ triple. readelf on libuv's own .so
 -- shows libc only: the nsl entry in Arch's dep list belongs to a
 -- Solaris branch of CMakeLists.txt.
+--
+-- CMAKE_INSTALL_LIBDIR=lib because GNUInstallDirs picks lib64 here and
+-- pkg-config only searches /usr/lib/pkgconfig: the .pc file has to
+-- land where pkg-config looks, which is where every autotools package
+-- in this index already puts it.
 
 return {
   name           = "libuv",
@@ -19,6 +24,7 @@ return {
   deps           = { "glibc" },
   build_system   = "cmake",
   configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DCMAKE_INSTALL_LIBDIR=lib",
                      "-DLIBUV_BUILD_TESTS=OFF",
                      "-Wno-dev" },
   test           = "test -f ${DESTDIR}/usr/include/uv.h"
