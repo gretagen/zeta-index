@@ -11,13 +11,19 @@ return {
   -- index's qtbase name.
   url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/qtbase/qtbase-6.12.1-2-x86_64.pkg.tar.zst",
   sha256  = "37613eb9ac53b56120da031f1918d73195f2a55f3520301e0b319729328b2eb4",
+  -- libQt6Core, libQt6Network and the TLS plugin link libcrypto.so.4 and
+  -- libssl.so.4, sonames only openssl4 ships. openssl here is the 3.x
+  -- construct (libssl.so.3), so declaring it left the 4.x sonames with
+  -- no provider on a fresh machine: the loader died on libQt6Core with
+  -- "libcrypto.so.4: cannot open shared object file", the same failure
+  -- liburing had before it was added to this list.
   deps    = { "glibc", "at-spi2-core", "brotli", "cairo", "dbus", "double-conversion",
               "egl", "fontconfig", "freetype", "gdk-pixbuf", "gcc", "glib", "gtk3",
               "harfbuzz", "icu", "krb5", "libICE", "libSM", "libX11", "libb2",
               "libcups", "libdrm", "libglvnd", "libinput", "libjpeg-turbo", "libmd",
               "libmtdev", "libpng", "libproxy", "liburing", "libxcb",
               "libxkbcommon-x11", "libz", "libzstd", "md4c", "mesa-drivers",
-              "openssl", "pango", "pcre2", "shared-mime-info", "sqlite",
+              "openssl4", "pango", "pcre2", "shared-mime-info", "sqlite",
               "systemd-libs", "tslib", "wayland", "xcb-util-cursor",
               "xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil",
               "xcb-util-wm", "xdg-utils", "xkbcommon", "zstd", "vulkan-loader" },
