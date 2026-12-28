@@ -7,7 +7,7 @@ return {
   -- package's own dependency for full-text indexing.
   url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/tinysparql/tinysparql-3.12.0-1-x86_64.pkg.tar.zst",
   sha256  = "f2f75be63d3d9d76a68275f4d3749cc429c924ccd90203e1ae60c8900d518498",
-  deps    = { "avahi", "glib", "glibc", "icu", "json-glib", "libsoup3",
+  deps    = { "avahi", "glib", "glibc", "icu", "libjson-glib", "libsoup3",
               "libstemmer", "sqlite", "gcc" },
   archive = { extract_arch_pkg = true },
   test    = function(p)
