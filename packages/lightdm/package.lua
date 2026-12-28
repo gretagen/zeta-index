@@ -1,50 +1,12 @@
 return {
   name    = "lightdm",
-  version = "1:1.33.1-1",
-  summary = "A lightweight display manager (Arch binary)",
-  -- Arch's package carries the distro glue upstream does not ship: PAM
-  -- services (lightdm, lightdm-autologin, lightdm-greeter), Xsession,
-  -- polkit rules, sysusers/tmpfiles. The systemd unit inside is inert on
-  -- this dinit host, kept only because Arch ships it.
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/main/lightdm/lightdm-1.33.1-1-x86_64.pkg.tar.zst",
-  sha256  = "3f36bc3e099554e4c644b875aa54d98c52737bb26622e3710c84a425024bd8eb",
-  deps    = { "audit", "bash", "glib", "glibc", "gcc", "libgcrypt", "libX11",
-              "libxcb", "libXdmcp", "libxklavier", "pam", "polkit",
-              "xorg-server", "xorg-xmodmap", "xrdb" },
-  archive = { extract_arch_pkg = true },
-  test    = function(p)
-    local r = p.install_root
-    p:run("test -x " .. r .. "/usr/bin/lightdm && test -x " .. r .. "/usr/bin/dm-tool")
-    p:run("test -f " .. r .. "/etc/pam.d/lightdm && test -f " .. r .. "/etc/pam.d/lightdm-greeter")
-    p:run("test -f " .. r .. "/etc/lightdm/lightdm.conf && test -x " .. r .. "/etc/lightdm/Xsession")
-    p:run("test -f " .. r .. "/usr/lib/liblightdm-gobject-1.so.0")
-    -- manifest-only packages skip zeta's provide-time ELF check, so the
-    -- closure has to be asserted here
-    p:run("! ldd " .. r .. "/usr/bin/lightdm 2>/dev/null | grep -q 'not found'")
-    -- zeta never runs Arch's sysusers, so the account comes from a hook
-    p:run("test -f " .. r .. "/usr/share/zeta/hooks/lightdm-user.hook")
-    p:run("grep -q \"target = { \\\"lightdm\\\" }\" " .. r .. "/usr/share/zeta/hooks/lightdm-user.hook")
-    p:run("grep -q 'useradd -r -M' " .. r .. "/usr/share/zeta/hooks/lightdm-user.hook")
-    p:run("test \"$(stat -c %a " .. r .. "/usr/share/zeta/hooks/lightdm-user.hook)\" = \"600\"")
-  end,
-  -- Post-extract hook: recreate what Arch's sysusers/tmpfiles pacman hooks
-  -- would do, as a zeta post-transaction hook (avahi-user.hook pattern).
-  -- The greeter refuses to start without the lightdm account.
-  install = function(p)
-    local h = p.install_root .. "/usr/share/zeta/hooks"
-    p:run("mkdir -p " .. h .. " && cat > " .. h .. "/lightdm-user.hook <<'EOF'\n"
-      .. "return {\n"
-      .. "  order = 50,\n"
-      .. "  trigger = { op = \"install\", type = \"package\", target = { \"lightdm\" } },\n"
-      .. "  action = {\n"
-      .. "    when = \"post\",\n"
-      .. "    exec = \"getent group lightdm >/dev/null || groupadd -r lightdm; "
-      .. "getent passwd lightdm >/dev/null || useradd -r -M -g lightdm -d /var/lib/lightdm "
-      .. "-s /sbin/nologin lightdm; systemd-tmpfiles --create /usr/lib/tmpfiles.d/lightdm.conf\",\n"
-      .. "    description = \"create the lightdm account and its runtime directories\",\n"
-      .. "  },\n"
-      .. "}\n"
-      .. "EOF\n"
-      .. "chmod 600 " .. h .. "/lightdm-user.hook")
+  version = "1.33.1",
+  summary = "A lightweight display manager",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/lightdm/lightdm-1.33.1.tar.gz",
+  sha256  = "85eabb42d48ae3c52e1afbf41fc49bf1a45df512a1093bcf8e46a95fd4c3b5dd",
+  deps    = { "audit", "bash", "glib", "glibc", "gcc", "libgcrypt", "libX11", "libxcb", "libXdmcp", "libxklavier", "pam", "polkit", "xorg-server", "xorg-xmodmap", "xrdb" },
+  archive = { strip = 1 },
+  test = function(p)
+    p:run("test -x " .. p.install_root .. "/usr/bin/lightdm && test -x " .. p.install_root .. "/usr/bin/dm-tool && test -f " .. p.install_root .. "/etc/pam.d/lightdm && test -f " .. p.install_root .. "/etc/pam.d/lightdm-greeter && test -x " .. p.install_root .. "/etc/lightdm/Xsession && grep -q '^run-directory=/run/lightdm' " .. p.install_root .. "/etc/lightdm/lightdm.conf && grep -q '^session-wrapper=/etc/lightdm/Xsession' " .. p.install_root .. "/etc/lightdm/lightdm.conf && grep -q '^minimum-uid=1000' " .. p.install_root .. "/etc/lightdm/users.conf && test -f " .. p.install_root .. "/usr/lib/liblightdm-gobject-1.so.0 && test -f " .. p.install_root .. "/usr/lib/tmpfiles.d/lightdm.conf && test -f " .. p.install_root .. "/usr/share/zeta/hooks/lightdm-user.hook && grep -q 'useradd -r -M' " .. p.install_root .. "/usr/share/zeta/hooks/lightdm-user.hook && test \"$(stat -c %a " .. p.install_root .. "/usr/share/zeta/hooks/lightdm-user.hook)\" = \"600\" && " .. p.install_root .. "/usr/bin/lightdm --version 2>&1 | grep -q 1.33.1")
   end,
 }
