@@ -769,6 +769,8 @@ return {
   { name = "linux-firmware-realtek", version = "0.20260825", summary = "realtek firmware blobs" },
   { name = "linux-headers", version = "7.1.10", summary = "Prepared 7.1.10-gen kernel tree for out-of-tree module builds" },
   { name = "linux-libc-headers", version = "7.1.10", summary = "Kernel UAPI headers for userspace builds (linux, asm, asm-generic...)" },
+  { name = "lightdm", version = "1:1.33.1-1", summary = "A lightweight display manager (Arch binary)" },
+  { name = "lightdm-gtk-greeter", version = "1:2.0.9-2", summary = "GTK+ greeter for LightDM (Arch binary)" },
   { name = "lld", version = "22.1.8", summary = "LLVM 22 linker (lld libraries and tooling)" },
   { name = "lld21", version = "21.1.8", summary = "LLVM 21 linker (lld libraries and tooling)" },
   { name = "llhttp", version = "9.3.1", summary = "Portable, incremental HTTP/1.1 parser (used by libgit2)" },
