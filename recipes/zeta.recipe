@@ -148,14 +148,17 @@
 -- parser keeps the index-side fingerprint. 2.8-11 wires -Inspect
 -- into the dispatch table (8fb8708) with its tests (75d13db); the
 -- gate asserts the dispatch entry so a parse-but-undispatched command
--- cannot ship again. Built from the exact commit on main.
+-- cannot ship again. 2.8-12 splits lib/quotes.lua into lib/quotes/
+-- per-command modules (99b3ef7), which is why the parse gate is now
+-- a recursive find instead of a lib/*.lua glob. Built from the exact
+-- commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.8-11",
+  version        = "2.8-12",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/75d13db3e3372f0c23f80335e183af10e84ebec5.tar.gz",
-  sha256         = "dffab9fdfcd7a957cca6d86a2ff0a6fd03039225620aa266c179008d65644818",
+  url            = "https://github.com/gretagen/ZETA/archive/99b3ef7810d09da3cafe0a2ba190a25c40646d7b.tar.gz",
+  sha256         = "42a4e306b311a4582580b325e01e41bf3f3ccaa246e325644c6cc63a8e9721ad",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -163,8 +166,9 @@ return {
     .. " && test -f ${DESTDIR}/usr/lib/zeta/zeta.lua"
     .. " && ! test -f ${DESTDIR}/usr/lib/zeta/lib/adopt.lua"
     -- Every shipped library file must parse, this is the check that
-    -- failed 2.5 outright over one missing comma.
-    .. " && for f in ${DESTDIR}/usr/lib/zeta/zeta.lua ${DESTDIR}/usr/lib/zeta/lib/*.lua; do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
+    -- failed 2.5 outright over one missing comma. Recursive since the
+    -- quotes split put modules in lib/quotes/.
+    .. " && for f in $(find ${DESTDIR}/usr/lib/zeta -name '*.lua'); do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
     -- (the launcher is now a generic flag dispatcher, so -Delete only
     -- needs to exist in cli.lua, asserted below)
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/bin/zeta"
