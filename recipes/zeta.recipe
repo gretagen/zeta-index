@@ -141,14 +141,19 @@
 -- the /usr/lib-first order, the read that makes that order repairable,
 -- the .migrated marker behind the registry rename, and a -Help smoke
 -- test that works staged because the launcher resolves zeta.lua
--- relative to itself. Built from the exact commit on main.
+-- relative to itself. 2.8-10 carries the transcend hook work
+-- (313d388): db.record stores a manifest file_hash, -Transcend stages
+-- same-version constructs whose manifest drifted (install hooks now
+-- fire for manifest fixes without a version bump), and the repo
+-- parser keeps the index-side fingerprint. Built from the exact
+-- commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.8-9",
+  version        = "2.8-10",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/eb19dc6daec681c808811e1f43256083e80e9647.tar.gz",
-  sha256         = "a4bd43012456fdbd5dfec3a28ecd285d41a4a1e5099b58c05ee6726ae7dab202",
+  url            = "https://github.com/gretagen/ZETA/archive/255a26ff4d2c2e481a9155f619174f21de6ee869.tar.gz",
+  sha256         = "be74f2cd0cc13d9f08cc2c379f0508b46c24cbeebd43e7f1711547bfb2a87bf9",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
