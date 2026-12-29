@@ -145,15 +145,17 @@
 -- (313d388): db.record stores a manifest file_hash, -Transcend stages
 -- same-version constructs whose manifest drifted (install hooks now
 -- fire for manifest fixes without a version bump), and the repo
--- parser keeps the index-side fingerprint. Built from the exact
--- commit on main.
+-- parser keeps the index-side fingerprint. 2.8-11 wires -Inspect
+-- into the dispatch table (8fb8708) with its tests (75d13db); the
+-- gate asserts the dispatch entry so a parse-but-undispatched command
+-- cannot ship again. Built from the exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.8-10",
+  version        = "2.8-11",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/255a26ff4d2c2e481a9155f619174f21de6ee869.tar.gz",
-  sha256         = "be74f2cd0cc13d9f08cc2c379f0508b46c24cbeebd43e7f1711547bfb2a87bf9",
+  url            = "https://github.com/gretagen/ZETA/archive/75d13db3e3372f0c23f80335e183af10e84ebec5.tar.gz",
+  sha256         = "dffab9fdfcd7a957cca6d86a2ff0a6fd03039225620aa266c179008d65644818",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",
@@ -168,6 +170,10 @@ return {
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/bin/zeta"
     .. " && grep -q -- '-Delete' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"
+    -- every command cli parses must be wired into the dispatch table:
+    -- 2.8-10 shipped -Inspect parsing without its dispatch entry and
+    -- died with "attempt to call a nil value" at zeta.lua:76.
+    .. " && grep -q 'inspect = function' ${DESTDIR}/usr/lib/zeta/zeta.lua"
     -- regression guard: non-host roots must get a ROOTED ldconfig.
     .. " && grep -q 'ldconfig -r' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
     -- ... and /usr/lib must precede /lib in the generated ld.so.conf
