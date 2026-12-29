@@ -331,7 +331,7 @@ return {
   { name = "iptables", version = "1.8.13", summary = "Packet filtering and NAT toolset (iptables/ip6tables, libxtables)", file_hash = "a2337ea2531cc91042c9ba1596905d25eafee5f91ab1feb398c5a0505752899f" },
   { name = "iputils", version = "20200821", summary = "Network monitoring tools (ping, tracepath, clockdiff)", file_hash = "720cc1d1a8715392a4ee4cadd15866382d785435cfe7404ccf15f250f7c2e96b" },
   { name = "iso-codes", version = "4.18.0", summary = "ISO language, region, script and currency code lists", file_hash = "b543aa544e7d4e1c88ad32638202962ef904b301ff01d851682cb141014201e3" },
-  { name = "iwd", version = "3.12", summary = "Wireless daemon (iNet Wireless Daemon)", file_hash = "40dcee3ef7720e1759e1fab03a9734874d1a0991531c34a90223f5d0f706046e" },
+  { name = "iwd", version = "3.12-1", summary = "Wireless daemon (iNet Wireless Daemon)", file_hash = "40f0c136cb83122d69cfddf1f4fca3fe0765eda1484fdf4816e98038bfade230" },
   { name = "jack", version = "4", summary = "Official JACK example clients and tools", file_hash = "1dc29b3b41949df914c5e7a4de8f3067c77b514fcbb9148a6ba790db3e222eef" },
   { name = "jack2", version = "1.9.22", summary = "JACK audio connection kit", file_hash = "42d82f4b292fc0c5ea67ddc604d7c50e06aa4759843771bbf9f7193418bd5b9f" },
   { name = "jansson", version = "2.15.1-1-x86_64", summary = "Jansson JSON C library (Arch binary)", file_hash = "370637c113b476fd94646a9b02a0093fbce8f6270aecebd033ff129f12317c4c" },
