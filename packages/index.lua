@@ -1148,6 +1148,7 @@ return {
   { name = "thunar", version = "4.20.9", summary = "File manager for Xfce", file_hash = "344b6be2f8fdd4a2542a44482bf1bc6678a775ed336226b0a488aa97b8ed68ca" },
   { name = "tilemaker", version = "0.96.0", summary = "Tiling window manager forked from Window Maker", file_hash = "9bd67b7dae0ded09babc524e2b54dff66999b1a05ba035c900928bec08471c9f" },
   { name = "tinfo", version = "6.6", summary = "pkg-config module for tinfo (gap-filler for wide-char ncurses)", file_hash = "16d962cf421800d6f61b857942e833e658c64cbe6ed3bffb25d289045d697fb6" },
+  { name = "tint2", version = "17.0.2-7", summary = "Basic, good-looking task manager for WMs (Arch binary)", file_hash = "a79436860b63646b39db993139846e69a66d7c20a36cbe8c579a79ac9644be58" },
   { name = "tinysparql", version = "3.12.0-1", summary = "SPARQL query library and daemon (Tracker successor, Arch binary)", file_hash = "0225b1eb68a924478037a9c6477f8122c934defcd2162143daf05e7fe9ee1ea4" },
   { name = "tinyxml2", version = "11.0.0", summary = "Simple, small, efficient C++ XML parser", file_hash = "8eb325cba01b98a0e86896bc0a14d8b8153ee72f247b480ae9835572d63f2e92" },
   { name = "tllist", version = "1.1.0-2", summary = "Typed Linked List C header library", file_hash = "811a089582a41ad27c066a3f0d5220e5c0bfc54b38c2512f2b3e4b254cc3ca72" },
