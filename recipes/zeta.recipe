@@ -150,15 +150,16 @@
 -- gate asserts the dispatch entry so a parse-but-undispatched command
 -- cannot ship again. 2.8-12 splits lib/quotes.lua into lib/quotes/
 -- per-command modules (99b3ef7), which is why the parse gate is now
--- a recursive find instead of a lib/*.lua glob. Built from the exact
--- commit on main.
+-- a recursive find instead of a lib/*.lua glob. 2.8-13 adds the
+-- hal-lynucks repository to TRUSTED_REPOS (fa5144c). Built from the
+-- exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "2.8-12",
+  version        = "2.8-13",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/99b3ef7810d09da3cafe0a2ba190a25c40646d7b.tar.gz",
-  sha256         = "42a4e306b311a4582580b325e01e41bf3f3ccaa246e325644c6cc63a8e9721ad",
+  url            = "https://github.com/gretagen/ZETA/archive/fa5144ca65936f47501672ea7b4b38f5476beec2.tar.gz",
+  sha256         = "477a49a3242c13e2c61c84d7587c0c67a49013bb05ffd14d5ddd7e8cb1178ceb",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
   build_system   = "custom",
   build_script   = "build-zeta.sh",

@@ -1303,7 +1303,7 @@ return {
   { name = "yq", version = "4.47.1", summary = "Command-line YAML/JSON/XML processor", file_hash = "15da0240602a44181e72681c78d1d3f09a24159fea74efdc761ec9f30ddfac2f" },
   { name = "zenity", version = "4.2.2", summary = "GTK dialog utility (Arch binary)", file_hash = "05f722bffd2e250a158dba353664c2859557d3d7ec9410d3241399f857a59b5a" },
   { name = "zeromq", version = "4.3.5", summary = "High-performance messaging library", file_hash = "78f8becdb9024d70a2f1d6992e739310ea8114bfda3892abcc0ce5e79621a619" },
-  { name = "zeta", version = "2.8-12", summary = "Zeta package manager for Haliade system", file_hash = "4a2cd2fb69a3d6569047dc5441f100661eaec15e33abd5125ef6a8c2644497b5" },
+  { name = "zeta", version = "2.8-13", summary = "Zeta package manager for Haliade system", file_hash = "d230c2afd2a277090cfc62cd1a20b7315b8fe492e63a560a077ced278c3b901d" },
   { name = "zeta-toolchain", version = "1.0.8", summary = "Zeta build toolchain (zeta-makepkg, zeta-cli)", file_hash = "f5386149f9f3f4575c3b55ab3a2d6277dd7bbaadd43925df691177d29509ebb3" },
   { name = "zig", version = "0.16.0", summary = "Zig compiler and toolchain (LLVM 21 backend, all features)", file_hash = "2d29fd438c95ba96a8f9c6d7457b9d70b146b16a35ff674704dccbaac317f020" },
   { name = "zimg", version = "3.0.6", summary = "Image processing library", file_hash = "6e09a0cb7c4c94c8bd22121cf0702028959d9b1f0ed276e4ee7981bdda002e0a" },
