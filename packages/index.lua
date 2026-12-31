@@ -1011,6 +1011,7 @@ return {
   { name = "python-base58", version = "2.1.1", summary = "Base58 and Base58Check encoding (Python module)", file_hash = "ec8c2f3004baabb602398535a10d279c5f51d8ff7a6ad1e62808dcb80422c867" },
   { name = "python-cairo", version = "1.29.2", summary = "Python bindings for cairo", file_hash = "e7d200827a4731462feb824524954938242385d9505364e04711028fad8e1e72" },
   { name = "python-filelock", version = "4.7.0", summary = "Cross-platform file locking library (Python module)", file_hash = "881492840369eef73808b105ac35f49fb420c610851581cb0d3e68f83cb1127f" },
+  { name = "python-fonttools", version = "4.69.1", summary = "Library to manipulate font files from Python (ttx)", file_hash = "bae3b1353d2348ea5fc2763e66be6a615acdf2b789ecd5bcaca3891edf3b1dd9" },
   { name = "python-gobject", version = "3.56.3", summary = "Python bindings for GLib/GObject/GIO/GTK", file_hash = "db207475f9b9bdc76fe2a5063bad95520ef8b5654aa621773fdf59668475dae3" },
   { name = "python-imageio", version = "2.38.1", summary = "Python library for reading and writing image data", file_hash = "4d8437c8c5d4658cf2baf5be76b7af7970601a8c41f9d6b4485f6f1eec78da2e" },
   { name = "python-imageio-ffmpeg", version = "0.6.0", summary = "FFMPEG wrapper for imageio (uses system ffmpeg)", file_hash = "ffcd0053d1cf9583bccd9a99c6ef0f2e6079922a457fe575556359cd4d2ef42e" },

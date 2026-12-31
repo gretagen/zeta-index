@@ -1,0 +1,23 @@
+-- python-fonttools.recipe, 4.69.1: font manipulation library and the
+-- ttx dump/restore tool (github fonttools/fonttools, MIT; sdist from
+-- PyPI like python-argcomplete). Hard dependency is python only --
+-- brotli, lxml, uharfbuzz and friends are optdepends (WOFF2, faster
+-- XML, HarfBuzz repacker) and stay out of the closure. Built by the
+-- shared build-python-pkg.sh; pip's build isolation fetches the
+-- setuptools/cython backend itself. Named python-* per the index
+-- convention for Python modules.
+
+return {
+  name           = "python-fonttools",
+  version        = "4.69.1",
+  summary        = "Library to manipulate font files from Python (ttx)",
+  url            = "https://files.pythonhosted.org/packages/06/7a/83dd380d74b56a57c3eafce90265035d8727469d05ca4d2942d14367a6c7/fonttools-4.69.1.tar.gz",
+  sha256         = "d09a2ea8ed4c71ac52e789ba9313da3e26cee3f812400d7e8a8b3a38d0f98dfe",
+  deps           = { "python" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/fontTools"
+    .. " && test -x ${DESTDIR}/usr/bin/ttx"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import fontTools; import importlib.metadata as m; assert m.version('fonttools') == '4.69.1'\""
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) ${DESTDIR}/usr/bin/ttx --version | grep -q 4.69.1",
+}
