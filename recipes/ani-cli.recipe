@@ -1,0 +1,19 @@
+-- ani-cli.recipe — 5.2: CLI to browse and watch anime (github
+-- pystardust/ani-cli, GPL-3.0). Pure shell script plus its man page,
+-- exactly what Arch's AUR package installs; arch any. Runtime tools it
+-- shells out to are declared: curl, mpv, ffmpeg, fzf, grep, sed
+-- (AUR's depends list — no aria2 in current versions).
+
+return {
+  name           = "ani-cli",
+  version        = "5.2",
+  summary        = "CLI to browse and watch anime (shell script)",
+  url            = "https://github.com/pystardust/ani-cli/archive/refs/tags/v5.2.tar.gz",
+  sha256         = "af2e3102d661d2eab0606f98f3b30c9e1a63d8e38adcaf5de6d3c0b191c9bd91",
+  deps           = { "grep", "sed", "curl", "mpv", "ffmpeg", "fzf" },
+  build_system   = "custom",
+  build_script   = "build-ani-cli.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/ani-cli"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/ani-cli.1"
+    .. " && head -1 ${DESTDIR}/usr/bin/ani-cli | grep -q '/bin/'",
+}

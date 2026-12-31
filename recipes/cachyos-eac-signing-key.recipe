@@ -1,0 +1,74 @@
+-- cachyos-eac-signing-key.recipe, 1-2: the CachyOS Easy Anti-Cheat CA
+-- certificate, in the forms Secure Boot enrollment needs, plus the
+-- mkinitcpio post hook that keeps sbctl from re-signing the EAC kernel.
+-- (github.com/CachyOS/CachyOS-PKGBUILDS, path eac/cachyos-eac-signing-key.)
+--
+-- This is a data package, there is no compiled code anywhere in it. The
+-- shipped artifacts are two certificates and a shell script, so the
+-- build is PEM to DER plus three install lines, which is what
+-- build-cachyos-eac-signing-key.sh does.
+--
+-- Source is a local tarball rather than a remote URL because upstream
+-- does not publish one. The PKGBUILD lists two bare files in source=(),
+-- cachyos-eac-ca.crt and sbctl-post-hook, both living inside a large
+-- multi-package repository, and builder.fetch_source only understands a
+-- single url. Cloning all of CachyOS-PKGBUILDS to reach two small files
+-- would be wasteful and would float with master, so the two files are
+-- packed into recipes/cachyos-eac-signing-key-src.tar.gz at their exact
+-- upstream bytes. Nine other recipes already work this way, among them
+-- ca-certificates-src.tar.gz and libtasn1-src.tar.gz, and a bare
+-- filename resolves against the recipe's own directory. The sha256
+-- below therefore pins the certificate itself, which is the property
+-- that matters: firmware enrolled with this CA will boot anything it
+-- signs, so a swapped source would be a trust compromise.
+--
+-- version is 1-2 rather than 1, carrying both pkgver and pkgrel from
+-- the PKGBUILD. v1-1 shipped a hook that let sbctl sign the EAC kernel a
+-- second time on every initramfs rebuild, and EAC rejects a kernel with
+-- two signatures, so the two revisions are not interchangeable.
+-- libgudev.recipe uses the same N-M spelling.
+--
+-- deps is a stated dependency rather than a closure verdict, which is
+-- the unusual part. The package ships no ELF at all, so NEEDED-based
+-- closure finds nothing to resolve and would be satisfied by an empty
+-- list. sbsigntools is declared anyway because /etc/initcpio/post/sbctl
+-- shells out to sbverify, and a shell script's command dependencies are
+-- invisible to soname scanning. Upstream declares the same dep. sbctl
+-- stays an optdepend, matching upstream, since the hook only execs
+-- sbctl's own hook when it exists, and mkinitcpio is not declared
+-- because upstream does not either and it is absent from the zeta db.
+--
+-- No configure_args: the fingerprint is asserted inside the build
+-- script, so a bad certificate fails the build rather than shipping.
+--
+-- License is GPL-3.0-or-later, per the PKGBUILD.
+
+return {
+  name         = "cachyos-eac-signing-key",
+  version      = "1-2",
+  summary      = "CachyOS EAC CA certificate for enrollment into the Secure Boot db",
+  url          = "cachyos-eac-signing-key-src.tar.gz",
+  sha256       = "e1165b377155b8637934ae70b74c930664b3fae145d1e9ab3fcc45b2da76915d",
+  deps         = { "sbsigntools" },
+  build_system = "custom",
+  build_script = "build-cachyos-eac-signing-key.sh",
+  -- The assertions re-derive the fingerprint instead of trusting the
+  -- build step, since the whole package exists to enroll one CA. hashing
+  -- the re-encoded PEM proves the .crt and the .der are the same
+  -- certificate as well as the right one, DER is canonical so re-encoding
+  -- is stable. The cmp catches the /var/lib/sbctl copy drifting from the
+  -- canonical one, which would make enroll-keys --custom trust a
+  -- different CA than the one the hook verifies against. The last two
+  -- greps pin the hook's actual behaviour, that it checks this CA and
+  -- then hands off to sbctl's own hook.
+  test         = "test -f ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.crt"
+    .. " && test -f ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.der"
+    .. " && test -f ${DESTDIR}/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der"
+    .. " && test -x ${DESTDIR}/etc/initcpio/post/sbctl"
+    .. " && test \"$(sha256sum ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.der | cut -d' ' -f1)\" = 2decb6430e3ad1221a4e6fd32000297f13be51dc76ab76f41f26fe44c5e836ad"
+    .. " && test \"$(openssl x509 -in ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.crt -outform DER 2>/dev/null | sha256sum | cut -d' ' -f1)\" = 2decb6430e3ad1221a4e6fd32000297f13be51dc76ab76f41f26fe44c5e836ad"
+    .. " && cmp ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.der ${DESTDIR}/var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der"
+    .. " && openssl x509 -in ${DESTDIR}/usr/share/cachyos-eac/cachyos-eac-ca.crt -noout -subject 2>/dev/null | grep -q 'CN=CachyOS EAC CA'"
+    .. " && grep -q 'sbverify --cert /usr/share/cachyos-eac/cachyos-eac-ca.crt' ${DESTDIR}/etc/initcpio/post/sbctl"
+    .. " && grep -q '/usr/lib/initcpio/post/sbctl' ${DESTDIR}/etc/initcpio/post/sbctl",
+}

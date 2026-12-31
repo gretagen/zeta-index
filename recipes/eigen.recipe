@@ -1,0 +1,20 @@
+-- eigen.recipe, 3.4.0: linear algebra template headers (gitlab
+-- libeigen/eigen, tag 3.4.0, MPL2). Header-only, no runtime files --
+-- Krita requires Eigen3 >= 3.3 (CMakeLists find_package(Eigen3 3.3
+-- REQUIRED NO_MODULE)), and it was the first gap in the chain.
+
+return {
+  name           = "eigen",
+  version        = "3.4.0",
+  summary        = "C++ linear algebra template library (headers only)",
+  url            = "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+  sha256         = "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72",
+  deps           = { "glibc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF",
+                     "-DEIGEN_BUILD_DOC=OFF", "-DEIGEN_BUILD_PKGCONFIG=ON",
+                     "-DCMAKE_INSTALL_LIBDIR=lib" },
+  test           = "test -f ${DESTDIR}/usr/include/eigen3/Eigen/Core"
+    -- what Krita's find_package(Eigen3 NO_MODULE) resolves against
+    .. " && test -f ${DESTDIR}/usr/share/eigen3/cmake/Eigen3Config.cmake",
+}

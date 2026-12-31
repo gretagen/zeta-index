@@ -1,9 +1,9 @@
 return {
   name    = "chronos",
-  version = "1.9.6",
+  version = "1.9.8",
   summary = "btrfs generation manager for Haliade system (Limine boot entries)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/chronos/chronos-1.9.6.tar.gz",
-  sha256  = "98b342892e9f8bfd8a79a865ca405edffda575d10e19a32e4516446cf8d1bf76",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/chronos/chronos-1.9.8.tar.gz",
+  sha256  = "92961073080b5fba20349600fcfe56ea87265cfa55a2354c3f6fcc612f9bd2da",
   deps    = { "bash", "btrfs-progs", "util-linux" },
   archive = { strip = 1 },
   test    = function(p)

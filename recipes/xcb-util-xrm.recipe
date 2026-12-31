@@ -1,0 +1,22 @@
+-- xcb-util-xrm.recipe, 1.3: XCB bindings for the X resource manager
+-- (X11 license), what polybar's ${xrdb:...} config references resolve
+-- through. Upstream lives on gitlab.freedesktop.org, but that host
+-- hands out a sign-in page for archive downloads, so the source is the
+-- project's own GitHub release mirror, which ships the release tarball
+-- with configure already generated (no autogen step needed).
+--
+-- Build-time it needs util-macros and xcb-util's headers, runtime the
+-- two libraries it links. Pure C, hence glibc without gcc.
+
+return {
+  name           = "xcb-util-xrm",
+  version        = "1.3",
+  summary        = "XCB utility functions for the X resource manager",
+  url            = "https://github.com/Airblader/xcb-util-xrm/releases/download/v1.3/xcb-util-xrm-1.3.tar.bz2",
+  sha256         = "301cf33701207ea8782d49f4cb6404abd8f2d64e16f242017fd720be7c900c85",
+  deps           = { "glibc", "libxcb", "xcb-util" },
+  build_system   = "autotools",
+  test           = "test -f ${DESTDIR}/usr/include/xcb/xcb_xrm.h"
+    .. " && find ${DESTDIR}/usr -name 'xcb-xrm.pc' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'libxcb-xrm.so*' | grep -q .",
+}

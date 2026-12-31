@@ -1,0 +1,22 @@
+-- xcb.recipe — 1.17.0: X C Bindings metapackage. Not a library — a
+-- name-filler: the XCB stack ships as separate packages (libxcb,
+-- xcb-proto, xcb-util*), so `zeta -provide xcb` failed with a 404 even
+-- though every library it would pull is already in the index (seen while
+-- debugging plasmashell's "Could not find the Qt platform plugin xcb").
+-- Providing this name installs the whole stack, including the libraries
+-- Qt's xcb platform plugin resolves at runtime. Version tracks libxcb.
+
+return {
+  name         = "xcb",
+  version      = "1.17.0",
+  summary      = "X C Bindings stack (metapackage): protocol, core library, utilities",
+  url          = "xcb-src.tar.gz",
+  sha256       = "0d1a4c970466f95136549ac8bbd1aea70d67fbf138a25f2ab8aa4f43b45b5f45",
+  deps         = { "xorgproto", "xcb-proto", "libxcb", "libX11",
+                   "xcb-util", "xcb-util-cursor", "xcb-util-image",
+                   "xcb-util-keysyms", "xcb-util-renderutil", "xcb-util-wm" },
+  build_system = "custom",
+  build_script = "build-xcb.sh",
+  test         = "test -f ${DESTDIR}/usr/share/doc/xcb/README"
+    .. " && grep -q 'xcb-proto' ${DESTDIR}/usr/share/doc/xcb/README",
+}

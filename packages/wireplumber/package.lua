@@ -1,12 +1,12 @@
 return {
   name    = "wireplumber",
-  version = "0.5.15",
+  version = "0.5.15-3",
   summary = "Session / policy manager for PipeWire (bundled with libwireplumber)",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/wireplumber/wireplumber-0.5.15.tar.gz",
-  sha256  = "17d15d172ef6bb85175fff8a26a6e2eb2c13627dcff38f09a5c0938454803fb2",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/wireplumber/wireplumber-0.5.15-3.tar.gz",
+  sha256  = "ad65cf7585767b29f8bda0a0818f2cca3801593c23bf9e950782d02946f78d96",
   deps    = { "glibc", "libgcc", "glib", "lua", "pipewire", "systemd-libs" },
   archive = { strip = 1 },
   test    = function(p)
-    p:run("test -x " .. p.install_root .. "/usr/bin/wireplumber && test -x " .. p.install_root .. "/usr/bin/wpctl && test -e " .. p.install_root .. "/usr/lib/libwireplumber-0.5.so.0")
+    p:run("test -x " .. p.install_root .. "/usr/bin/wireplumber && test -x " .. p.install_root .. "/usr/bin/wpctl && test -e " .. p.install_root .. "/usr/lib/libwireplumber-0.5.so.0 && test -f " .. p.install_root .. "/usr/share/gir-1.0/Wp-0.5.gir && test -f " .. p.install_root .. "/usr/lib/girepository-1.0/Wp-0.5.typelib && test -f " .. p.install_root .. "/usr/lib/systemd/system/wireplumber.service && ! test -e " .. p.install_root .. "/usr/lib/systemd/user/wireplumber.service && grep -q 'main-systemwide' " .. p.install_root .. "/etc/dinit.d/wireplumber && test -L " .. p.install_root .. "/etc/dinit.d/boot.d/wireplumber && test -x " .. p.install_root .. "/etc/init.d/wireplumber && test -x " .. p.install_root .. "/etc/service/wireplumber/run && test -f " .. p.install_root .. "/etc/dinit.d/wireplumber && test -f " .. p.install_root .. "/etc/shepherd.d/wireplumber.scm")
   end,
 }
