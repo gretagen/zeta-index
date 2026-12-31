@@ -1,0 +1,21 @@
+-- libgsf.recipe — 1.14.62: extensible I/O library for structured file
+-- formats (gitlab.gnome.org/GNOME/libgsf, LGPL-2.1). Autotools via
+-- autogen.sh: configure.ac calls AX_IS_RELEASE, so autoconf-archive
+-- must be installed on the build host. Introspection is off (nemo's
+-- search helpers use the C library, not a typelib, and g-ir-scanner is
+-- broken here anyway) and gtk-doc is off (not in the index — same call
+-- as xapp/nemo). Arch's tests-only debuginfod patch and the libtool
+-- sed are skipped: checks do not run.
+
+return {
+  name           = "libgsf",
+  version        = "1.14.62",
+  summary        = "I/O abstraction library for structured file formats",
+  url            = "https://gitlab.gnome.org/GNOME/libgsf/-/archive/LIBGSF_1_14_62/libgsf-LIBGSF_1_14_62.tar.gz",
+  sha256         = "384a76bc673af7dbb5b87481eb56d76165c9120d3877b4e0637eb6c2f3d7ad10",
+  deps           = { "bzip2", "gdk-pixbuf", "glib", "glibc", "libxml2", "libz" },
+  build_system   = "custom",
+  build_script   = "build-libgsf.sh",
+  test           = "ls ${DESTDIR}/usr/lib/libgsf-1.so* | grep -q ."
+    .. " && ls ${DESTDIR}/usr/lib/pkgconfig/ | grep -q libgsf",
+}

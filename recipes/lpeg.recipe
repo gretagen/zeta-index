@@ -1,0 +1,25 @@
+-- lpeg.recipe, 1.1.0: pattern-matching library for Lua (LPeg by Roberto
+-- Ierusalimschy; official tarball from inf.puc-rio.br, MIT). Built for
+-- the system lua (5.5): lpeg 1.1.0 only uses stable C API and is
+-- verified to load under the 5.5 interpreter. Installed twice:
+-- liblpeg.so in /usr/lib for link-time consumers (vis's configure
+-- probes pkg-config lpeg and links -llpeg for its built-in highlighting
+-- support) and lpeg.so under /usr/lib/lua/5.5/ for require(). The
+-- upstream makefile emits only lpeg.so, so the lib prefix is added
+-- here; lpeg.pc is hand-written because upstream ships none.
+
+return {
+  name           = "lpeg",
+  version        = "1.1.0",
+  summary        = "Pattern-matching library for Lua (for Lua 5.5)",
+  url            = "https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-1.1.0.tar.gz",
+  sha256         = "4b155d67d2246c1ffa7ad7bc466c1ea899bbc40fef0257cc9c03cecbaed4352a",
+  deps           = { "glibc", "lua" },
+  build_system   = "custom",
+  build_script   = "build-lpeg.sh",
+  test           = "test -f ${DESTDIR}/usr/lib/liblpeg.so"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/lpeg.pc"
+    .. " && test -f ${DESTDIR}/usr/lib/lua/5.5/lpeg.so"
+    -- functional: load the staged module with the system interpreter
+    .. " && LUA_CPATH='${DESTDIR}/usr/lib/lua/5.5/?.so;;' lua -e 'local l = require(\"lpeg\"); assert(l.P and l.match); print(\"lpeg loads\")' | grep -q 'lpeg loads'",
+}

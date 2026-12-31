@@ -1,0 +1,24 @@
+-- bluedevil.recipe, 6.3.6: bluetooth management for Plasma, KCM plus
+-- kded daemon and wizard (stable plasma 6.3.6, GPL-2.0). Needs our
+-- bluez-qt for the BluezQt target, shared-mime-info is a REQUIRED
+-- configure-time find for the mime database, libplasma for the KCM
+-- shell, kirigami for the QML UI. No units, the daemon side is a kded
+-- plugin loaded by kded.
+
+return {
+  name           = "bluedevil",
+  version        = "6.3.6",
+  summary        = "Bluetooth management for Plasma (KCM and kded daemon)",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/bluedevil-6.3.6.tar.xz",
+  sha256         = "1b4bf31ec54bebcf4388de61b08d9f6d77ffff0098e9a8878539511d466f238b",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "bluez-qt",
+                     "shared-mime-info", "libplasma", "kirigami", "kconfig",
+                     "kcoreaddons", "kdbusaddons", "ki18n", "kio",
+                     "kcmutils", "kjobwidgets", "knotifications", "kservice",
+                     "ksvg", "kwidgetsaddons", "kwindowsystem" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -iname '*bluedevil*' -type f | grep -q .",
+}
