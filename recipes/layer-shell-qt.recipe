@@ -1,0 +1,42 @@
+-- layer-shell-qt.recipe, 6.3.6: the wl-layer-shell wrapper plasmashell
+-- and klipper link (stable plasma 6.3.6, BSD-3-Clause). Rebuilt on
+-- purpose against the 6.12 qtbase: the payload we shipped before was
+-- compiled against Qt 6.8 and its libLayerShellQtInterface carried an
+-- unresolved Qt_6_PRIVATE_API symbol, QWaylandWindow::
+-- sendRecursiveExposeEvent, which 6.12 dropped from the library. The
+-- source guards that call behind QT_VERSION < 6.9 and calls
+-- updateExposure() above it, so a 6.12 build takes the branch that
+-- exists. The rebuild also fixes where the files land: the old payload
+-- put the QML module in usr/qml and the shell plugin in usr/plugins,
+-- neither of which are paths Qt searches, while the new build puts the
+-- library in usr/lib64, this system's KDE libdir that ldconfig does
+-- search, and the QML module and shell plugin under usr/lib/qt6, the
+-- two paths Qt actually uses.
+--
+-- Qt::WaylandClientPrivate comes from qtwayland's cmake files, which
+-- are a configure-time requirement and not a runtime dependency: the
+-- library links libQt6WaylandClient, owned by qtbase. Qt only loads
+-- that private module package when the caller asks for it, either by
+-- naming WaylandClientPrivate as a component or by setting
+-- QT_FIND_PRIVATE_MODULES, and this source names only WaylandClient
+-- and Qml, so the flag has to arrive from the configure line. ECM, the
+-- wayland protocol XMLs and wayland-scanner are build-only the same
+-- way.
+
+return {
+  name           = "layer-shell-qt",
+  version        = "6.3.6-1",
+  summary        = "KDE: Qt component to allow applications to make use of the Wayland wl-layer-shell protocol",
+  url            = "https://invent.kde.org/plasma/layer-shell-qt/-/archive/v6.3.6/layer-shell-qt-v6.3.6.tar.gz",
+  sha256         = "05bd6e4ff21d46becbf3d25305b9f69a13b580cc12fcf9e589e0c538f7bcc4ad",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "wayland",
+                     "xkbcommon" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-DQT_FIND_PRIVATE_MODULES=ON",
+                     "-Wno-dev" },
+  test           = "test -f ${DESTDIR}/usr/lib64/libLayerShellQtInterface.so.6"
+    .. " && test -f ${DESTDIR}/usr/lib/qt6/qml/org/kde/layershell/libLayerShellQtQml.so"
+    .. " && test -f ${DESTDIR}/usr/lib/qt6/plugins/wayland-shell-integration/liblayer-shell.so",
+}

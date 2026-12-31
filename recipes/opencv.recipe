@@ -1,0 +1,36 @@
+-- opencv.recipe, 4.14.0: computer vision library, only the core and
+-- imgproc modules (github.com/opencv/opencv tag 4.14.0, Apache-2.0).
+-- Packaged as the hard build dependency of spectacle, whose CMake does
+-- find_package(OpenCV REQUIRED core imgproc) for its image annotations.
+-- BUILD_LIST keeps the build to those two modules so this stays a small
+-- leaf instead of the full vision suite, IPP/GTK/ffmpeg off so configure
+-- never reaches for network downloads or absent optional stacks.
+
+return {
+  name           = "opencv",
+  version        = "4.14.0",
+  summary        = "Computer vision library (core and imgproc modules)",
+  url            = "https://github.com/opencv/opencv/archive/refs/tags/4.14.0.tar.gz",
+  sha256         = "ee8fb9b30eb60850431b4656447080e3737b56e45719c92b67f245950609f86e",
+  deps           = { "glibc", "gcc", "libz" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_LIST=core,imgproc",
+                     "-DBUILD_TESTS=OFF",
+                     "-DBUILD_PERF_TESTS=OFF",
+                     "-DBUILD_EXAMPLES=OFF",
+                     "-DBUILD_opencv_apps=OFF",
+                     "-DBUILD_JAVA=OFF",
+                     "-DBUILD_opencv_python3=OFF",
+                     "-DWITH_IPP=OFF",
+                     "-DWITH_FFMPEG=OFF",
+                     "-DWITH_GTK=OFF",
+                     "-DWITH_V4L=OFF",
+                     "-DWITH_1394=OFF",
+                     "-DWITH_OPENCL=OFF",
+                     "-DWITH_QT=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'libopencv_core.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'libopencv_imgproc.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'OpenCVConfig.cmake' | grep -q .",
+}
