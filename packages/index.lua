@@ -875,6 +875,7 @@ return {
   { name = "miniupnpc", version = "2.3.5", summary = "UPnP IGD client library (port forwarding helper)", file_hash = "1e919a07e614944a00c8912367d97b7a23a2b2ffea334f2a387fbc0acdfbc28d" },
   { name = "minizip", version = "1:1.4-1", summary = "Mini zip/unzip library (Arch binary)", file_hash = "58253238ef76ecd931271f60d74d8aff583ba7d04586434723f132c5d2f05fb8" },
   { name = "mkinitcpio", version = "41", summary = "Initramfs generation tool", file_hash = "48ae26176a4f6440c6112d48bb678ff2b06eaf2abd8e0a4763d53ca0d50e3dd5" },
+  { name = "mkinitcpio-busybox", version = "1.36.1-1", summary = "Base initramfs tools: the busybox mkinitcpio embeds (Arch binary)", file_hash = "6dba67270efb828ae93403cb71113780652bb4b1390dfdf2d87725782da12c34" },
   { name = "mksh", version = "R59c", summary = "MirBSD Korn Shell", file_hash = "31bd7c1c6a9f30baddcc17e0123e6784d8cfa980d189bf1d5f8927161124d7ae" },
   { name = "mm-common", version = "1.0.8", summary = "Common build infrastructure for Gtkmm projects", file_hash = "c2edd342b2477aac95c916993450b3ec5c9f2fc61dc9fe02fc5ebf356f523b29" },
   { name = "mozjs", version = "140.17.0", summary = "Mozilla JavaScript engine (SpiderMonkey) for gjs", file_hash = "d94e90fe5e44dd4b1fea419fbafd05c59620e87c5d13dbd82f7595ce1b941000" },
