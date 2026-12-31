@@ -1026,6 +1026,7 @@ return {
   { name = "python-pyqt6-sip", version = "13.13.2-1", summary = "SIP bindings runtime for PyQt6 (Python module, Arch binary)", file_hash = "5f1a4247055ec96ddc4701ed52da5bb597d3a8b14ffe7b34948e186cfa068613" },
   { name = "python-pyqt6-webengine", version = "6.140.1-1", summary = "Python bindings for Qt WebEngine (Arch binary)", file_hash = "c0391784bc3e57376a67761f14a176802edb59d8815ca5bebea3f8abdc7614d7" },
   { name = "python-screeninfo", version = "0.8.1", summary = "Python module to fetch monitor information (resolution, position)", file_hash = "fc4199055ce3464357856580735a313c42a6a14241ac5fc840c73ebad8452bc2" },
+  { name = "python-typing-inspection", version = "0.4.4", summary = "Runtime inspection of typing annotations (Python module)", file_hash = "0a135086811700e08908cb504988f0e7e73b547f62ebdd17d3b02307c38f190a"},
   { name = "python-urwid", version = "4.2.5", summary = "Console user interface library (Python module)", file_hash = "ccc64c245d330082fa6137e7e9364525230ab61100e0926d69b46888250fee11" },
   { name = "python-setproctitle", version = "1.3.8", summary = "Change the process title from Python (setproctitle)", file_hash = "a27f2030ce92742c1412d0fc29891811d3dd0032d333fd77c421663269868b16" },
   { name = "python-textual", version = "8.2.8", summary = "Textual TUI framework for Python (with dependency chain)", file_hash = "9dc6b3a4c2598afa14ea7f5ed7a9d8584bd326c335eef12c6cdd0dd7792478b2" },
