@@ -1021,6 +1021,7 @@ return {
   { name = "python-platformdirs", version = "4.13.4", summary = "Python module for platform-specific user directory locations", file_hash = "ca48f86eae9639e297372c62d05b8c7c6ae593cf4f7d5fb7c1efaf341e66296b" },
   { name = "python-prompt-toolkit", version = "3.0.53", summary = "Python terminal prompting and rich TUI library", file_hash = "e0c938584a66f97e9748f231b4504d0464b578071402afa3080d6f92187e4b6e" },
   { name = "python-protobuf", version = "7.36.2", summary = "Google protobuf Python runtime (build tool for nanopb codegen)", file_hash = "925be74fbc5273d8187f793c9edba5bd0a433d70de43a1bcf1c628fba9b6569c" },
+  { name = "python-pydantic", version = "2.14.2", summary = "Data validation using Python type hints (Python module)", file_hash = "ab41deacde9fecab517a75f2c9ceb949de8b012fb9bafd21f86429a69a401b3d" },
   { name = "python-pyqt6", version = "6.12.2-1", summary = "Python bindings for Qt 6 (PyQt6, Arch binary)", file_hash = "67f28826edfe2d5d3b1792dd04c4002dac09b27b204be838fb522b7f31923a71" },
   { name = "python-pyqt6-sip", version = "13.13.2-1", summary = "SIP bindings runtime for PyQt6 (Python module, Arch binary)", file_hash = "5f1a4247055ec96ddc4701ed52da5bb597d3a8b14ffe7b34948e186cfa068613" },
   { name = "python-pyqt6-webengine", version = "6.140.1-1", summary = "Python bindings for Qt WebEngine (Arch binary)", file_hash = "c0391784bc3e57376a67761f14a176802edb59d8815ca5bebea3f8abdc7614d7" },
