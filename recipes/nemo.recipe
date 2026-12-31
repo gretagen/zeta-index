@@ -1,0 +1,29 @@
+-- nemo.recipe — 6.8.7: file manager for Cinnamon, Nautilus fork
+-- (github linuxmint/nemo, GPL-3.0/LGPL-2.1). Custom script because of
+-- Arch's CSD position patch (kept next to this recipe). gtk_doc is
+-- turned off: gtk-doc is not in the index and these are developer API
+-- docs, not anything the file manager runs with; everything else
+-- matches Arch's flags, including the lib/nemo libexecdir and
+-- gtk-layer-shell support. libgsf turned out to be a hard meson
+-- dependency for the search helpers AND a runtime link (the closure
+-- check flagged libgsf-1.so.114), so it is a declared dep.
+
+return {
+  name           = "nemo",
+  version        = "6.8.7",
+  summary        = "File manager for Cinnamon (Nautilus fork)",
+  url            = "https://github.com/linuxmint/nemo/archive/refs/tags/6.8.7.tar.gz",
+  sha256         = "da4eddc71f5e0cb747cb5da629cd0c850daf65694e006d916010eedf0f671669",
+  deps           = { "at-spi2-core", "bash", "cairo", "cinnamon-desktop",
+                     "libdconf", "gdk-pixbuf", "glib", "glibc", "exempi",
+                     "gst-plugins-base-libs", "gstreamer", "gtk-layer-shell",
+                     "gtk3", "gvfs", "hicolor-icon-theme", "libjson-glib",
+                     "libexif", "gcc", "libgsf", "libX11", "libxmlb", "pango",
+                     "python", "python-cairo", "python-gobject", "wayland",
+                     "xapp" },
+  build_system   = "custom",
+  build_script   = "build-nemo.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/nemo"
+    .. " && test -f ${DESTDIR}/usr/share/applications/nemo.desktop"
+    .. " && ls ${DESTDIR}/usr/lib/nemo | grep -q .",
+}

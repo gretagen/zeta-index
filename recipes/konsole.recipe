@@ -1,0 +1,29 @@
+-- konsole.recipe, 26.08.2: KDE terminal emulator
+-- (download.kde.org stable release-service 26.08.2, GPL-2.0). Deps are
+-- the CMakeLists find_package(KF6 ...) components plus the linked
+-- targets, with konsole's KF6Pty coming from our kpty package and
+-- libssh for the ssh session profile (WITH_LIBSSH defaults on).
+-- Multimedia is linked unconditionally in src, Qt's sound bell.
+-- Kapsule stays off, WITH_KAPSULE defaults OFF so QCoro/Kapsule are
+-- not needed.
+
+return {
+  name           = "konsole",
+  version        = "26.08.2",
+  summary        = "KDE terminal emulator",
+  url            = "https://download.kde.org/stable/release-service/26.08.2/src/konsole-26.08.2.tar.xz",
+  sha256         = "2154a03a952c29be435defffd4c88f9d2eff44a55cdfa33b16a8fc7bfd978217",
+  deps           = { "glibc", "gcc", "qtbase", "qtmultimedia", "icu",
+                     "libssh", "libX11", "kpty", "kbookmarks", "kconfig",
+                     "kconfigwidgets", "kcoreaddons", "kcrash",
+                     "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n",
+                     "kiconthemes", "kio", "knewstuff", "knotifications",
+                     "knotifyconfig", "kparts", "kservice", "ktextwidgets",
+                     "kwidgetsaddons", "kwindowsystem", "kxmlgui" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/konsole"
+    .. " && find ${DESTDIR}/usr -path '*kf6/parts/konsolepart.so' | grep -q .",
+}

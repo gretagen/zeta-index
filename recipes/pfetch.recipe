@@ -1,0 +1,32 @@
+-- pfetch.recipe, 3.1.1-2: terminal system information tool
+-- (github.com/beamyyl/pfetch-rs, the maintainer's fork of
+-- Gobidev/pfetch-rs, MIT). Pinned to fork commit ac695be: adds zeta
+-- package counting (ZetaCounts from zeta_counts(), summing the
+-- constructs and dependents registries under /var/db/zeta) plus the
+-- Haliade logo commits; Cargo.toml still reports 3.1.1, hence
+-- pkgrel -2. Native cargo build with --locked (Cargo.lock ships in
+-- the tree); gcc joins deps per this index's Rust convention (GNU
+-- targets pull NEEDED libgcc_s, same as just and dysk). Default
+-- features keep bundled-sqlite, so no runtime libsqlite3.so.
+-- Custom script rather than build_system=cargo: this host has no
+-- x86_64-linux-gnu-gcc and the cargo branch cannot set the linker env
+-- (same reason as niri).
+
+return {
+  name           = "pfetch",
+  version        = "3.1.1-2",
+  summary        = "Rewrite of the pfetch system information tool",
+  url            = "https://github.com/beamyyl/pfetch-rs/archive/ac695be8f0fe9a9410a6729c8fd991ccb289059a.tar.gz",
+  sha256         = "55a575670d1019884e2adb8299d832511095753f6f45649a6b5262a1c7208b4a",
+  deps           = { "glibc", "gcc" },
+  build_system   = "custom",
+  build_script   = "build-pfetch.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/pfetch"
+    .. " && ${DESTDIR}/usr/bin/pfetch --version | grep -q 'pfetch-rs 3.1.1'"
+    .. " && ${DESTDIR}/usr/bin/pfetch --help | grep -q -- '-v, --version'"
+    -- functional: a real no-args run must come up with its readouts
+    -- (render keys are lowercase words, kernel among them); the pkgs
+    -- row must render too, which exercises the zeta counting arm
+    .. " && ${DESTDIR}/usr/bin/pfetch | grep -qi kernel"
+    .. " && ${DESTDIR}/usr/bin/pfetch | grep -q 'pkgs'",
+}

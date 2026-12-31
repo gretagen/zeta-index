@@ -1,0 +1,19 @@
+-- autoconf-archive.recipe — 2024.10.16: collection of reusable
+-- Autoconf macros (gnu.org/software/autoconf-archive, GPL-3.0 with
+-- Autoconf exception). Data only (m4 files under share/aclocal);
+-- needed on the build host by anything whose configure.ac calls an
+-- AX_ macro — libgsf uses AX_IS_RELEASE. Arch's
+-- AX_CXX_COMPILE_STDCXX fix patch is not applied: libgsf does not use
+-- that macro.
+
+return {
+  name           = "autoconf-archive",
+  version        = "2024.10.16",
+  summary        = "Collection of freely re-usable Autoconf macros",
+  url            = "https://ftpmirror.gnu.org/autoconf-archive/autoconf-archive-2024.10.16.tar.xz",
+  sha256         = "7bcd5d001916f3a50ed7436f4f700e3d2b1bade3ed803219c592d62502a57363",
+  deps           = { "autoconf" },
+  build_system   = "autotools",
+  test           = "ls ${DESTDIR}/usr/share/aclocal/ax_*.m4 | grep -q ."
+    .. " && test -f ${DESTDIR}/usr/share/aclocal/ax_is_release.m4",
+}

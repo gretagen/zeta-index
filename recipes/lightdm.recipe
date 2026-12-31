@@ -1,0 +1,40 @@
+-- lightdm.recipe, 1.33.1: lightweight display manager (github
+-- canonical/lightdm, tag 1.33.1, GPL-3.0-only). Built from source per
+-- maintainer preference over the Arch binary: this distro wants its own
+-- constructs. The distro glue upstream does not ship (PAM services,
+-- Xsession, polkit rule, sysusers/tmpfiles) is fetched from Arch's
+-- packaging repo inside the build script, since a recipe has a single
+-- source url.
+--
+-- doc/ and help/ are patched out of the build: gtk-doc and yelp-tools
+-- do not exist in this index, their m4 macros are not vendored upstream,
+-- and a display manager's yelp pages are not worth two toolchain ports.
+-- Man pages still ship from data/.
+--
+-- The greeter stays an Arch binary (lightdm-gtk-greeter): it links
+-- liblightdm-gobject-1.so.0 and this build keeps that soname.
+
+return {
+  name           = "lightdm",
+  version        = "1.33.1",
+  summary        = "A lightweight display manager",
+  url            = "https://github.com/canonical/lightdm/archive/refs/tags/1.33.1.tar.gz",
+  sha256         = "53df1c45508e0d14dc8403667566a39164c222b3cc3f3494b169f48ac05d8243",
+  deps           = { "audit", "bash", "glib", "glibc", "gcc", "libgcrypt",
+                     "libX11", "libxcb", "libXdmcp", "libxklavier", "pam",
+                     "polkit", "xorg-server", "xorg-xmodmap", "xrdb" },
+  build_system   = "custom",
+  build_script   = "build-lightdm.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/lightdm && test -x ${DESTDIR}/usr/bin/dm-tool"
+    .. " && test -f ${DESTDIR}/etc/pam.d/lightdm && test -f ${DESTDIR}/etc/pam.d/lightdm-greeter"
+    .. " && test -x ${DESTDIR}/etc/lightdm/Xsession"
+    .. " && grep -q '^run-directory=/run/lightdm' ${DESTDIR}/etc/lightdm/lightdm.conf"
+    .. " && grep -q '^session-wrapper=/etc/lightdm/Xsession' ${DESTDIR}/etc/lightdm/lightdm.conf"
+    .. " && grep -q '^minimum-uid=1000' ${DESTDIR}/etc/lightdm/users.conf"
+    .. " && test -f ${DESTDIR}/usr/lib/liblightdm-gobject-1.so.0"
+    .. " && test -f ${DESTDIR}/usr/lib/tmpfiles.d/lightdm.conf"
+    .. " && test -f ${DESTDIR}/usr/share/zeta/hooks/lightdm-user.hook"
+    .. " && grep -q 'useradd -r -M' ${DESTDIR}/usr/share/zeta/hooks/lightdm-user.hook"
+    .. " && test \"$(stat -c %a ${DESTDIR}/usr/share/zeta/hooks/lightdm-user.hook)\" = \"600\""
+    .. " && ${DESTDIR}/usr/bin/lightdm --version 2>&1 | grep -q 1.33.1",
+}

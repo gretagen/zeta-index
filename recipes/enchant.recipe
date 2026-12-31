@@ -1,0 +1,75 @@
+-- enchant.recipe, 2.8.21: spell-checking library, hunspell provider only
+-- (github.com/rrthomas/enchant, tag v2.8.21, LGPL-2.1). Replaces the
+-- prebuilt Artix pkg.tar.zst from zeta-nemesis.
+--
+-- The nemesis payload shipped all five providers enchant can build --
+-- aspell, hspell, hunspell, nuspell, voikko -- and every luakit start
+-- printed four warnings for the ones that can never load:
+--
+--   libenchant: broker.vala:159: Error loading plugin: libvoikko.so.1: ...
+--   libenchant: broker.vala:159: Error loading plugin: libnuspell.so.5: ...
+--   libenchant: broker.vala:159: Error loading plugin: libhspell.so.0: ...
+--   libenchant: broker.vala:159: Error loading plugin: libaspell.so.15: ...
+--
+-- Not because the libraries are merely absent: aspell, nuspell, hspell and
+-- voikko are not in the index at all, so those four providers are dead on
+-- every Haliade host and always were. Only hunspell is indexed and
+-- installed, and enchant-lsmod-2 confirms it is the only provider that
+-- actually loads. Dropping the other four turns four warnings into zero
+-- instead of papering over them by installing backends nobody asked for.
+--
+-- nuspell's provider was worse than dead: it also carried
+-- NEEDED libicuuc.so.78, one of the leftovers of the icu 78 -> 79 bump.
+-- Gone with the file.
+--
+-- No configure flags select the providers. configure.ac detects each one
+-- (aspell via aspell.h, nuspell/voikko via pkg-config, hspell via
+-- hspell.h, hunspell via hunspell.pc) and on this host only hunspell
+-- resolves, so --enable/disable is unnecessary and would just hardcode a
+-- guess about the build host. The build is autotools with a shipped
+-- configure, so no bootstrap and no gnulib submodule checkout; valac is
+-- absent and not needed because the dist tarball ships the generated
+-- broker.c, enchant.c, enchant-lsmod.c and util.c, each newer than its
+-- .vala source, so make never re-runs Vala.
+--
+-- groff is a build dependency for the .1 -> .html rules in nodist_doc_DATA.
+--
+-- build_system is custom rather than autotools purely to export
+-- PKG_CONFIG_PATH=/usr/lib64/pkgconfig; see build-enchant.sh for why the
+-- host's split /usr/lib vs /usr/lib64 pkg-config path forces it. Everything
+-- else is the stock autotools pipeline.
+--
+-- version is 2.8.21-2 rather than 2.8.21: the payload is a repackage of
+-- the same upstream release and the installed copy is 2.8.21, so the -2
+-- is what makes zeta treat it as newer instead of "already provided".
+--
+-- deps are the closure verdict: libenchant-2 and the binaries take glib,
+-- enchant_hunspell.so takes libhunspell-1.7.so.0 and libstdc++.so.6, and
+-- libgcc_s.so.1 rides in behind libstdc++ -> libgcc.
+
+return {
+  name           = "enchant",
+  version        = "2.8.21-2",
+  summary        = "Spell-checking library (hunspell provider only)",
+  url            = "https://github.com/rrthomas/enchant/releases/download/v2.8.21/enchant-2.8.21.tar.gz",
+  sha256         = "dd2a762697c463148a8f59867089a5ebf2dd1449d869f93764b76c12bcf8acc0",
+  deps           = { "glibc", "glib", "libstdc++", "hunspell" },
+  build_system   = "custom",
+  build_script   = "build-enchant.sh",
+  -- File-presence asserts rather than running enchant-lsmod-2: the module
+  -- directory is baked in at build time as /usr/lib/enchant-2, so a staged
+  -- binary would dlopen the providers already installed on the host and
+  -- test this payload's neighbours instead of itself. The four negatives
+  -- are the regression guard for this change, and the readelf one is the
+  -- guard for the icu78 provider that came with it.
+  test           = "test -e ${DESTDIR}/usr/lib/libenchant-2.so.2"
+    .. " && test -x ${DESTDIR}/usr/bin/enchant-2"
+    .. " && test -x ${DESTDIR}/usr/bin/enchant-lsmod-2"
+    .. " && test -e ${DESTDIR}/usr/lib/enchant-2/enchant_hunspell.so"
+    .. " && test -e ${DESTDIR}/usr/share/enchant-2/enchant.ordering"
+    .. " && ! test -e ${DESTDIR}/usr/lib/enchant-2/enchant_aspell.so"
+    .. " && ! test -e ${DESTDIR}/usr/lib/enchant-2/enchant_hspell.so"
+    .. " && ! test -e ${DESTDIR}/usr/lib/enchant-2/enchant_nuspell.so"
+    .. " && ! test -e ${DESTDIR}/usr/lib/enchant-2/enchant_voikko.so"
+    .. " && ! readelf -d ${DESTDIR}/usr/lib/enchant-2/enchant_hunspell.so | grep -q libicu",
+}

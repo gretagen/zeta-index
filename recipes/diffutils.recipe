@@ -1,0 +1,21 @@
+-- diffutils.recipe — 3.12: GNU patch tools (gnu.org, GPL-3.0). The
+-- nemesis payload this replaces was an Arch binary; this builds the
+-- release tarball directly, which is pre-bootstrapped and skips the
+-- git + gnulib submodule dance Arch's PKGBUILD needs. help2man must be
+-- installed on the build host for the man pages (it is in the index).
+
+return {
+  name           = "diffutils",
+  version        = "3.12",
+  summary        = "Utility programs used for creating patch files",
+  url            = "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.gz",
+  sha256         = "5be181b27ec38aad2450080661a64e4a1752bb29b7d5052bf0a02a70f623f9b2",
+  deps           = { "glibc" },
+  build_system   = "autotools",
+  configure_args = { "--disable-gcc-warnings" },
+  test           = "test -x ${DESTDIR}/usr/bin/diff"
+    .. " && test -x ${DESTDIR}/usr/bin/cmp"
+    .. " && test -x ${DESTDIR}/usr/bin/diff3"
+    .. " && test -x ${DESTDIR}/usr/bin/sdiff"
+    .. " && ${DESTDIR}/usr/bin/diff --version | grep -q 3.12",
+}

@@ -1,0 +1,59 @@
+-- harfbuzz-icu.recipe, 11.1.0: HarfBuzz's ICU unicode backend, shipped as
+-- its own module (github.com/harfbuzz/harfbuzz, tag 11.1.0, MIT).
+--
+-- This replaces a prebuilt Artix pkg.tar.zst from zeta-nemesis and it is
+-- the package that actually broke luakit, not luakit itself. luakit's own
+-- binary and luakit.so carry no icu NEEDED at all; what fails is the
+-- chain underneath them:
+--
+--   luakit -> libwebkit2gtk-4.1.so.0 -> libharfbuzz-icu.so.0
+--                                        -> libicuuc.so.78  (gone since b562c6d)
+--
+-- libwebkit2gtk-4.1 links libharfbuzz-icu.so.0 directly, and the Artix
+-- build of it recorded "depend = libicuuc.so=78-64" in its own .PKGINFO,
+-- so the post-install ldd check reported the same unresolved soname maim
+-- did. webkit itself is fine: it links libicuuc/libicui18n/libicudata
+-- .so.79 and its manifest test already asserts that.
+--
+-- version is 11.1.0, not the 14.4.0 this package used to carry. It has
+-- to track the harfbuzz it links against, and the installed harfbuzz is
+-- 11.1.0 (libharfbuzz.so.0.61110.0). The old 14.4.0 payload was built
+-- from 14.4.0 sources against a harfbuzz-14.3.1 chroot, so it shipped
+-- libharfbuzz-icu.so.0.61440.0 next to a libharfbuzz.so.0.61110.0 -- an
+-- ABI mismatch hiding behind the icu one. Only hb_script_from_string and
+-- the hb_unicode_funcs_* setters cross into libharfbuzz, all public and
+-- stable, and webkit imports exactly one symbol from this module,
+-- hb_icu_script_to_script, so 11.1.0 satisfies every consumer.
+--
+-- The payload is deliberately tiny: libharfbuzz-icu.so and hb-icu.h. The
+-- build script prunes everything else meson installs, because libharfbuzz
+-- and the rest belong to the harfbuzz package and shipping them twice
+-- would put two owners on the same soname.
+--
+-- deps are the closure verdict over three sonames: libharfbuzz.so.0 from
+-- harfbuzz, libicuuc.so.79 from icu, libc.so.6 from glibc. There is no
+-- libstdc++ entry even though hb-icu.cc is C++, because it only calls
+-- ICU's C API -- u_charMirror, unorm2_*, u_getIntPropertyValue -- and
+-- imports no icu_79:: symbol, so readelf reports no libstdc++ NEEDED and
+-- closure.verify has nothing to attribute to it.
+
+return {
+  name         = "harfbuzz-icu",
+  version      = "11.1.0",
+  summary      = "HarfBuzz ICU unicode backend (separate module)",
+  url          = "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/11.1.0.tar.gz",
+  sha256       = "0342d39eb802e5b0d9f319edf7a8b3d9a814c94e0df5711d646cf7ab6e29288d",
+  deps         = { "glibc", "harfbuzz", "icu" },
+  build_system = "custom",
+  build_script = "build-harfbuzz-icu.sh",
+  -- The two asserts that matter: the symbol webkit imports has to be
+  -- exported, and the soname that broke luakit must not come back. The
+  -- libharfbuzz.so.0 check guards against the prune losing its edge and
+  -- double-shipping the harfbuzz package's file.
+  test         = "test -f ${DESTDIR}/usr/lib/libharfbuzz-icu.so.0"
+    .. " && test -f ${DESTDIR}/usr/include/harfbuzz/hb-icu.h"
+    .. " && ! test -e ${DESTDIR}/usr/lib/libharfbuzz.so.0"
+    .. " && nm -D ${DESTDIR}/usr/lib/libharfbuzz-icu.so.0 | grep -q hb_icu_script_to_script"
+    .. " && readelf -d ${DESTDIR}/usr/lib/libharfbuzz-icu.so.0 | grep -q libicuuc.so.79"
+    .. " && ! readelf -d ${DESTDIR}/usr/lib/libharfbuzz-icu.so.0 | grep -q 'libicu.*\\.so\\.78'",
+}
