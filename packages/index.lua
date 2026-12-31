@@ -1017,6 +1017,7 @@ return {
   { name = "python-jinja2", version = "3.1.6", summary = "Fast and easy to use template engine (Python module)", file_hash = "ce74688e9618b1f662866daf3d6813332a1a58cbde36410a0af1489e237ec657" },
   { name = "python-markupsafe", version = "3.0.4", summary = "Safe string handling for Jinja2 (Python module)", file_hash = "ae024717a93dd5da659e0b79143d91cb8462931e4ad6c4340e3110ed81dfd4c1" },
   { name = "python-numpy", version = "2.5.4", summary = "Fundamental package for array computing in Python", file_hash = "8f8852c2dbd11fc9518bc012bc3adc5fd7ed178670da7d6e416ba65b03dca971" },
+  { name = "python-orjson", version = "3.13.0", summary = "Fast JSON library (Python module)", file_hash = "b6fbb60ce876c36e44ce26513a0015209b2f1104c6d6483bc0c2e8fb6626ae24" },
   { name = "python-packaging", version = "26.4", summary = "Core utilities for Python packages (packaging)", file_hash = "0f0b557d696c1a31d16b3d53b8ef0aa6faf1e7b61830718adb751d578166f3fc" },
   { name = "python-pillow", version = "13.0.0", summary = "Python Imaging Library (Pillow)", file_hash = "7a5571921b053fc0558ddf7c0898c15d1d792fd0056713c7642c28a11248ed8e" },
   { name = "python-platformdirs", version = "4.13.4", summary = "Python module for platform-specific user directory locations", file_hash = "ca48f86eae9639e297372c62d05b8c7c6ae593cf4f7d5fb7c1efaf341e66296b" },
