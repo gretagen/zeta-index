@@ -1,12 +1,12 @@
 return {
   name    = "7zip",
   version = "26.03",
-  summary = "File archiver with a high compression ratio",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-nemesis/refs/heads/main/7zip/7zip-26.03-1-x86_64.pkg.tar.zst",
-  sha256  = "32ae902300f2bdfab48ba8d03e9627830f84bff00a23ec9b80afa94b5a3ee37c",
-  deps    = { "glibc", "libstdc++" },
+  summary = "File archiver for extremely high compression",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/7zip/7zip-26.03.tar.gz",
+  sha256  = "1e22f66febb22238a550756eea65e16e722030d51d787f24338b505878b966da",
+  deps    = { "bash", "gcc", "glibc" },
   archive = { strip = 1 },
-  test    = function(p)
-    p:run("test -x " .. p.install_root .. "/usr/bin/7z")
+  test = function(p)
+    p:run("test -x " .. p.install_root .. "/usr/lib/7zip/7z && test -f " .. p.install_root .. "/usr/lib/7zip/7z.so && test -x " .. p.install_root .. "/usr/bin/7z && " .. p.install_root .. "/usr/lib/7zip/7z | grep -q 26.03")
   end,
 }

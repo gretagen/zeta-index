@@ -1,0 +1,18 @@
+-- libkdcraw.recipe, 26.12.0: KDE's wrapper around libraw (github
+-- KDE/libkdcraw, tag v26.12.0, GPL-2.0). Krita looks for KDcrawQt6
+-- >= 5.0.0 and this version is the current KF6-era one; the Qt5 era
+-- used a different config name, so only this line of versions works.
+
+return {
+  name           = "libkdcraw",
+  version        = "26.12.0",
+  summary        = "KDE wrapper library around libraw for RAW files",
+  url            = "https://github.com/KDE/libkdcraw/archive/refs/tags/v26.12.0.tar.gz",
+  sha256         = "0c4b0cf5f7cd0ba135466263bb1eaf622481f042589639046e801bfa831d889a",
+  deps           = { "glibc", "gcc", "qtbase", "libraw" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF" },
+  test           = "test -f ${DESTDIR}/usr/lib/libKDcrawQt6.so"
+    .. " && test -f ${DESTDIR}/usr/lib/cmake/KDcrawQt6/KDcrawQt6Config.cmake",
+}

@@ -1,0 +1,22 @@
+-- cinnamon-desktop.recipe — 6.8.4: common library for Cinnamon modules
+-- (github linuxmint/cinnamon-desktop, GPL-2.0/LGPL-2.0). Custom script:
+-- gnome-bg.c wants sd-login.h, so c_args points at elogind's headers
+-- (the installed systemd construct ships none), and g-ir-scanner runs
+-- through a build-scoped wrapper because its /usr/sbin/python3 shebang
+-- does not exist here. A nemo runtime dependency (its shared settings
+-- and UI helpers); libpulse comes from the pulseaudio construct.
+
+return {
+  name           = "cinnamon-desktop",
+  version        = "6.8.4",
+  summary        = "Common library for Cinnamon modules (cinnamon-desktop)",
+  url            = "https://github.com/linuxmint/cinnamon-desktop/archive/refs/tags/6.8.4.tar.gz",
+  sha256         = "40d25570d322a6df710d22816b92d5fe133eb4b4b2c3ef89726e5fbe89fc9499",
+  deps           = { "cairo", "libdconf", "gdk-pixbuf", "glib", "glibc", "gtk3",
+                     "gcc", "pulseaudio", "libseccomp", "libX11", "libXkbfile",
+                     "systemd-libs" },
+  build_system   = "custom",
+  build_script   = "build-cinnamon-desktop.sh",
+  test           = "ls ${DESTDIR}/usr/lib/libcinnamon-desktop.so* | grep -q ."
+    .. " && ls ${DESTDIR}/usr/lib/pkgconfig/ | grep -q cinnamon-desktop",
+}

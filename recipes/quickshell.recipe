@@ -1,0 +1,40 @@
+-- quickshell.recipe, 0.3.2: QtQuick/QML desktop shell toolkit
+-- (github.com/quickshell-mirror/quickshell, tag v0.3.2, LGPLv3).
+-- CMake + C++20 against the existing Qt 6.8 stack; private Quick/Qml/
+-- WaylandClient targets ship inside the main module configs on this
+-- system. Crash handler off: it wants cpptrace, which is not packaged
+-- yet, and a first port should not carry a second new dependency.
+-- DISTRIBUTOR is set because upstream asks packagers to identify builds
+-- (BUILD.md). Network/Bluetooth services are pure QtDBus XML proxies,
+-- so no libnm/libbluetooth link. Header-only cli11 and tomlplusplus
+-- style deps are not declared; cli11 is build-only.
+
+return {
+  name           = "quickshell",
+  version        = "0.3.2",
+  summary        = "QtQuick-based desktop shell toolkit (bars, lockscreens, widgets)",
+  url            = "https://github.com/quickshell-mirror/quickshell/archive/refs/tags/v0.3.2.tar.gz",
+  sha256         = "946a27e2a276917a03c1079e5c60971af84ece73088c3661dee455d92eb420f7",
+  deps           = {
+    "glibc", "gcc", "libstdc++",
+    "qtbase", "qtdeclarative", "qtsvg", "qtshadertools", "qtwayland",
+    "wayland", "libdrm", "jemalloc",
+    "pipewire", "pam", "polkit", "glib",
+    "mesa-drivers", "libxcb", "xcb-util",
+  },
+  build_system   = "cmake",
+  configure_args = {
+    -- Ninja: upstream only tests ninja, and make + AUTOMOC races on the
+    -- generated dbus_objectmanager.cpp across sibling directories.
+    "-GNinja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DDISTRIBUTOR=Haliade zeta",
+    "-DCRASH_HANDLER=OFF",
+    "-DBUILD_TESTING=OFF",
+  },
+  test           = "test -x ${DESTDIR}/usr/bin/quickshell"
+    .. " && test -L ${DESTDIR}/usr/bin/qs"
+    .. " && test -f ${DESTDIR}/usr/share/applications/org.quickshell.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/icons/hicolor/scalable/apps/org.quickshell.svg"
+    .. " && ${DESTDIR}/usr/bin/quickshell --version | grep -q 0.3.2",
+}

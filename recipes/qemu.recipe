@@ -1,0 +1,35 @@
+-- qemu.recipe, 11.1.4: machine emulator and virtualizer.
+-- Targets: x86_64-softmmu + x86_64-linux-user. Displays: GTK, SDL, VNC
+-- (VNC JPEG on), user networking via libslirp, docs off (sphinx-only path,
+-- no man pages). Audio: alsa, pulse, pipewire, jack, sndio, oss.
+-- deps below are the closure verdict: every direct NEEDED soname owner in
+-- the zeta database, computed against db owners (packages dir first, then
+-- dependencies) plus the configure feature summary. gtk3's own transitive
+-- closure (cairo, pango, X11, wayland, epoxy, ...) is reached via gtk3's
+-- recorded deps, so it is not repeated here.
+-- build_system is custom: see build-qemu.sh for the configure wrapper,
+-- the /usr/lib64/pkgconfig zlib staging and the libtasn1.pc stub.
+
+return {
+  name           = "qemu",
+  version        = "11.1.4",
+  summary        = "QEMU machine emulator and virtualizer",
+  url            = "https://download.qemu.org/qemu-11.1.4.tar.xz",
+  sha256         = "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458",
+  deps           = {
+    "glibc", "gcc", "glib", "libz", "pixman", "curl", "gnutls", "libgcrypt",
+    "libssh", "libseccomp", "sdl2", "gtk3", "libusb", "libslirp",
+    "libzstd", "libpng", "libjpeg-turbo", "dbus", "alsa-lib", "pulseaudio",
+    "pipewire", "libfuse3", "snappy", "bzip2", "lzo", "systemd-libs",
+    "libbpf", "pam", "keyutils", "libelf", "mesa-drivers", "ncurses",
+    "sndio",
+  },
+  build_system   = "custom",
+  build_script   = "build-qemu.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/qemu-system-x86_64"
+    .. " && test -x ${DESTDIR}/usr/bin/qemu-x86_64"
+    .. " && test -x ${DESTDIR}/usr/bin/qemu-img"
+    .. " && ${DESTDIR}/usr/bin/qemu-system-x86_64 --version | grep -q '11.1.4'"
+    .. " && ${DESTDIR}/usr/bin/qemu-x86_64 --version | grep -q '11.1.4'"
+    .. " && ${DESTDIR}/usr/bin/qemu-img --version | grep -q '11.1.4'",
+}

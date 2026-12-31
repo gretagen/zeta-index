@@ -1,0 +1,18 @@
+-- speex 1.2.1: speech codec (libspeex).
+-- Replaces the old libs-only payload (6 .so files, no headers, no
+-- speex.pc), which left gst-plugins-good's ext/speex disabled. The
+-- xiph.org release tarball carries a pre-generated configure, so
+-- plain autotools works (no autogen). Deps are minimal: libc only.
+
+return {
+  name         = "speex",
+  version      = "1.2.1",
+  summary      = "Speex speech codec library",
+  url          = "https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz",
+  sha256       = "4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea",
+  deps         = { "glibc", "gcc" },
+  build_system = "autotools",
+  test         = "grep -q 'Version: 1.2.1' ${DESTDIR}/usr/lib/pkgconfig/speex.pc"
+    .. " && test -f ${DESTDIR}/usr/include/speex/speex.h"
+    .. " && test -f ${DESTDIR}/usr/lib/libspeex.so",
+}

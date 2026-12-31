@@ -1,0 +1,67 @@
+-- tilemaker.recipe, 0.96.0: a tiling window manager forked from Window
+-- Maker, the user's own project (README: "vibecoded and is not
+-- maintained"). Ported because /usr/bin/tilemaker was already on the host
+-- from a manual make install, but zeta never provided it.
+--
+-- build_system is custom rather than autotools because the git snapshot
+-- ships no generated configure (configure, Makefile.in and aclocal.m4 are
+-- all untracked), so build-tilemaker.sh has to run ./autogen.sh first.
+--
+-- sysconfdir keeps its default of /usr/etc. That is where every other
+-- package here keeps its config (dbus-glib, gawk, ibus, kbd, libcups,
+-- libtirpc, mate-*), and the existing /etc/Tilemaker/* symlinks already
+-- point into /usr/etc/Tilemaker, so a default build overwrites exactly
+-- the five config files already on disk and strands nothing.
+--
+-- deps is the closure verdict, one entry per package owning a soname that
+-- a staged ELF declares NEEDED. libXt, libICE and libSM are listed
+-- directly even though libXmu would drag them in transitively, because
+-- tilemaker, tprefs, wmiv, wmagnify and wmsetbg link them directly. This
+-- is also what makes the host's libXt.la/libICE.la/libSM.la gap visible
+-- instead of silently riding along behind libXmu.
+--
+-- The two .desktop files are deliberate: usr/share/xsessions is how a
+-- display manager offers the session (mate-session-manager, mate and
+-- plasma-workspace all ship one), and tprefs is a normal app entry.
+
+return {
+  name         = "tilemaker",
+  version      = "0.96.0",
+  summary      = "Tiling window manager forked from Window Maker",
+  -- Commit-pinned: no upstream release tarball exists for this repo, and
+  -- the /archive/ form ends in .tar.gz so fetch_source caches and extracts
+  -- it correctly (the codeload form ends in the bare short hash and would
+  -- fall through to generic tar -xf). Verified byte-identical in content
+  -- to the codeload tarball for the same commit.
+  url          = "https://github.com/gretagen/tilemaker/archive/d8a8622.tar.gz",
+  sha256       = "8220f713d11f600aa52f514694b6f31d2e4bbe02732a104309f46efe79151c25",
+  deps         = {
+    -- base
+    "glibc", "util-linux", "libz",
+    -- text and font stack (WINGs renders through pango)
+    "glib", "pango", "freetype", "fontconfig", "harfbuzz",
+    -- image formats, all of them wired into libwraster
+    "libpng", "libjpeg-turbo", "giflib", "libtiff", "libwebp", "libjxl",
+    -- tprefs/wmiv extras
+    "libarchive", "libexif",
+    -- X11
+    "libX11", "libXau", "libXdmcp", "libxcb", "libXext", "libXrender",
+    "libXft", "libXinerama", "libXmu", "libXpm", "libXrandr", "libXres",
+    -- linked directly, not merely via libXmu
+    "libXt", "libICE", "libSM",
+  },
+  build_system = "custom",
+  build_script = "build-tilemaker.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/tilemaker"
+    .. " && test -f ${DESTDIR}/usr/lib/libWMaker.so"
+    .. " && test -f ${DESTDIR}/usr/etc/Tilemaker/WMRootMenu"
+    .. " && test -f ${DESTDIR}/usr/share/xsessions/tilemaker.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/tilemaker.1"
+    -- Smoke test: the staged binary must actually start and report its
+    -- version. LD_LIBRARY_PATH points into the stage because the three
+    -- in-tree libs (libWINGs.so.3, libWUtil.so.5, libwraster.so.6) exist
+    -- nowhere else on a clean builder. | binds tighter than &&, so the
+    -- grep only guards the version check, not the test chain above it.
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib"
+    .. " ${DESTDIR}/usr/bin/tilemaker --version | grep -q 'tilemaker 0.96.0'",
+}

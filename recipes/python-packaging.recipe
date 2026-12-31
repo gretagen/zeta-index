@@ -1,0 +1,17 @@
+-- python-packaging.recipe — 26.4: core packaging primitives (github
+-- pypa/packaging, BSD-2-Clause OR Apache-2.0). Pure python, flit_core
+-- backend; a pipx runtime dependency (its version parser). Built by
+-- the shared build-python-pkg.sh.
+
+return {
+  name           = "python-packaging",
+  version        = "26.4",
+  summary        = "Core utilities for Python packages (packaging)",
+  url            = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz",
+  sha256         = "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a",
+  deps           = { "python" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/packaging"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import packaging; import importlib.metadata as m; assert m.version('packaging') == '26.4'\"",
+}
