@@ -1007,6 +1007,7 @@ return {
   { name = "pwvucontrol", version = "0.5.3", summary = "PipeWire volume control applet (GTK4/libadwaita)", file_hash = "58d4829afa0711b6ee0b75410392ce3457730673193da6d0f7d54b7f570abdb2" },
   { name = "python", version = "3.14.7", summary = "The Python programming language", file_hash = "6836fdef2d909309cfb638def1200c0adc5bc6c8d6fbd28e2f4c27ac95ad770f" },
   { name = "python-argcomplete", version = "3.9.3", summary = "Shell completion for argparse (Python module)", file_hash = "f7badf1691946f3fafae9dbf98a63c007fba2a2c8ec15c7dd35756db11811069" },
+  { name = "python-base58", version = "2.1.1", summary = "Base58 and Base58Check encoding (Python module)", file_hash = "ec8c2f3004baabb602398535a10d279c5f51d8ff7a6ad1e62808dcb80422c867" },
   { name = "python-cairo", version = "1.29.2", summary = "Python bindings for cairo", file_hash = "e7d200827a4731462feb824524954938242385d9505364e04711028fad8e1e72" },
   { name = "python-filelock", version = "4.7.0", summary = "Cross-platform file locking library (Python module)", file_hash = "881492840369eef73808b105ac35f49fb420c610851581cb0d3e68f83cb1127f" },
   { name = "python-gobject", version = "3.56.3", summary = "Python bindings for GLib/GObject/GIO/GTK", file_hash = "db207475f9b9bdc76fe2a5063bad95520ef8b5654aa621773fdf59668475dae3" },
