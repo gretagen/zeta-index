@@ -1,0 +1,48 @@
+-- lavat.recipe, 3.0.0: a lava lamp simulator for the terminal by
+-- AngelJumbo, MIT licensed. One 654-line lavat.c with termbox2 vendored
+-- as termbox.h, so there is nothing to link beyond libc. It was not on
+-- the host and not in the index, and the copy sitting in ~/Downloads
+-- turned out to be byte-identical to the v3.0.0 tag archive, which is
+-- where the sha256 below comes from.
+--
+-- build_system is custom for two reasons. Upstream's makefile has no
+-- DESTDIR support at all, its install rule writes straight into
+-- $(PREFIX)/bin, so build-lavat.sh hands PREFIX the whole staging path
+-- instead of passing DESTDIR=. And CC has to be passed explicitly: this
+-- host has no cc symlink anywhere, so make's built-in CC=cc resolves to
+-- nothing and the build dies on its first line, the exact gap
+-- build-cbonsai.sh already documents.
+--
+-- deps is the closure verdict: the built binary's only NEEDED soname is
+-- libc.so.6, owned by glibc. termbox.h is vendored and nothing else is
+-- linked, so there is no ncurses entry, and the #include <math.h> is
+-- dead weight, lavat.c calls no math function at all, so there is no
+-- libm entry either.
+--
+-- The release is tag-only with zero uploaded assets, so the url is
+-- GitHub's generated archive for v3.0.0. The sha256 pins the content,
+-- which means an upstream retag would fail the build loudly rather than
+-- ship different bytes under the same version number.
+
+return {
+  name         = "lavat",
+  version      = "3.0.0",
+  summary      = "Lava lamp simulator for the terminal",
+  url          = "https://github.com/AngelJumbo/lavat/archive/refs/tags/v3.0.0.tar.gz",
+  sha256       = "c5364203a75395953560b173fae90c316b753a046acb8f557c9e684eec6d76ba",
+  deps         = { "glibc" },
+  build_system = "custom",
+  build_script = "build-lavat.sh",
+  test         = "test -x ${DESTDIR}/usr/bin/lavat"
+    -- -h returns out of parse_options before tb_init() is ever reached,
+    -- so the help path never touches the terminal, which is what makes
+    -- it safe to execute inside a build. The first clause asserts the
+    -- exit code that the pipelines below would otherwise swallow, since
+    -- a pipe reports grep's status, not lavat's. The two phrases pin
+    -- the 3.0.0 headline options, -G gravity and -g gradient, so a
+    -- stale or wrong binary cannot pass.
+    .. " && ${DESTDIR}/usr/bin/lavat -h >/dev/null"
+    .. " && ${DESTDIR}/usr/bin/lavat -h | grep -q 'Usage: lavat'"
+    .. " && ${DESTDIR}/usr/bin/lavat -h | grep -q 'Enable gravity'"
+    .. " && ${DESTDIR}/usr/bin/lavat -h | grep -q 'Enable gradient mode'",
+}

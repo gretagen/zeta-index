@@ -1,0 +1,24 @@
+-- polkit-kde-agent.recipe, 6.3.6: authentication agent that shows the
+-- polkit password dialog for Plasma sessions (upstream repo is
+-- polkit-kde/polkit-kde-agent-1, tarball polkit-kde-agent-1-6.3.6 from
+-- the stable plasma dir, LGPL-2.0). The -1 suffix is upstream's rename,
+-- the package keeps the Arch-style name polkit-kde-agent. Needs Qt Quick
+-- for the dialog, hence qtdeclarative, and polkit-qt-1 for the polkit
+-- client API. Init-agnostic: the agent is dbus/autostart activated, no
+-- units ship.
+
+return {
+  name           = "polkit-kde-agent",
+  version        = "6.3.6",
+  summary        = "polkit authentication agent for KDE Plasma sessions",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/polkit-kde-agent-1-6.3.6.tar.xz",
+  sha256         = "d48dcca9df143da737a970c53641a3542e2d26528c6410ebbbcfef87e49d2678",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative",
+                     "polkit-qt-1", "kcoreaddons", "kcrash", "kdbusaddons",
+                     "ki18n", "kwindowsystem" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name 'polkit-kde-authentication-agent-1' -type f | grep -q .",
+}

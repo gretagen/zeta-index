@@ -1,0 +1,17 @@
+-- libraw.recipe, 0.22.3: RAW camera photo decoder (libraw.org release
+-- tarball, LGPL-2.1). The GitHub tag tree ships only configure.ac and no
+-- autogen.sh, so the official tarball is the one that carries a ready
+-- ./configure; the toolchain's autotools branch runs it as-is. Krita
+-- reaches it through libkdcraw for RAW import.
+
+return {
+  name           = "libraw",
+  version        = "0.22.3",
+  summary        = "Library for reading RAW files from digital cameras",
+  url            = "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz",
+  sha256         = "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4",
+  deps           = { "glibc", "gcc", "libjpeg-turbo", "lcms2" },
+  build_system   = "autotools",
+  test           = "test -f ${DESTDIR}/usr/include/libraw/libraw.h"
+    .. " && ls ${DESTDIR}/usr/lib/libraw.so.* >/dev/null 2>&1",
+}

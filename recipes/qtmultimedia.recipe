@@ -1,0 +1,35 @@
+-- qtmultimedia.recipe, 6.8.2-2: Qt 6 multimedia module, REBUILT against
+-- qtbase 6.8.2-4. The shipped 6.8.2 tarball was built 2026-10-23, one day
+-- after qtbase 6.8.2-3, and was never rebuilt when qtbase moved to -4 on
+-- 2026-11-28 (FEATURE_vulkan=ON). QRhi is private API (Qt_6_PRIVATE_API)
+-- and is explicitly not ABI stable, and QFFmpegVideoBuffer reaches into it
+-- via QRhiCallback::registerCallback -> QRhi::addCleanupCallback. That
+-- mismatch is the prime suspect for the plasmashell SIGSEGV at
+-- si_addr=0x88 (null QRhi::d) when a VideoOutput renders a real frame.
+--
+-- custom build (build-qtmultimedia.sh) for two reasons, both documented
+-- there: FFmpeg 9 dropped AV_CODEC_CAP_SUBFRAMES so stock 6.8.2 will not
+-- compile, and gstreamer must stay OFF because the original payload shipped
+-- only the ffmpeg backend, so leaving it on would let Qt pick a different
+-- backend and make the A/B test pass for the wrong reason.
+--
+-- Deps copied verbatim from the proven 6.8.2 manifest.
+
+return {
+  name         = "qtmultimedia",
+  version      = "6.8.2-2",
+  summary      = "Qt 6 multimedia (audio/video) module",
+  url          = "https://github.com/qt/qtmultimedia/archive/refs/tags/v6.8.2.tar.gz",
+  sha256       = "50ea713f00a978478efda35661595d1275e7fbb8bc68d245fd6c752d1db13120",
+  deps         = { "glibc", "qtbase", "gcc", "qtdeclarative", "ffmpeg", "pulseaudio" },
+  build_system = "custom",
+  build_script = "build-qtmultimedia.sh",
+  -- Assert the three load-bearing artefacts: the libs plasmashell links,
+  -- the ffmpeg backend plugin QFFmpegVideoBuffer lives in, and the QML
+  -- module the video wallpaper imports. Also assert gstreamer stayed out,
+  -- so a future toolchain change cannot silently invalidate the A/B test.
+  test         = "test -e ${DESTDIR}/usr/lib/libQt6Multimedia.so.6"
+    .. " && test -e ${DESTDIR}/usr/plugins/multimedia/libffmpegmediaplugin.so"
+    .. " && test -e ${DESTDIR}/usr/qml/QtMultimedia/libquickmultimediaplugin.so"
+    .. " && ! test -e ${DESTDIR}/usr/plugins/multimedia/libgstreamermediaplugin.so",
+}

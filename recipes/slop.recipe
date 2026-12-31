@@ -1,0 +1,68 @@
+-- slop.recipe, 7.7: X11 region selection tool and maim's libslopy backend
+-- (github.com/naelstrof/slop, tag v7.7, GPL3).
+--
+-- The payload this replaces is a prebuilt Artix pkg.tar.zst served from
+-- zeta-nemesis. Its build chroot had icu-78.1 installed, so slop's CMake
+-- found ICU and defined CXXOPTS_USE_UNICODE, pinning the binary to
+-- libicuuc.so.78. The icu 78 -> 79 bump then left it unloadable:
+--   slop: error while loading shared libraries: libicuuc.so.78
+-- Building from source against this host removes that coupling entirely.
+--
+-- -DSLOP_UNICODE=OFF is the reason this rebuild exists. cxxopts only uses
+-- ICU to measure help-string width (option values are cxxopts::value<std::string>
+-- either way) and slop's help text is ASCII, so unicode mode buys nothing
+-- while re-attaching the binary to icu's major soname -- which is exactly
+-- what broke it. No ICU means no icu entry in deps either.
+--
+-- -DCMAKE_BUILD_TYPE=Release: upstream pins Debug through a CACHE variable.
+--
+-- deps are the closure verdict over the NEEDED set of slop and libslopy:
+-- libGL/libOpenGL/libGLX belong to libglvnd, libGLEW to glew, the C++ runtime
+-- to gcc/libgcc/libstdc++ (the db credits libstdc++.so.6 and libgcc_s.so.1
+-- to gcc first, so all three are named like every other C++ recipe here),
+-- the rest to the X11 stack. glm is build-time only (header-only, no soname)
+-- and ships as its own construct, so it stays out of the runtime manifest.
+
+return {
+  name           = "slop",
+  version        = "7.7-2",
+  summary        = "Select a region of the screen with a mouse (X11), maim's selection backend",
+  url            = "https://github.com/naelstrof/slop/archive/refs/tags/v7.7.tar.gz",
+  sha256         = "a69a6e5c41d7fff1c6aa35b367a5c5a6dc98e621fa9a1908808d6308c2b40f4e",
+  deps           = { "glibc", "gcc", "libgcc", "libstdc++", "libX11", "libXext",
+                     "libXrender", "glew", "libglvnd" },
+  build_system   = "cmake",
+  configure_args = {
+    "-DCMAKE_BUILD_TYPE=Release",
+    -- GNUInstallDirs picks lib64 on this host, but the libslopy the Artix
+    -- payload left behind lives in /usr/lib and that is where ldconfig
+    -- resolves it from today. Installing to lib64 as well would put two
+    -- copies of libslopy.so.7.7 on the loader path and let ldconfig pick
+    -- between them, so pin the libdir to match the file being replaced.
+    "-DCMAKE_INSTALL_LIBDIR=lib",
+    "-DSLOP_UNICODE=OFF",
+    -- glew.h pulls in GL/glu.h unless GLEW_NO_GLU is defined, and GLU's
+    -- headers live in a separate glu construct slop has no business
+    -- depending on: grep finds not one glu* call in slop's sources, so the
+    -- prototypes were never used and the flag costs nothing. It has to ride
+    -- on CMAKE_CXX_FLAGS because GLEW reads it as a preprocessor macro, not
+    -- as a CMake cache option, so -DGLEW_NO_GLU=ON alone would be ignored.
+    "-DCMAKE_CXX_FLAGS=-DGLEW_NO_GLU",
+    -- Arch/Artix link with --as-needed, and the reference slop binary
+    -- carries no libICE/libSM NEEDED entries even though CMake's FindX11
+    -- folds them into X11_LIBRARIES. Without this flag they ride along as
+    -- phantom deps of a library slop never calls, so the flag reproduces
+    -- the link the Artix payload was built with.
+    "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--as-needed",
+    "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--as-needed",
+  },
+  -- --version is answered straight out of cxxopts before any X11 or GL
+  -- setup, so it runs headless; LD_LIBRARY_PATH points the freshly staged
+  -- libslopy at the loader. The readelf guard is the regression test for
+  -- the icu soname breakage this rebuild exists to fix.
+  test           = "test -x ${DESTDIR}/usr/bin/slop"
+    .. " && test -f ${DESTDIR}/usr/lib/libslopy.so.7.7"
+    .. " && test -f ${DESTDIR}/usr/include/slop.hpp"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/slop --version"
+    .. " && ! readelf -d ${DESTDIR}/usr/bin/slop | grep -q libicu",
+}

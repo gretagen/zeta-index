@@ -1,0 +1,16 @@
+-- xapp-symbolic-icons.recipe — 1.1.2: symbolic icon set for GTK
+-- applications (github xapp-project/xapp-symbolic-icons, LGPL-3.0).
+-- Data only, arch any, plain meson. A xapp runtime dependency (the
+-- icons xapp's widgets reference).
+
+return {
+  name           = "xapp-symbolic-icons",
+  version        = "1.1.2",
+  summary        = "Symbolic icons for GTK applications and projects",
+  url            = "https://github.com/xapp-project/xapp-symbolic-icons/archive/refs/tags/1.1.2.tar.gz",
+  sha256         = "3d7f3d1e4936619986070a3932a9c545fd5deadebea5d492b1aa720b7c4132c2",
+  deps           = { "hicolor-icon-theme" },
+  build_system   = "meson",
+  configure_args = { "--buildtype=release", "--libdir=/usr/lib", "--wrap-mode=nodownload" },
+  test           = "test -n \"$(find ${DESTDIR}/usr/share/icons -name '*.svg' | head -1)\"",
+}
