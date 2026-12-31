@@ -1,6 +1,13 @@
--- foundation.recipe, 0.3.1: Haliade deployment/filesystem builder, three
+-- foundation.recipe, 0.3.2: Haliade deployment/filesystem builder, four
 -- commands: tower (place/clone/deploy/climb/enable-generators), capture
--- (ISO building, owns what `tower rebuild` used to do) and harness.
+-- (ISO building, owns what `tower rebuild` used to do), harness, and
+-- ladder (container session tool).
+--
+-- 0.3.2 pins c21e431 "add ladder": ladder gains the container session
+-- code extracted from tower (309 new lines; tower shrinks by 247 to
+-- match, "climb into the turbine"), on top of 57b9785 which reworks
+-- tower (+212/-47, boot/patch paths) and touches harness (+9). Source
+-- pinned to the exact commit on main.
 --
 -- 0.3.1 is the "patches" commit, one commit, +287/-79 across capture and
 -- tower only. harness is untouched.
@@ -40,10 +47,10 @@
 
 return {
   name         = "foundation",
-  version      = "0.3.1",
-  summary      = "Haliade system deployment tool (tower, capture, harness)",
-  url          = "https://github.com/gretagen/foundation/archive/989c1097c72685ba910794459579e70d62ca6822.tar.gz",
-  sha256       = "a2083e9a6fcb65b20f0742be710de52fe5f7f0ad556ad151f4d9221c088bb843",
+  version      = "0.3.2",
+  summary      = "Haliade system deployment tool (tower, capture, harness, ladder)",
+  url          = "https://github.com/gretagen/foundation/archive/c21e431597e348e05d91066f3871faa06e12800c.tar.gz",
+  sha256       = "a10b3751ceeb5dda0714719126a1a7ca6421b30edd33da5e197a12b45563995e",
   deps         = { "bash", "btrfs-progs", "e2fsprogs", "util-linux",
                    "dosfstools", "limine", "rsync", "chronos",
                    "bubblewrap", "xorriso", "squashfs-tools", "gdisk" },
@@ -63,5 +70,10 @@ return {
     .. " && grep -q 'ensure_merge()' ${DESTDIR}/usr/bin/tower"
     -- 0.3.0: no conflict markers, no sysrq-reboot die left behind.
     .. " && ! grep -q '^<<<<<<<' ${DESTDIR}/usr/bin/tower"
-    .. " && ! grep -q 'sysrq-trigger; }' ${DESTDIR}/usr/bin/capture",
+    .. " && ! grep -q 'sysrq-trigger; }' ${DESTDIR}/usr/bin/capture"
+    -- 0.3.2: ladder ships and passes its own syntax/usage contract.
+    .. " && test -x ${DESTDIR}/usr/bin/ladder"
+    .. " && bash -n ${DESTDIR}/usr/bin/ladder"
+    .. " && ${DESTDIR}/usr/bin/ladder | grep -q 'Usage: ladder'"
+    .. " && ${DESTDIR}/usr/bin/ladder | grep -q 'attached with the harness'",
 }
