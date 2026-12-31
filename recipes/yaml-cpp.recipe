@@ -1,0 +1,20 @@
+-- yaml-cpp.recipe, 0.8.0: YAML parser library (github jbeder/yaml-cpp,
+-- tag 0.8.0, MIT). Pulled in by OpenColorIO. Shared, because
+-- YAML_BUILD_SHARED_LIBS otherwise defaults to off and only the static
+-- archive would land. Built through a script: 0.8.0 misses
+-- #include <cstdint> in emitterutils.cpp and does not compile with
+-- GCC 13+ (see build-yaml-cpp.sh).
+
+return {
+  name           = "yaml-cpp",
+  version        = "0.8.0",
+  summary        = "YAML parser and emitter library for C++",
+  url            = "https://github.com/jbeder/yaml-cpp/archive/refs/tags/0.8.0.tar.gz",
+  sha256         = "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+  deps           = { "glibc", "gcc" },
+  build_system   = "custom",
+  build_script   = "build-yaml-cpp.sh",
+  test           = "test -f ${DESTDIR}/usr/include/yaml-cpp/yaml.h"
+    .. " && test -f ${DESTDIR}/usr/lib/libyaml-cpp.so"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/yaml-cpp.pc",
+}

@@ -1,0 +1,39 @@
+-- wezterm.recipe, 20240203.110809.5046fc22.r1021.gd3ea91de: GPU
+-- terminal emulator and multiplexer (github.com/wezterm/wezterm).
+--
+-- Upstream stopped tagging after 20240203 and the nightly tag moves, so
+-- the source is a git URL pinned to a master commit in the build script;
+-- the version is that tag plus the 1021 commits and the short sha, which
+-- is also what Arch ships. A git URL rather than a tarball because
+-- GitHub archives omit submodules, and deps/freetype cannot build
+-- without zlib, libpng and freetype2 on disk. sha256 does not apply to
+-- git sources, so it is absent.
+--
+-- Built with distro-defaults so wezterm's own update check is off, and
+-- with the default vendored fonts, so JetBrains Mono and Roboto come
+-- from the binary rather than needing font packages.
+--
+-- Deps are Arch's wezterm list with the fonts dropped (vendored) and
+-- the zeta spellings applied: libX11, xkbcommon.
+
+return {
+  name           = "wezterm",
+  version        = "20240203.110809.5046fc22.r1021.gd3ea91de",
+  summary        = "GPU-accelerated terminal emulator and multiplexer (wezterm)",
+  url            = "https://github.com/wezterm/wezterm.git",
+  deps           = { "glibc", "gcc", "glib", "bash", "fontconfig",
+                     "libX11", "libxcb", "xkbcommon", "libxkbcommon-x11",
+                     "wayland", "xcb-util", "xcb-util-image", "openssl",
+                     "libgit2", "libssh2", "libz", "zstd",
+                     "hicolor-icon-theme" },
+  build_system   = "custom",
+  build_script   = "build-wezterm.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/wezterm"
+    .. " && test -x ${DESTDIR}/usr/bin/wezterm-gui"
+    .. " && test -x ${DESTDIR}/usr/bin/wezterm-mux-server"
+    .. " && test -f ${DESTDIR}/usr/share/applications/wezterm.desktop"
+    .. " && test -f ${DESTDIR}/usr/share/icons/hicolor/scalable/apps/org.wezfurlong.wezterm.svg"
+    .. " && test -f ${DESTDIR}/usr/share/zsh/site-functions/_wezterm"
+    -- the .tag written by the build script must be what the binary reports
+    .. " && ${DESTDIR}/usr/bin/wezterm --version | grep -q 20240203",
+}

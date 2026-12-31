@@ -1,0 +1,60 @@
+-- polybar.recipe, 3.7.2: highly customizable status bar for X11 (MIT,
+-- same version Arch ships). Nothing polybar-facing exists in this
+-- index yet: no package, no recipe, no payload.
+--
+-- The dependency list comes from cmake/libpoly.cmake, not the README:
+-- Threads, CairoFC and LibUV are unconditional, the rest are gated by
+-- checklib, which enables a feature only when the library is already
+-- on the machine. All three of libuv, xcb-util-xrm and libmpdclient
+-- were missing from the index, which is why they are packaged first
+-- in this batch: without libuv the configure step dies outright, and
+-- without the other two the mpd module and the ${xrdb:...} config
+-- references silently switch off.
+--
+-- Two things deliberately off. BUILD_DOC is a hard FATAL_ERROR when
+-- sphinx-build is absent and python-sphinx is not in this index, so
+-- the man page is skipped rather than pulling a docs toolchain in.
+-- i3 support switches itself off through checklib, which looks for the
+-- i3 binary and finds none. jsoncpp appears in Arch's dep list but
+-- nothing under cmake/ or src/ references it, so it stays out.
+--
+-- C++, so gcc rides along for libstdc++.
+--
+-- One build fix: polybar 3.7.2 is from August 2024 and its ipc and
+-- utils headers use uint8_t and uint32_t without including <cstdint>,
+-- which stopped coming in transitively with recent GCC (this box is on
+-- g++ 16). Every error in the first build log traces back to that,
+-- including the static_assert size mismatches, which only fail because
+-- the member declarations above them did not parse. The second build
+-- got to the link and died on FT_Done_FreeType: renderer.cpp pulls
+-- freetype in through cairo's freetype headers, and cairo's .pc only
+-- says -lcairo, so the symbol has no provider on the command line.
+-- Upstream fixed that with find_package(Freetype REQUIRED) after
+-- 3.7.2, which this release predates.
+--
+-- POLYBAR_FLAGS is the project's own cache variable for extra compile
+-- flags, and cxx.cmake appends it to the linker flags as well, so one
+-- setting covers both problems: forcing <cstdint> in beats patching
+-- three headers, and -lfreetype lands on the link line. The backslashes
+-- keep each space attached through the shell zeta-makepkg runs the
+-- configure line with.
+
+return {
+  name           = "polybar",
+  version        = "3.7.2",
+  summary        = "Highly customizable status bar for X11 window managers",
+  url            = "https://github.com/polybar/polybar/releases/download/3.7.2/polybar-3.7.2.tar.gz",
+  sha256         = "e2feacbd02e7c94baed7f50b13bcbf307d95df0325c3ecae443289ba5b56af29",
+  deps           = { "glibc", "gcc", "libuv", "cairo", "libxcb",
+                     "xcb-util-image", "xcb-util-wm", "xcb-util-cursor",
+                     "xcb-util-xrm", "alsa-lib", "pulseaudio", "libmpdclient",
+                     "libnl", "curl", "freetype" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_DOC=OFF",
+                     "-DPOLYBAR_FLAGS=-include\\ cstdint\\ -lfreetype",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/polybar"
+    .. " && test -x ${DESTDIR}/usr/bin/polybar-msg"
+    .. " && test -f ${DESTDIR}/etc/polybar/config.ini",
+}

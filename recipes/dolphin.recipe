@@ -1,0 +1,29 @@
+-- dolphin.recipe, 25.12.4: KDE file manager
+-- (download.kde.org stable release-service 25.12.4, GPL-2.0). The
+-- 26.x line asks for KF 6.23 and the index carries KF6 6.13.0, so the
+-- 25.12 series is the newest that still declares KF6_MIN_VERSION 6.9,
+-- which our framework set satisfies. Baloo found at configure time
+-- pulls in the Multimedia find for video thumbnails, hence qtmultimedia.
+-- UserFeedback is found on the build host and gets linked, so it joins
+-- the closure. PackageKit is absent from the index and stays off.
+
+return {
+  name           = "dolphin",
+  version        = "25.12.4",
+  summary        = "KDE file manager",
+  url            = "https://download.kde.org/stable/release-service/25.12.4/src/dolphin-25.12.4.tar.xz",
+  sha256         = "86a07172b3d0646ba396412a8fb1cddd8c2b8ba2651d913ccbdb22ec34d75c55",
+  deps           = { "glibc", "gcc", "qtbase", "qtmultimedia", "baloo",
+                     "kbookmarks", "kcodecs", "kcolorscheme", "kcompletion",
+                     "kconfig", "kcoreaddons", "kcrash", "kdbusaddons",
+                     "kfilemetadata", "kguiaddons", "ki18n", "kiconthemes",
+                     "kio", "kcmutils", "knewstuff", "knotifications",
+                     "kparts", "kservice", "ktextwidgets", "kuserfeedback",
+                     "kwidgetsaddons", "kwindowsystem", "kxmlgui", "solid" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "test -x ${DESTDIR}/usr/bin/dolphin"
+    .. " && find ${DESTDIR}/usr -path '*kf6/parts/dolphinpart.so' | grep -q .",
+}

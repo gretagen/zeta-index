@@ -1,0 +1,26 @@
+-- lua-filesystem — 1.9.0: luafilesystem (lfs), the C directory/file
+-- module (github.com/lunarmodules/luafilesystem tag v1_9_0).
+-- Ported on demand: luakit requires "lfs" both at build time
+-- (apidoc docgen) and at RUNTIME (lib/adblock, lib/styles,
+-- lib/lousy/uri, lib/userscripts, lib/unique_instance), and neither
+-- the module nor any provider existed. Built against luajit's
+-- headers (luakit embeds luajit, so that's the ABI that matters) and
+-- installed to /usr/lib/lua/5.1/ — on luajit's default package.cpath.
+-- Plain lua symbols stay undefined in the .so and resolve against
+-- the host executable (luakit links -Wl,--export-dynamic), so only
+-- libc is a hard NEEDED; luajit is declared as the ABI owner.
+
+return {
+  name         = "lua-filesystem",
+  version      = "1.9.0",
+  summary      = "luafilesystem (lfs) C module for LuaJIT/Lua 5.1",
+  url          = "https://github.com/lunarmodules/luafilesystem/archive/refs/tags/v1_9_0.tar.gz",
+  sha256       = "1142c1876e999b3e28d1c236bf21ffd9b023018e336ac25120fb5373aade1450",
+  deps         = { "glibc", "luajit" },
+  build_system = "custom",
+  build_script = "build-lua-filesystem.sh",
+  test         = "test -f ${DESTDIR}/usr/lib/lua/5.1/lfs.so"
+    -- staged load: point luajit's cpath at the stage and exercise the API
+    .. " && LUA_CPATH=${DESTDIR}/usr/lib/lua/5.1/?.so"
+    .. " luajit -e \"assert(require('lfs').currentdir())\"",
+}
