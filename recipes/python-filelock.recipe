@@ -1,0 +1,16 @@
+-- python-filelock.recipe — 4.7.0: cross-platform file locks (github
+-- tox-dev/filelock, Unlicense). Pure python, hatchling backend; a
+-- pipx runtime dependency. Built by the shared build-python-pkg.sh.
+
+return {
+  name           = "python-filelock",
+  version        = "4.7.0",
+  summary        = "Cross-platform file locking library (Python module)",
+  url            = "https://files.pythonhosted.org/packages/fd/31/6a97257d2f6c287adae314ac5cdaf20fd89d700497daacbb16b9fa415b73/filelock-4.7.0.tar.gz",
+  sha256         = "e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076",
+  deps           = { "python" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/filelock"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import filelock; import importlib.metadata as m; assert m.version('filelock') == '4.7.0'\"",
+}

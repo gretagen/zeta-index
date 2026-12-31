@@ -1,0 +1,33 @@
+-- openexr.recipe, 3.5.5: EXR image format library (github
+-- AcademySoftwareFoundation/openexr, tag v3.5.5, BSD-3-Clause).
+-- Provides .exr/.hdr support in Krita; Krita's own FindOpenEXR.cmake
+-- explicitly aliases OpenEXR::IlmImf to OpenEXR::OpenEXR for 3.x, so the
+-- current major is fine. Needs imath (installed first).
+
+return {
+  name           = "openexr",
+  version        = "3.5.5",
+  summary        = "EXR image format library (IlmBase/OpenEXR)",
+  url            = "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.5.5.tar.gz",
+  sha256         = "c31d62f76cec06f738d4521f4062b51977e3cf6fb2644a1d505de3d291d78e2d",
+  deps           = { "glibc", "gcc", "imath", "libdeflate" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF", "-DOPENEXR_INSTALL_EXAMPLES=OFF",
+                     -- OpenEXRCore uses __builtin_cpu_supports, whose
+                     -- __cpu_indicator_init lives only as a versioned symbol
+                     -- in libgcc_s and as a hidden one in libgcc.a; without
+                     -- -lgcc the shared object ships it undefined and nothing
+                     -- links against it (the same bug LibreELEC hit with
+                     -- libde265). CMAKE_SHARED_LINKER_FLAGS is too early on
+                     -- the line to pull the archive in; STANDARD_LIBRARIES
+                     -- is appended after the objects, which is where it works.
+                     "-DCMAKE_C_STANDARD_LIBRARIES=-lgcc",
+                     "-DCMAKE_CXX_STANDARD_LIBRARIES=-lgcc",
+                     -- the examples and website are not part of a distro
+                     -- package; website/src still compiles, it is
+                     -- unconditional upstream
+                     "-DOPENEXR_BUILD_EXAMPLES=OFF", "-DBUILD_WEBSITE=OFF" },
+  test           = "test -f ${DESTDIR}/usr/include/OpenEXR/ImfHeader.h"
+    .. " && test -f ${DESTDIR}/usr/lib/cmake/OpenEXR/OpenEXRConfig.cmake",
+}

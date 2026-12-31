@@ -1,0 +1,44 @@
+-- fluidsynth.recipe, 2.6.4: SoundFont2 software synthesizer
+-- (github.com/FluidSynth/fluidsynth, LGPL-2.1-or-later). New to the
+-- index: LMMS's sf2_player plugin does
+-- PKG_CHECK_MODULES(FLUIDSYNTH fluidsynth>=1.0.7) and links
+-- libfluidsynth, so without this package the SoundFont instrument (one
+-- of LMMS's main synth paths) silently does not build.
+--
+-- Kept init-agnostic: -Denable-systemd=OFF ships no unit files.
+-- libinstpatch (DLS/GIG loading) stays off, LMMS never loads those
+-- through fluidsynth; ladspa is off because ladspa.h is not in the
+-- index; sdl2/dbus extras: dbus on (in index), sdl2 off (CLI only).
+
+return {
+  name         = "fluidsynth",
+  version      = "2.6.4",
+  summary      = "SoundFont2 software synthesizer library",
+  url          = "https://github.com/FluidSynth/fluidsynth/archive/refs/tags/v2.6.4.tar.gz",
+  sha256       = "ee31ce876b17ab2d0e65f8f53269e99994e9b0621bf870dfdd1d2da750a10f9f",
+  deps         = { "glibc", "gcc", "glib", "readline", "dbus", "alsa-lib",
+                     "jack2", "pulseaudio", "libsndfile", "portaudio" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     -- this host's GNUInstallDirs picks lib64, but
+                     -- pkg-config's default pc_path only searches
+                     -- /usr/lib/pkgconfig; pin lib so fluidsynth.pc
+                     -- is visible to every consumer after provide
+                     "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF",
+                     "-Denable-systemd=OFF",
+                     "-Denable-libinstpatch=OFF",
+                     "-Denable-ladspa=OFF",
+                     "-Denable-sdl2=OFF",
+                     "-Denable-dbus=ON",
+                     "-Denable-readline=ON",
+                     "-Denable-alsa=ON",
+                     "-Denable-jack=ON",
+                     "-Denable-pulseaudio=ON",
+                     "-Denable-portaudio=ON",
+                     "-Denable-libsndfile=ON",
+                     "-Wno-dev" },
+  test         = "find ${DESTDIR}/usr -name 'libfluidsynth.so.3' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'fluidsynth.pc' | grep -q ."
+    .. " && test -x ${DESTDIR}/usr/bin/fluidsynth",
+}
