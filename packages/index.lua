@@ -62,6 +62,7 @@ return {
   { name = "cairo", version = "1.18.4", summary = "2D graphics library with Xlib/XCB surfaces", file_hash = "e601955f9d6377c4b137a1ae75a99b7a0d27478109491f7a9e53772af9e633fe" },
   { name = "cairomm", version = "1.15.4", summary = "C++ bindings for the Cairo graphics library", file_hash = "9fdf9216ef397b6b6f9f7811cce4e1b160e6a5ae316d029a65924eea8d75d86d" },
   { name = "caja", version = "1.28.0", summary = "File manager for MATE", file_hash = "725b4b60b5f351e20c0f484c18fa3c79d1bd3aac8709a23858379b339ad5c28f" },
+  { name = "cassette", version = "0.1.0", summary = "Terminal music and video player (Rust TUI, mpv video backend)", file_hash = "" },
   { name = "cava", version = "1.0.0", summary = "Console-based audio visualizer for ALSA, PulseAudio and PipeWire", file_hash = "247e3b5630d16f31c2a8ad62aa9b6a78f5ae933a95b16be04f13298c3b3edef7" },
   { name = "cbonsai", version = "1.4.2", summary = "Bonsai tree generator for the terminal (ncurses)", file_hash = "2f8d7313e0217ab14eb70ce3ba0b0208999b6b10869167f03b4662de040a496f" },
   { name = "cfdisk", version = "2.42", summary = "Curses-based disk partition table editor (from util-linux)", file_hash = "73296fa0d93e6328f933add94c13d81c87f7a7fd686befe79746a95f146d4046" },
