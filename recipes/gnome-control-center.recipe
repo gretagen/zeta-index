@@ -1,7 +1,14 @@
 -- gnome-control-center recipe — 51.1: GNOME Settings. Init-agnostic:
 -- plain meson, no units of its own. Tests/docs/snap off. Samba is
--- deliberately not declared yet — the closure check decides whether the
--- file-sharing panel really links it (BLFS lists it, meson may not).
+-- deliberately not declared yet — the closure check decides whether
+-- the file-sharing panel really links it (BLFS lists it, meson may not).
+-- Custom script instead of build_system=meson: meson records
+-- RPATH=/usr/lib64 (several .pc files point there) and that dir held
+-- an orphaned GLib 2.88 which shadowed the real 2.90 through the
+-- RPATH (libgtk-4: undefined symbol g_timeout_source_new_ns). The
+-- orphan is removed system-side; the script strips the RPATH from
+-- every staged file with patchelf so the binary cannot be shadowed
+-- again.
 
 return {
   name           = "gnome-control-center",
@@ -16,10 +23,10 @@ return {
                      "udisks2", "shared-mime-info", "tecla", "blueprint-compiler", "ibus",
                      "gobject-introspection", "upower", "gsettings-desktop-schemas",
                      "libwacom", "libsecret", "polkit", "gcr-4", "networkmanager" },
-  build_system   = "meson",
-  configure_args = { "--buildtype=release", "--libdir=/usr/lib", "--wrap-mode=nodownload",
-                     "-Dtests=false", "-Ddocumentation=false", "-Dsnap=false" },
+  build_system   = "custom",
+  build_script   = "build-gnome-control-center.sh",
   test           = "test -x ${DESTDIR}/usr/bin/gnome-control-center"
     .. " && test -x ${DESTDIR}/usr/libexec/gnome-control-center-search-provider"
-    .. " && ${DESTDIR}/usr/bin/gnome-control-center --version | grep -q 51",
+    .. " && ${DESTDIR}/usr/bin/gnome-control-center --version | grep -q 51"
+    .. " && ! readelf -d ${DESTDIR}/usr/bin/gnome-control-center | grep -q RPATH",
 }

@@ -1,0 +1,32 @@
+-- vis.recipe, 0.9.r551.g4f482fe5: modal vi-like editor with Lua
+-- scripting (github.com/martanne/vis at 4f482fe, the commit Arch
+-- packages; ISC). Upstream has not tagged since v0.9 (2024-05-01):
+-- Arch pins master for the same reason, and only a post-v0.9 commit
+-- drops the libtermkey requirement that would otherwise need a port
+-- (libtermkey is absent from this index). Built from a commit archive
+-- (rustdesk pattern); VERSION is passed to make because the tarball
+-- has no .git and the Makefile would fall back to its "v0.9-git"
+-- placeholder. --disable-tre: libtre is not in this index and the
+-- POSIX regex path (text-regex.c) is upstream's own fallback.
+-- lpeg must be installed on the host before building: configure
+-- probes pkg-config lpeg and links it so the lexers' require("lpeg")
+-- resolves (provide lpeg first).
+
+return {
+  name           = "vis",
+  version        = "0.9.r551.g4f482fe5",
+  summary        = "Modal vi-like editor with Lua scripting",
+  url            = "https://github.com/martanne/vis/archive/4f482fe5052d3b6b05480bd4ada19b2773e8a90b.tar.gz",
+  sha256         = "2334797b0ef35b60c767cf44fb42269e1e277647ba350be170199b47bde0cb0a",
+  deps           = { "acl", "bash", "file", "glibc", "lua", "ncurses", "lpeg" },
+  build_system   = "custom",
+  build_script   = "build-vis.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/vis"
+    .. " && ${DESTDIR}/usr/bin/vis -v | grep -q 'vis v0.9.r551.g4f482fe5 +curses +lua +lpeg +acl'"
+    -- lpeg must have been linked in, tre must not have been
+    .. " && ! ${DESTDIR}/usr/bin/vis -v | grep -q '+tre'"
+    .. " && test -f ${DESTDIR}/etc/vis/visrc.lua"
+    .. " && test -f ${DESTDIR}/usr/share/vis/lexers/lua.lua"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/vis.1"
+    .. " && test -f ${DESTDIR}/usr/share/doc/vis/LICENSE",
+}

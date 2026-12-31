@@ -1,0 +1,22 @@
+-- pipx.recipe — 1.22.0: install Python CLI apps in isolated venvs
+-- (github pypa/pipx, MIT). Pure python, hatchling (via the
+-- python_sbom_backend wrapper) backend; built by the shared
+-- build-python-pkg.sh. Runtime deps are the four leaf constructs plus
+-- platformdirs and pip itself (pipx drives pip under the hood).
+-- Declarative management of pipx apps goes through the pipx-generator
+-- nacelle plugin, not this construct.
+
+return {
+  name           = "pipx",
+  version        = "1.22.0",
+  summary        = "Install Python CLI apps in isolated virtual environments",
+  url            = "https://files.pythonhosted.org/packages/1d/62/93c6a51694d7d498fd22c2bc238fc90a061cb4ecdeeb36fe4c04ff24ec9f/pipx-1.22.0.tar.gz",
+  sha256         = "d0243932515d2424182cf5c679c6f814858bf3ebe77613c22c3ef8381e0f09f7",
+  deps           = { "python", "pip", "python-argcomplete", "python-filelock",
+                     "python-packaging", "python-platformdirs", "python-userpath" },
+  build_system   = "custom",
+  build_script   = "build-python-pkg.sh",
+  test           = "test -x ${DESTDIR}/usr/bin/pipx"
+    .. " && test -d $(echo ${DESTDIR}/usr/lib/python*/site-packages)/pipx"
+    .. " && PYTHONPATH=$(echo ${DESTDIR}/usr/lib/python*/site-packages) python3 -c \"import pipx; import importlib.metadata as m; assert m.version('pipx') == '1.22.0'\"",
+}

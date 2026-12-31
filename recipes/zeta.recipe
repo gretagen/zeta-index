@@ -1,34 +1,218 @@
--- zeta.recipe — Zeta package manager 1.0.71: zip/whl payload extraction
--- (zipinfo two-phase safety, strip via temp moves — needed for the noto-cjk
--- font releases) plus install hooks that run after archive extraction
--- (ownership/mode fixes staging cannot express, e.g. the dbus launch
--- helper root:messagebus 4750 — manifest validation now allows the
--- archive+install combination). Payload mirrors the previous package
--- exactly: launcher
--- + entry point + library tree; the launcher resolves zeta.lua relative
--- to itself, so staged runs work for the -Help smoke test.
+-- zeta.recipe, Zeta package manager 2.8-9: HEAD eb19dc6, four commits past
+-- 2.8-8's pin (c0578b7), tree clean and in sync with origin/main, so the
+-- archive below is fetchable by anyone.
 --
--- archive_format "zst" keeps the established .tar.zst naming (zeta's
--- extractor auto-detects the compression regardless of the extension).
+-- 3ca1681 ("lo") reworks the provide flow in lib/actions.lua (+33/-74):
+-- the batch now runs in explicit phases — resolve first (cached payloads
+-- land in pre_fetched right away, only the misses join the download
+-- batch), then one verify pass over every payload, then staging behind a
+-- preflight that runs before the first extract so an ENOSPC aborts with
+-- nothing staged, and commit stays last so nothing on disk is touched
+-- until every construct is staged. The old per-item stage_now helper and
+-- the duplicate on_idle callback are gone from the file entirely; both
+-- directions are pinned below (pre_fetched present, stage_now absent),
+-- the same trick the /usr/lib-first clause uses.
+--
+-- ef420a0 merges origin/main; 10e8042 adds twelve quotes but also left a
+-- stray '*' after the POTATO line, which luac rejects with "unexpected
+-- symbol near '*'"; eb19dc6 removes it. No clause pins the quote text —
+-- the loadfile loop over every shipped library file is the gate that
+-- catches this class of breakage, and it is why the recipe insists on
+-- parsing each one.
+--
+-- 5731dba adds zeta-monsters and extra-generators to TRUSTED_REPOS.
+-- Without zeta-monsters the gate refused the sixteen payloads that live
+-- under files.spectoria.dev/zeta-monsters/ (rust, gcc, linux-bin,
+-- linux-headers, rtw89 and the eleven linux-firmware-*), because
+-- origin_label() maps that path segment to a repository name. c0578b7
+-- adds a quote.
+--
+-- 4f23d72 makes install hooks visible during -Transcend. Transcend stages
+-- upgrades inside begin_extract_row, which turns narration off, and
+-- log.step returns immediately when narration is off, so the hook line
+-- was never printed even though the hook ran; -ReProvide never disables
+-- narration, which is why it showed there. log.lua gains step_loud,
+-- which settles the row the way log.ok and log.warn do, and the four
+-- install sites in builder.lua call it.
+--
+-- The 2.8-6 provide-time hook is unchanged: it vacates packages/ and
+-- dependencies/ into constructs/ and dependents/, guarded
+-- source-present/target-absent, and leaves .migrated to db.lua.
+--
+-- The history branches and merges: 984ec7a and 7c3ad71 sit on a line
+-- cut from 048d8a5, a0a17bf sits on its own line from df777c1, and
+-- 5ff6836 merges them before d4237b6, 58b8fc9, 616b4b8 and 690114d run
+-- on top. Both the provenance gates and the fetch.lua machinery
+-- survived that merge, which was worth checking rather than assuming:
+-- the branch base predates them, so a bad resolution would have
+-- silently dropped the hunfree and thirdparty refusals.
+--
+-- a0a17bf is the substantive change: lib/db.lua (+378) renames the
+-- installed-package database to installed-constructs. The registries
+-- become constructs/, dependents/ and isolated/, the kinds become
+-- "construct" and "dependent", and the move is a two-step migration
+-- recorded in <state_dir>/.migrated (MIGRATION_SCHEMA 2): step 0 to 1
+-- lifts legacy flat entries into constructs/ and derives the dependents
+-- back-references from deps, step 1 to 2 vacates the pre-rename
+-- packages/ and dependencies/ directories. The marker is written only
+-- after the new layout is verified, so a directory that refuses to
+-- move aborts every command instead of quietly reporting an empty
+-- database. The twelfth test clause pins the marker.
+--
+-- 984ec7a, 58b8fc9, 616b4b8 and 690114d are output and cleanup work:
+-- lib/log.lua's bullets are redrawn (error, commit, checksum and a new
+-- provide bullet), the narration-gate explanation moves to
+-- spinner.lua, spinner.lua grows by 55 lines, and the cleanup pass
+-- removes 153, including archive.lua's absolute-symlink rewrite that
+-- repacked Arch help-doc tarballs. d4237b6 adds three quotes and
+-- 7c3ad71 adds 63 lines of tests (a new fetch suite plus checksum and
+-- log cases).
+--
+-- 984ec7a also deletes THIRD_PARTY_NOTICES while lib/spinner.lua still
+-- says "See THIRD_PARTY_NOTICES" in its copyright line. Nothing in the
+-- payload referenced the file, build-zeta.sh ships bin/zeta, zeta.lua
+-- and lib only, so that is a dangling reference in the source tree
+-- rather than a broken package.
+--
+-- df777c1 comments out the log.detail line that 755e7d3 added to mark
+-- an ld.so.conf rewrite: the repair now happens silently, because that
+-- extra line made the commit output look like garbage. That is the
+-- whole revision, one line in lib/commit.lua. It earns a version suffix
+-- but no new test clause: the read-before-write the eleventh clause
+-- pins is untouched, so the gate still distinguishes this build from a
+-- pre-755e7d3 one, and the source archive sha below already pins the
+-- line's absence.
+--
+-- 755e7d3 turns the ld.so.conf write from create-once into a repair:
+-- the file is read first and rewritten only when its content differs
+-- from the wanted text, so a root that already carries the old /lib-first
+-- order gets corrected instead of being skipped by the previous
+-- path.exists() guard. The eleventh test clause pins the read, which is
+-- the half a revert would drop.
+--
+-- ec47921 swaps the two directories written into the ld.so.conf that
+-- commit.run_system_ops generates for a non-host root: /usr/lib now
+-- comes first and /lib second, because Qt resolves against /lib and
+-- finds the wrong libraries in the old order. The rest of the commit
+-- is eight added lines in lib/quotes.lua, spread across the update,
+-- delete and list pools. The new test clause pins the order with a
+-- fixed-string grep, and because the old text cannot contain the new
+-- one, that single clause fails on either direction of a revert.
+--
+-- d92055d and 0d5f627 add the symlink hygiene in commit.apply's
+-- place_one: a real directory where the manifest ships a symlink (stale
+-- provisioning layout, e.g. kbd's /usr/share/keymaps/ppc -> mac) is
+-- moved into the shadow tree first so the swap can land, instead of
+-- ln/mv refusing or the old ln -sfn silently nesting a link inside the
+-- directory. The end-of-commit shadow sweep discards the stale dir. A
+-- commit suite test pins the behavior.
+--
+-- 048d8a5 reworks lib/fetch.lua (+259) for speed: get_parallel() grows a
+-- monitor loop with optional heavy_first (probe sizes and launch the big
+-- transfers first), max_jobs, on_complete and on_idle callbacks so a
+-- caller can interleave its own work with the downloads, plus
+-- settle_row() so a staged package's step lines land on a clean line
+-- instead of on top of an open progress bar, and an uptime() helper
+-- because os.clock is CPU time and the child curl processes are not in
+-- it.
+--
+-- af74c38 and efd9714 add the provenance warnings across lib/repo.lua
+-- (+36), lib/config.lua (+12), lib/cli.lua (+14) and lib/actions.lua
+-- (+310): a construct served from zeta-providence is refused unless
+-- cfg.hunfree is set, the --allow-heavy-and-proprietaryslop flag or
+-- ZETA_HUNFREE is given, and a construct from a repository outside the
+-- acknowledged set is refused unless cfg.thirdparty or
+-- --trust-thirdparty is given, both printing the reason through
+-- log.warn so they carry the warn bullet and a quote. The help text
+-- lists both new flags, warn_stage_fit() reports payloads that do not
+-- fit their staging tree, and an already-provided item now says so
+-- instead of failing the batch.
+--
+-- 137e5d5 and 7264da0 touch lib/quotes.lua only.
+--
+-- The payload is unchanged in shape: launcher plus zeta.lua plus the
+-- library tree, byte-for-byte the layout of 2.7 (the launcher finds
+-- ../lib/zeta/zeta.lua relative to itself).
+--
+-- The gate is the same nine clauses as 2.5 through 2.8-1, plus two for
+-- the ld.so.conf work and one for the database migration: every lib
+-- file loadfile()-checked, which is what failed 2.5 over one missing
+-- comma, the adopt.lua and -Remove removals, the rooted ldconfig guard,
+-- the /usr/lib-first order, the read that makes that order repairable,
+-- the .migrated marker behind the registry rename, and a -Help smoke
+-- test that works staged because the launcher resolves zeta.lua
+-- relative to itself. 2.8-10 carries the transcend hook work
+-- (313d388): db.record stores a manifest file_hash, -Transcend stages
+-- same-version constructs whose manifest drifted (install hooks now
+-- fire for manifest fixes without a version bump), and the repo
+-- parser keeps the index-side fingerprint. 2.8-11 wires -Inspect
+-- into the dispatch table (8fb8708) with its tests (75d13db); the
+-- gate asserts the dispatch entry so a parse-but-undispatched command
+-- cannot ship again. 2.8-12 splits lib/quotes.lua into lib/quotes/
+-- per-command modules (99b3ef7), which is why the parse gate is now
+-- a recursive find instead of a lib/*.lua glob. 2.8-13 adds the
+-- hal-lynucks repository to TRUSTED_REPOS (fa5144c). Built from the
+-- exact commit on main.
 
 return {
   name           = "zeta",
-  version        = "1.0.71",
+  version        = "2.8-13",
   summary        = "Zeta package manager for Haliade system",
-  url            = "https://github.com/gretagen/ZETA/archive/76a139e370d891ab08843b50e906d0ccb2343295.tar.gz",
-  sha256         = "b7e366688e4fb428ae197e83f87b3234270aa54b043984d39e63f5b4b00b37b3",
+  url            = "https://github.com/gretagen/ZETA/archive/fa5144ca65936f47501672ea7b4b38f5476beec2.tar.gz",
+  sha256         = "477a49a3242c13e2c61c84d7587c0c67a49013bb05ffd14d5ddd7e8cb1178ceb",
   deps           = { "lua", "patchelf", "desktop-file-utils" },
-  -- stock toolchain only accepts gz/xz (the old .tar.zst was packed
-  -- externally); zeta's extractor auto-detects compression either way
   build_system   = "custom",
   build_script   = "build-zeta.sh",
   test           = "test -x ${DESTDIR}/usr/bin/zeta"
     .. " && test -f ${DESTDIR}/usr/lib/zeta/zeta.lua"
     .. " && ! test -f ${DESTDIR}/usr/lib/zeta/lib/adopt.lua"
-    .. " && for f in ${DESTDIR}/usr/lib/zeta/zeta.lua ${DESTDIR}/usr/lib/zeta/lib/*.lua; do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
-    .. " && grep -q -- '-Delete' ${DESTDIR}/usr/bin/zeta"
+    -- Every shipped library file must parse, this is the check that
+    -- failed 2.5 outright over one missing comma. Recursive since the
+    -- quotes split put modules in lib/quotes/.
+    .. " && for f in $(find ${DESTDIR}/usr/lib/zeta -name '*.lua'); do lua -e \"assert(loadfile('$f'))\" || exit 1; done"
+    -- (the launcher is now a generic flag dispatcher, so -Delete only
+    -- needs to exist in cli.lua, asserted below)
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/bin/zeta"
     .. " && grep -q -- '-Delete' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"
     .. " && ! grep -q -- '-Remove' ${DESTDIR}/usr/lib/zeta/lib/cli.lua"
+    -- every command cli parses must be wired into the dispatch table:
+    -- 2.8-10 shipped -Inspect parsing without its dispatch entry and
+    -- died with "attempt to call a nil value" at zeta.lua:76.
+    .. " && grep -q 'inspect = function' ${DESTDIR}/usr/lib/zeta/zeta.lua"
+    -- regression guard: non-host roots must get a ROOTED ldconfig.
+    .. " && grep -q 'ldconfig -r' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
+    -- ... and /usr/lib must precede /lib in the generated ld.so.conf
+    -- (ec47921, Qt). Fixed-string so the backslash-n in the Lua source
+    -- is matched literally; the pre-swap text cannot contain this
+    -- pattern, so one clause covers both directions of a revert.
+    .. " && grep -qF '/usr/lib\\n/lib' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
+    -- ... and the file must be read before it is written (755e7d3), so
+    -- an existing wrong order is repaired rather than left alone by the
+    -- old create-once guard. Fixed-string for the quotes.
+    .. " && grep -qF 'io.open(ldconf, \"r\")' ${DESTDIR}/usr/lib/zeta/lib/commit.lua"
+    -- ... and the package -> construct registry rename must leave its
+    -- migration marker behind (a0a17bf), which is what stops a
+    -- half-moved state_dir from reporting an empty database. Fixed
+    -- string so the dot is literal.
+    .. " && grep -qF '.migrated' ${DESTDIR}/usr/lib/zeta/lib/db.lua"
+    -- ... and install hooks must be visible during -Transcend (4f23d72):
+    -- step_loud exists, and the four install sites call it. Fixed string
+    -- so the leading "function" pins the definition, not a mention.
+    .. " && grep -qF 'function log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/log.lua"
+    .. " && grep -qF 'log.step_loud' ${DESTDIR}/usr/lib/zeta/lib/builder.lua"
+    -- the trusted set that lets rust/gcc/firmware install without
+    -- --trust-thirdparty (5731dba)
+    .. " && grep -qF '\"zeta-monsters\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
+    .. " && grep -qF '\"extra-generators\"' ${DESTDIR}/usr/lib/zeta/lib/repo.lua"
+    -- the phased provide flow (3ca1681): pre_fetched is the cache-hit
+    -- mark that keeps cached payloads out of the download batch, and the
+    -- old per-item stage_now helper must stay gone — fixed strings, so a
+    -- revert fails one clause in each direction
+    .. " && grep -qF 'pre_fetched' ${DESTDIR}/usr/lib/zeta/lib/actions.lua"
+    .. " && ! grep -qF 'stage_now' ${DESTDIR}/usr/lib/zeta/lib/actions.lua"
     .. " && ${DESTDIR}/usr/bin/zeta -Help | grep -q 'Usage: zeta'",
+  -- Root at provide time; no-ops unless the legacy dirs are present.
+  install      = "db=\"${DESTDIR}/var/db/zeta\"; "
+    .. "if [ -d \"$db/dependencies\" ] && [ ! -d \"$db/dependents\" ]; then mv \"$db/dependencies\" \"$db/dependents\"; fi; "
+    .. "if [ -d \"$db/packages\" ] && [ ! -d \"$db/constructs\" ]; then mv \"$db/packages\" \"$db/constructs\"; fi",
 }

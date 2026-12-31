@@ -1,0 +1,120 @@
+-- blueman.recipe, 2.4.6: GTK+ Bluetooth manager
+-- (github.com/blueman-project/blueman, tag 2.4.6, GPL-3.0-or-later).
+--
+-- Chosen over the already installed gnome-bluetooth because this host runs
+-- the mango Wayland compositor rather than GNOME. gnome-bluetooth ships
+-- only libraries, typelibs, locales and bluetooth-sendto: the actual
+-- panel lives in gnome-control-center, which is not installed here. Before
+-- this package there was no Bluetooth manager UI at all, only
+-- bluetoothctl. The host has working Intel Bluetooth (8087:0a2a, hci0).
+--
+-- Autotools rather than meson. The release tarball ships a generated
+-- configure (verified present in the archive) and the README tells
+-- packagers to run ./configure && make && make install. blueman does carry
+-- meson.build files, but only for data/, module/ and po/, with no
+-- blueman/**/meson.build for the Python package, so meson would not
+-- install the application itself.
+--
+-- --with-bluetoothd-path is not optional here. The default is
+-- /usr/libexec/bluetoothd while this host's bluez installs to
+-- /usr/libexec/bluetooth/bluetoothd, and the wrong path silently breaks
+-- daemon detection at runtime rather than failing the build.
+--
+-- The two --with-systemd*=no flags trip configure.ac's AM_CONDITIONAL
+-- tests, so no unit files are generated at all. clean_stage would strip
+-- them anyway, but generating them only to delete them is wasteful, and
+-- clean_stage deliberately exempts the [D-BUS Service] activation files in
+-- data/configs/ which blueman does need for blueman-mechanism.
+--
+-- --disable-schemas-compile is what upstream explicitly asks packagers to
+-- pass; without it make install tries to compile schemas against the
+-- build host. post_install then compiles org.blueman.gschema.xml into the
+-- stage so the applet can read its settings after extract-only install.
+--
+-- --disable-thunar-sendto and --disable-settings-integration: both are
+-- default-on with no PKG_CHECK_EXISTS guard, unlike the caja, nemo and
+-- nautilus sendto options which disable themselves when their python
+-- bindings are absent. Neither Thunar nor XFCE/MATE settings exists here,
+-- so shipping their desktop entries would be dead weight.
+--
+-- --disable-runtime-deps-check skips configure's ifconfig/ip probe.
+-- Upstream offers that flag specifically for package maintainers, and the
+-- restricted build PATH is not where we want that decided.
+--
+-- CYTHONEXEC is set explicitly rather than left to configure's probe.
+-- When this was written the cython package in this index shipped no
+-- bin/ entry at all, so configure's AC_PATH_PROGS probe for
+-- cython3/cython found nothing and aborted, and pointing CYTHONEXEC at
+-- the module invocation was the workaround. cython has since been
+-- repackaged with usr/bin/cython and a cython3 alias, but the override
+-- is kept because it still does the same job while staying independent
+-- of PATH and of the entry point wrappers: module/Makefile.am runs
+-- `$(CYTHONEXEC) -o $@ $<`, which becomes
+-- `python3 -m cython -o _blueman.c _blueman.pyx`. path.run uses
+-- os.execute, so the single quotes survive the shell and configure
+-- receives CYTHONEXEC as one argument.
+--
+-- No systemd unit is installed, so blueman stays init-agnostic: the
+-- applet starts from the XDG autostart .desktop and the mechanism is
+-- D-Bus activated. The test enforces that rather than trusting it.
+--
+-- deps are the real closure, read off the staged payload rather than
+-- guessed. _blueman.so is the only ELF in the package and its NEEDED set
+-- is just libbluetooth.so.3, libgthread-2.0.so.0, libglib-2.0.so.0 and
+-- libc.so.6, which is bluez, glib and glibc. The rest are required by
+-- what the Python code does at import time: Applet.py does
+-- `from gi.repository import Gio, GLib, Gtk` and
+-- `from blueman.Functions import *`, and Functions.py imports cairo at
+-- module scope, so python-cairo is load-bearing, not optional. The
+-- shebang on every launcher is #!/usr/bin/python, so python is too.
+--
+-- gtk3 is declared once and brings cairo, gdk-pixbuf, pango and
+-- gobject-introspection transitively, so those are not repeated here.
+-- dbus and polkit are declared directly because blueman's own payload
+-- ships files belonging to those subsystems (org.blueman.*.service,
+-- org.blueman.Mechanism.conf, org.blueman.policy, blueman.rules), which
+-- would be inert without them.
+--
+-- networkmanager is deliberately absent. blueman/main/NetworkManager.py
+-- does import NM at module scope, but only the NMDUNSupport and
+-- NMPANSupport plugins reach it and PluginManager wraps
+-- importlib.import_module in `except ImportError: logging.error`, so a
+-- host without NetworkManager loses tethering, not the applet. Declaring
+-- it would drag in iwd, wpa_supplicant, dnsmasq and dhcpcd for an
+-- optional feature. libnotify is absent too: blueman notifies over the
+-- org.freedesktop.Notifications bus name with its own Gio proxy, and the
+-- `Notify(...)` call in gui/Notification.py is that method, not
+-- gi.repository.Notify.
+
+return {
+  name         = "blueman",
+  version      = "2.4.6",
+  summary      = "GTK+ Bluetooth manager",
+  url          = "https://github.com/blueman-project/blueman/releases/download/2.4.6/blueman-2.4.6.tar.xz",
+  sha256       = "c712a737f9855906684c074d166d4f10c7f165378af96612818bbffcfbf8e566",
+  deps         = { "glibc", "bluez", "glib", "dbus", "polkit", "gtk3",
+                   "python", "python-gobject", "python-cairo" },
+  build_system = "autotools",
+  configure_args = {
+    "--disable-schemas-compile",
+    "--with-bluetoothd-path=/usr/libexec/bluetooth/bluetoothd",
+    "--with-systemdsystemunitdir=no",
+    "--with-systemduserunitdir=no",
+    "--disable-runtime-deps-check",
+    "--disable-thunar-sendto",
+    "--disable-settings-integration",
+    "CYTHONEXEC='python3 -m cython'",
+  },
+  post_install = "glib-compile-schemas usr/share/glib-2.0/schemas",
+  -- The last two clauses are the init-agnostic rule made executable:
+  -- nothing under a systemd path, and every remaining *.service file must
+  -- be a D-Bus activation file, which is exactly clean_stage's exemption.
+  test         = "test -x ${DESTDIR}/usr/bin/blueman-applet"
+    .. " && test -x ${DESTDIR}/usr/bin/blueman-manager"
+    .. " && test -f ${DESTDIR}/usr/lib/python3.14/site-packages/_blueman.so"
+    .. " && test -f ${DESTDIR}/usr/share/glib-2.0/schemas/gschemas.compiled"
+    .. " && test -f ${DESTDIR}/usr/share/dbus-1/system-services/org.blueman.Mechanism.service"
+    .. " && test -f ${DESTDIR}/usr/share/polkit-1/actions/org.blueman.policy"
+    .. " && ! find ${DESTDIR} -path \"*systemd*\" -type f | grep -q ."
+    .. " && ! find ${DESTDIR} -name \"*.service\" -type f -exec grep -L -F \"[D-BUS Service]\" {} + | grep -q .",
+}

@@ -1,0 +1,56 @@
+-- qttools.recipe, 6.8.2-2: Qt 6 tools (linguist, qdbus, qtdiag), REBUILT
+-- against qtbase 6.8.2-4. The shipped payload is the OLDEST Qt build on the
+-- system (2026-08-08) while qtbase has since been rebuilt three times
+-- (-2 plugin relocation, -3 full rebuild, -4 FEATURE_vulkan=ON on 2026-11-28).
+-- It is not hypothetical damage: /usr/bin/qtdiag6 reliably SIGSEGVs
+-- (si_addr=nil inside QVariant::toBool, called from qtdiag6+0xb640) because
+-- a binary built against August private headers is running against the
+-- November qtbase. Same failure class as qtmultimedia 6.8.2-2.
+--
+-- FEATURE_assistant=OFF: assistant is the only qttools component with a git
+-- submodule (src/assistant/qlitehtml), and GitHub tag archives do not bundle
+-- submodules, so configure dies with "qlitehtml not found". assistant's own
+-- CMakeLists returns early on `if(NOT QT_FEATURE_assistant)` BEFORE touching
+-- the submodule, so turning the feature off is the supported way past it. It
+-- also matches the original payload, which shipped no assistant binary at all.
+--
+-- FEATURE_designer/pixeltool/distancefieldgenerator=OFF: these three
+-- auto-enable when Qt::Quick and Qt::Widgets are present, which they now are
+-- but were NOT in August, because qtdeclarative only landed 2026-11-27. Left
+-- on, the rebuild ships 386 files instead of the original 156 (designer,
+-- pixeltool, qdistancefieldgenerator and the QtDesigner headers). Switching
+-- them off keeps this a rebuild rather than a silent feature upgrade; the
+-- original file list has no Qt6Designer cmake and none of those binaries.
+--
+-- deps adds qtdeclarative as a genuine new edge, not padding: with
+-- Qt::QmlPrivate available, lupdate links Qt6Qml (its CMakeLists picks
+-- between `CONDITION TARGET Qt::QmlPrivate` and a fallback, with no feature
+-- to disable). In August qtdeclarative was absent, so lupdate took the
+-- fallback and shipped with no Qml dependency. The closure checker rejects
+-- the build until this is declared, which is it being correct.
+
+return {
+  name         = "qttools",
+  version      = "6.8.2-2",
+  summary      = "Qt 6 tools (linguist, qdbus, qtpaths)",
+  url          = "https://github.com/qt/qttools/archive/refs/tags/v6.8.2.tar.gz",
+  sha256       = "ead70f80f197fd746a5cbf57a8a2be6537cb0015a48361f108aa7e36d5a982fe",
+  deps         = { "glibc", "qtbase", "qtdeclarative" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DQT_BUILD_TESTS=OFF",
+                     "-DQT_BUILD_EXAMPLES=OFF",
+                     "-DQT_BUILD_BENCHMARKS=OFF",
+                     "-DQT_BUILD_DOCS=OFF",
+                     "-DBUILD_TESTING=OFF",
+                     "-DFEATURE_assistant=OFF",
+                     "-DFEATURE_designer=OFF",
+                     "-DFEATURE_pixeltool=OFF",
+                     "-DFEATURE_distancefieldgenerator=OFF" },
+  -- Assert the binaries the old payload shipped, so a silent drop of any of
+  -- them fails the build instead of shipping a regression.
+  test         = "test -x ${DESTDIR}/usr/bin/lrelease"
+    .. " && test -x ${DESTDIR}/usr/bin/lupdate"
+    .. " && test -x ${DESTDIR}/usr/bin/qdbus"
+    .. " && test -x ${DESTDIR}/usr/bin/qtdiag6",
+}

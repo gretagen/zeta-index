@@ -1,0 +1,100 @@
+-- tpm2-tools.recipe, 5.8: command line tools for the TPM 2.0, covering
+-- key creation, quoting, sealing, PCR management and FAPI operations.
+-- (github.com/tpm2-software/tpm2-tools, release tag 5.8.)
+--
+-- Source is the GitHub release tarball, which matters because it ships a
+-- generated configure (and aclocal.m4, Makefile.in). The git tree does
+-- not, so this stays on build_system = "autotools" instead of needing a
+-- custom bootstrap script. The tarball's timestamps are ordered
+-- correctly, configure is 70s newer than configure.ac and Makefile.in
+-- 72s newer than Makefile.am, so nothing triggers an autoreconf, which
+-- is just as well: configure.ac uses AX_IS_RELEASE, AX_CHECK_COMPILE_FLAG
+-- and friends from autoconf-archive, and that package is not installed
+-- here. They are already expanded into the shipped configure.
+--
+-- The -Werror trap does not apply to this release. The hardening block
+-- reads `AS_IF([test "x$ax_is_release" = "xno"],
+-- [add_hardened_c_flag([-Werror])])`, and AX_IS_RELEASE([dash-version])
+-- sets ax_is_release=yes whenever PACKAGE_VERSION has no dash. VERSION
+-- is 5.8, so the -Werror branch is skipped and gcc 16 only warns.
+--
+-- Man pages are pre-generated: the tarball ships 140 .1 files under
+-- man/man1 and configure's HAVE_MAN_PAGES conditional is just
+-- `test -d "${srcdir}/man/man1"`. asciidoc and pandoc are both absent
+-- from the host and neither is needed.
+--
+-- deps is the closure verdict. db_owners() is first-wins, so each soname
+-- was resolved against the installed database rather than assumed:
+-- libtss2-{esys,sys,mu,rc,tctildr,fapi} all belong to tpm2-tss,
+-- libcrypto.so.3 to openssl, libcurl.so.4 to curl, libefivar.so.1 to
+-- efivar and libc.so.6/libdl.so.2/ld-linux to glibc. efivar cannot be
+-- reached transitively, tpm2-tss declares curl, json-c, openssl,
+-- util-linux-libs and util-linux only, so it must be named directly.
+--
+-- efivar is not a free choice either. configure.ac defaults
+-- --with-efivar to auto, zeta's efivar 39 provides efivar.pc, so
+-- libefivar.so.1 ends up linked and HAVE_EFIVAR_GE_39 is set, the
+-- branch that matches the efivar 39 we shipped. FAPI likewise
+-- auto-enables because tss2-fapi.pc exists, which is why tss2 and the
+-- tss2_* symlinks appear. Both defaults were verified against this host
+-- rather than overridden, so no configure_arg disables anything.
+--
+-- configure_args carries one entry and it is a workaround, not a
+-- preference. Linking tss2 fails with
+-- `undefined reference to curl_global_init@CURL_OPENSSL_4` and friends.
+-- libtss2-fapi.so.1 records those as versioned references because
+-- upstream tpm2-tss builds against a curl that ships a symbol version
+-- script, but zeta's curl 8.14.1 ships libcurl with no version
+-- definition section at all, so objdump -T shows the curl symbols as
+-- `Base` and ld cannot match CURL_OPENSSL_4 to them. ldd already warns
+-- about this on the host, "no version information available (required
+-- by libtss2-fapi.so.1)", which is the runtime half of the same defect.
+--
+-- --allow-shlib-undefined tells ld to stop trying to resolve a shared
+-- library's own undefined references, and it was verified directly: a
+-- two line program linked against libtss2-fapi fails the same way
+-- without the flag and links and runs, exit 0, with it. The symbols do
+-- exist in libcurl, they are merely unversioned, so nothing is left
+-- dangling. The proper fix is to rebuild curl with its version script
+-- applied, which is a separate package since curl has no recipe here.
+-- Prefer removing this flag once curl is fixed.
+--
+-- License is BSD-2-Clause.
+
+return {
+  name         = "tpm2-tools",
+  version      = "5.8",
+  summary      = "Tools for the TPM 2.0 (Trusted Platform Module)",
+  url          = "https://github.com/tpm2-software/tpm2-tools/releases/download/5.8/tpm2-tools-5.8.tar.gz",
+  sha256       = "1cb73185cae814b4e15c7c2d0b22642d640faf48775f4156a1fd92edf84bef73",
+  deps         = { "glibc", "tpm2-tss", "openssl", "curl", "efivar" },
+  build_system = "autotools",
+  configure_args = { "LDFLAGS=-Wl,--allow-shlib-undefined" },
+  -- Upstream builds one dispatcher binary per family, tpm2 and tss2, and
+  -- install-exec-hook then symlinks every tool onto them, so the symlinks
+  -- are the real check that the tool table was populated. tss2_getinfo
+  -- pins the FAPI auto-detection. The bash completion path is the
+  -- fallback branch of PKG_CHECK_VAR, since bash-completion.pc is not
+  -- installed here.
+  --
+  -- The final assertion runs `tpm2 --help=no-man`. main() does
+  -- basename(argv[0]) before comparing with "tpm2", so an absolute path
+  -- is fine, and argc == 2 selects the branch that prints every
+  -- registered tool name to stderr and exits tool_rc_success. It is
+  -- deliberately not --version: show_version() calls
+  -- Tss2_TctiLdr_GetInfo, which would probe for a TPM, whereas this
+  -- branch returns before tpm2_tool_lookup ever runs. Starting the
+  -- binary at all is what proves every NEEDED entry resolved.
+  test         = "test -x ${DESTDIR}/usr/bin/tpm2"
+    .. " && test -x ${DESTDIR}/usr/bin/tss2"
+    .. " && test -L ${DESTDIR}/usr/bin/tpm2_getrandom"
+    .. " && test -L ${DESTDIR}/usr/bin/tpm2_quote"
+    .. " && test -L ${DESTDIR}/usr/bin/tpm2_pcrread"
+    .. " && test -L ${DESTDIR}/usr/bin/tpm2_createprimary"
+    .. " && test -L ${DESTDIR}/usr/bin/tss2_getinfo"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/tpm2.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/tpm2_getrandom.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/tss2_getinfo.1"
+    .. " && test -f ${DESTDIR}/usr/share/bash-completion/completions/tpm2_completion.bash"
+    .. " && ${DESTDIR}/usr/bin/tpm2 --help=no-man 2>&1 | grep -q '^getrandom$'",
+}
