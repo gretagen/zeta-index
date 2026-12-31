@@ -1,0 +1,29 @@
+-- kdeplasma-addons.recipe, 6.3.6: Plasma applets, runners, data
+-- engines and calendar plugins (stable plasma 6.3.6, GPL-2.0). The
+-- CMake find set plus linked targets: CalendarEvents comes from
+-- kdeclarative, Package from kpackage, PotdProvider is built in-tree by
+-- this very package, ICU is found and linked so icu joins the closure.
+-- Qt6WebEngineQuick and Quick3D are absent from the index so those
+-- addons skip themselves.
+
+return {
+  name           = "kdeplasma-addons",
+  version        = "6.3.6",
+  summary        = "Plasma applets, runners and data engines",
+  url            = "https://download.kde.org/stable/plasma/6.3.6/kdeplasma-addons-6.3.6.tar.xz",
+  sha256         = "2a739df8765d9e8e1839bff6370ce8533e0da32cba7d10a6c1c6016c9ed7efab",
+  deps           = { "glibc", "gcc", "qtbase", "qtdeclarative", "icu",
+                     "libplasma", "plasma5support", "kauth", "kconfig",
+                     "kconfigwidgets", "kcoreaddons", "kdbusaddons",
+                     "kdeclarative", "kglobalaccel", "kholidays", "ki18n",
+                     "kio", "kcmutils", "kjobwidgets",
+                     "knotifications", "kpackage", "krunner", "kservice",
+                     "kirigami-addons", "sonnet", "unitconversion",
+                     "kxmlgui" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DBUILD_TESTING=OFF",
+                     "-Wno-dev" },
+  test           = "find ${DESTDIR}/usr -name '*.so' -path '*plasma*' | grep -q ."
+    .. " && find ${DESTDIR}/usr/share -path '*plasmoids*' -type d | grep -q .",
+}

@@ -1,0 +1,21 @@
+-- opencolorio.recipe, 2.6.0: color management framework (github
+-- AcademySoftwareFoundation/OpenColorIO, tag v2.6.0, BSD-3-Clause).
+-- OCIO config/ACES support in Krita. tinyxml2 and yaml-cpp are its
+-- config parsers, lcms2 the ICC side; apps, GPU tests and python are
+-- switched off (ociodisplay would drag Qt in).
+
+return {
+  name           = "opencolorio",
+  version        = "2.6.0",
+  summary        = "Color management framework for visual effects",
+  url            = "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/refs/tags/v2.6.0.tar.gz",
+  sha256         = "784ac37bde5b9c6e5dc15f23d1235bd1452d376cdc03627d6d6dd310f375a735",
+  deps           = { "glibc", "gcc", "tinyxml2", "yaml-cpp", "lcms2",
+                     "imath", "expat" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF", "-DOCIO_BUILD_APPS=OFF",
+                     "-DOCIO_BUILD_GPU_TESTS=OFF", "-DOCIO_BUILD_PYTHON=OFF" },
+  test           = "test -f ${DESTDIR}/usr/include/OpenColorIO/OpenColorTypes.h"
+    .. " && test -f ${DESTDIR}/usr/lib/cmake/OpenColorIO/OpenColorIOConfig.cmake",
+}

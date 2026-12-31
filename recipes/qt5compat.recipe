@@ -1,0 +1,44 @@
+-- qt5compat.recipe, 6.8.2-2: Qt 5 compatibility libraries for Qt 6, REBUILT against qtbase 6.8.2-4.
+--
+-- Why: this module's payload was built 2026-10-22, but qtbase moved to 6.8.2-4
+-- on 2026-11-28 (FEATURE_vulkan=ON) and qtdeclarative to 6.8.2-2 the same
+-- day. Qt exposes QRhi and friends as Qt_6_PRIVATE_API, which is explicitly
+-- not ABI stable, so a module compiled against the older private headers can
+-- misbehave against the current ones. Two such failures are already proven on
+-- this system: qtmultimedia 6.8.2-2 (plasmashell SIGSEGV at si_addr=0x88 in
+-- QRhi::addCleanupCallback) and qttools 6.8.2-2 (qtdiag6 SIGSEGV in
+-- QVariant::toBool). This rebuild removes the skew rather than waiting for the
+-- next one to show up as a crash.
+--
+-- Deps copied verbatim from the proven 6.8.2 manifest; configure flags match
+-- the qtbase/qtdeclarative recipes (tests, examples, benchmarks and docs off).
+--
+-- Known payload delta (deliberate, worth reviewing): this rebuild compiles
+-- the ICU codec backend where the shipped build compiled the iconv one.
+-- src/core5/CMakeLists.txt picks qicucodec.cpp under
+-- `QT_FEATURE_icu AND QT_FEATURE_textcodec`, and the iconv plus big-codec
+-- sources (qbig5codec/qeucjpcodec/qeuckrcodec/qgb18030codec/qjiscodec/
+-- qjpunicode/qsjiscodec/qiconvcodec) only under `NOT QT_FEATURE_icu`. So the
+-- old payload had ICU undetected at build time and this one finds it. The
+-- trade is 8 private headers out for 1 in: every shared library and QML
+-- plugin is byte-for-byte the same set, and ICU is upstream's preferred path
+-- for those legacy CJK encodings, so the capability is preserved rather than
+-- dropped. Forcing iconv back would mean passing -DFEATURE_icu=OFF to fight
+-- feature detection, which is the wrong direction for a rebuild.
+
+return {
+  name         = "qt5compat",
+  version      = "6.8.2-2",
+  summary      = "Qt 5 compatibility libraries for Qt 6",
+  url          = "https://github.com/qt/qt5compat/archive/refs/tags/v6.8.2.tar.gz",
+  sha256       = "9b78a025f17d65eb826ee153f167546e6c12790235d75b7f4fcd03c166d9c689",
+  deps         = { "glibc", "qtbase", "qtdeclarative" },
+  build_system = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DQT_BUILD_TESTS=OFF",
+                     "-DQT_BUILD_EXAMPLES=OFF",
+                     "-DQT_BUILD_BENCHMARKS=OFF",
+                     "-DQT_BUILD_DOCS=OFF",
+                     "-DBUILD_TESTING=OFF" },
+  test         = "test -e ${DESTDIR}/usr/lib/libQt6Core5Compat.so.6",
+}

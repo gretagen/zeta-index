@@ -1,0 +1,51 @@
+-- efivar.recipe, 39: read and write EFI variables, plus the libefivar,
+-- libefiboot and libefisec libraries they share.
+-- (github.com/rhboot/efivar, tag 39, LGPL-2.1-or-later, SPDX confirmed on
+-- src/efivar.c).
+--
+-- Tag 39 is the newest stable. The repo also has a 40.rc1 tag, which is a
+-- release candidate and therefore not packaged.
+--
+-- No release assets are published (the GitHub release has an empty assets
+-- list), so the source is the auto-generated tag tarball. There is no
+-- .gitmodules, so that tarball is complete, and it extracts to efivar-39/.
+--
+-- build_system = "custom", not "make". builder.lua's make branch runs
+-- `make -j<n> <args>` followed by `make install DESTDIR=...` with no args,
+-- so anything in configure_args reaches the build but silently not the
+-- install. efivar needs LIBDIR=/usr/lib in both, so the script does it
+-- explicitly. See build-efivar.sh for why LIBDIR matters.
+--
+-- This host is UEFI with efivarfs mounted, so the packaged binary is
+-- directly runnable here, and the test exercises it rather than only
+-- checking files exist.
+--
+-- deps is exactly { "glibc" }. src/Makefile shows libefivar.so and efivar
+-- link only `dl`, and efisecdb links `efivar efisec dl`, all of which are
+-- glibc or this package's own payload (libefivar.so.1, libefisec.so.1,
+-- libefiboot.so.1 ship here). The one target that needs pthread is
+-- thread-test, and install filters `%-test` out of BINTARGETS, so no
+-- pthread ever reaches the payload. There is no openssl either, despite
+-- efisecdb handling signature databases.
+
+return {
+  name         = "efivar",
+  version      = "39",
+  summary      = "EFI variables storage tool and library",
+  url          = "https://github.com/rhboot/efivar/archive/refs/tags/39.tar.gz",
+  sha256       = "c9edd15f2eeeea63232f3e669a48e992c7be9aff57ee22672ac31f5eca1609a6",
+  deps         = { "glibc" },
+  build_system = "custom",
+  build_script = "build-efivar.sh",
+  -- Running the staged efivar at all proves libefivar.so.1 resolves under
+  -- LD_LIBRARY_PATH, since the binary is dynamically linked against it.
+  -- Output is piped to grep so the gate does not depend on efivar's own
+  -- exit code for --help, the same trick cpufetch.recipe uses.
+  test         = "test -x ${DESTDIR}/usr/bin/efivar"
+    .. " && test -x ${DESTDIR}/usr/bin/efisecdb"
+    .. " && test -f ${DESTDIR}/usr/lib/libefivar.so.1"
+    .. " && test -f ${DESTDIR}/usr/lib/libefisec.so.1"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/efivar.pc"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/efivar.1"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib ${DESTDIR}/usr/bin/efivar --help 2>&1 | grep -qi usage",
+}

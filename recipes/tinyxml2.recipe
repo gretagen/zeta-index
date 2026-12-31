@@ -1,0 +1,18 @@
+-- tinyxml2.recipe, 11.0.0: XML parser library (github leethomason/
+-- tinyxml2, tag 11.0.0, zlib-likes). Pulled in by OpenColorIO.
+
+return {
+  name           = "tinyxml2",
+  version        = "11.0.0",
+  summary        = "Simple, small, efficient C++ XML parser",
+  url            = "https://github.com/leethomason/tinyxml2/archive/refs/tags/11.0.0.tar.gz",
+  sha256         = "5556deb5081fb246ee92afae73efd943c889cef0cafea92b0b82422d6a18f289",
+  deps           = { "glibc", "gcc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DBUILD_TESTING=OFF", "-Dtinyxml2_BUILD_TESTING=OFF",
+                     "-Dtinyxml2_SHARED_LIBS=ON" },
+  test           = "test -f ${DESTDIR}/usr/include/tinyxml2.h"
+    .. " && test -f ${DESTDIR}/usr/lib/libtinyxml2.so"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/tinyxml2.pc",
+}

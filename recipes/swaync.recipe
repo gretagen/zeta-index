@@ -1,0 +1,66 @@
+-- swaync.recipe, 0.12.7: SwayNotificationCenter, a GTK4 and libadwaita
+-- notification daemon for wlroots compositors, by ErikReider. This is
+-- the package the whole chain existed for: src/meson.build hard-requires
+-- gee-0.8 >= 0.20.6 and gtk4-layer-shell-0 >= 1.0.4, neither of which
+-- was in the index, so libgee 0.20.8 and gtk4-layer-shell 1.3.0 were
+-- packed first.
+--
+-- -Dsystemd-service=false is the invariant that matters. Upstream
+-- defaults it to true and would install a user unit either to the
+-- systemd-detected path or to lib/systemd/user; every package here has
+-- to stay init-agnostic, and clean_stage stripping it afterwards would
+-- only mask the problem rather than fix it. systemd is not present at
+-- configure time anyway, but the flag is what makes the intent explicit
+-- rather than incidental.
+--
+-- --sysconfdir=/etc because meson's FHS default already lands the
+-- shipped defaults at etc/xdg/swaync, and 15 packages in this index own
+-- etc/xdg files. It is passed rather than relied on so a future change
+-- to meson's default cannot silently relocate the config to /usr/etc,
+-- where the usr/etc mirror hook would treat it differently.
+--
+-- No --libdir here, unlike build-dbus.sh and build-gdkmm.sh: swaync
+-- installs no shared libraries at all, only two executables, so libdir
+-- would be a no-op that only obscures the flags that do something.
+--
+-- deps is the closure verdict, first owner wins. swaync links pango,
+-- cairo, gdk-pixbuf and graphene directly rather than only through
+-- gtk4, but gtk4's own declared deps already list all four, so they are
+-- reachable transitively and are not repeated here. gobject-introspection
+-- and scdoc stay undeclared, they are build-only.
+
+return {
+  name         = "swaync",
+  version      = "0.12.7",
+  summary      = "GTK4 notification daemon for Sway and other wlroots compositors",
+  url          = "https://github.com/ErikReider/SwayNotificationCenter/archive/refs/tags/v0.12.7.tar.gz",
+  sha256       = "eb9bf1a6731815431faa4a1745242a6fb86db880bbae74c32daf58a787e22009",
+  deps         = { "glibc", "glib", "gtk4", "libadwaita", "libjson-glib",
+                   "wayland", "pulseaudio", "libgee", "gtk4-layer-shell" },
+  build_system = "meson",
+  configure_args = { "--sysconfdir=/etc", "--buildtype=release",
+                     "-Dsystemd-service=false" },
+  test         = "test -x ${DESTDIR}/usr/bin/swaync"
+    .. " && test -x ${DESTDIR}/usr/bin/swaync-client"
+    -- The first clause asserts the exit code the pipeline would swallow,
+    -- since a pipe reports grep's status rather than swaync's. --version
+    -- returns from the argument parser before print_startup_info,
+    -- ConfigModel.init, Gtk.init or any D-Bus connection, so running it
+    -- inside a build is safe even though swaync is a daemon.
+    .. " && ${DESTDIR}/usr/bin/swaync --version >/dev/null"
+    .. " && ${DESTDIR}/usr/bin/swaync --version | grep -q '0.12.7'"
+    -- Man pages come from scdoc, so assert all three rather than one.
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/swaync.1"
+    .. " && test -f ${DESTDIR}/usr/share/man/man5/swaync.5"
+    .. " && test -f ${DESTDIR}/usr/share/man/man1/swaync-client.1"
+    -- The pieces a running daemon actually needs: its GSettings schema
+    -- (compiled on commit by zeta's glib-compile-schemas hook) and the
+    -- two D-Bus activation services.
+    .. " && test -f ${DESTDIR}/usr/share/glib-2.0/schemas/org.erikreider.swaync.gschema.xml"
+    .. " && test -f ${DESTDIR}/usr/share/dbus-1/services/org.erikreider.swaync.service"
+    .. " && test -f ${DESTDIR}/etc/xdg/swaync/config.json"
+    -- Init-agnostic invariant. clean_stage would strip a unit even if
+    -- -Dsystemd-service=false regressed, so this cannot go red on its
+    -- own, but it keeps the requirement visible in the payload itself.
+    .. " && ! test -e ${DESTDIR}/usr/lib/systemd/user/swaync.service",
+}

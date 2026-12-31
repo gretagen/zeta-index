@@ -1,0 +1,26 @@
+-- cli11.recipe, 2.7.2: header-only C++ command line parser
+-- (github.com/CLIUtils/CLI11, tag v2.7.2, BSD-3-Clause). Hard build
+-- dependency of quickshell (find_package(CLI11 CONFIG REQUIRED)).
+-- Header-only, no ELF, so deps is empty like nlohmann-json. Tests,
+-- examples and docs off; what ships is include/CLI11 plus the CMake
+-- package config quickshell resolves.
+
+return {
+  name           = "cli11",
+  version        = "2.7.2",
+  summary        = "Header-only C++ command line parser",
+  url            = "https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.7.2.tar.gz",
+  sha256         = "46eef3101da70852ec7af026e09d485ccee81813331c8c6052d39344443b83da",
+  deps           = {},
+  build_system   = "cmake",
+  configure_args = {
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCLI11_BUILD_TESTS=OFF",
+    "-DCLI11_BUILD_EXAMPLES=OFF",
+    "-DCLI11_BUILD_DOCS=OFF",
+  },
+  test           = "test -f ${DESTDIR}/usr/include/CLI/CLI.hpp"
+    .. " && test -f ${DESTDIR}/usr/include/CLI/impl/App_inl.hpp"
+    .. " && test -f ${DESTDIR}/usr/share/cmake/CLI11/CLI11Config.cmake"
+    .. " && test -f ${DESTDIR}/usr/share/cmake/CLI11/CLI11Targets.cmake",
+}

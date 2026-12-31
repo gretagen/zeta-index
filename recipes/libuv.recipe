@@ -1,0 +1,33 @@
+-- libuv.recipe, 1.53.0: multi-platform async I/O library, polybar's
+-- event loop (MIT, same version Arch ships). The CMake build both
+-- generates and installs libuv.pc, which is the point: polybar's
+-- FindLibUV module runs pkg_check_modules(libuv REQUIRED), and the
+-- libuv already floating around on this host ships no .pc file at all,
+-- so nothing could find it. Tests are off, they build their own gtest.
+--
+-- Pure C, so deps are glibc alone, the convention jsoncpp (C++) breaks
+-- with its gcc/libgcc/libstdc++ triple. readelf on libuv's own .so
+-- shows libc only: the nsl entry in Arch's dep list belongs to a
+-- Solaris branch of CMakeLists.txt.
+--
+-- CMAKE_INSTALL_LIBDIR=lib because GNUInstallDirs picks lib64 here and
+-- pkg-config only searches /usr/lib/pkgconfig: the .pc file has to
+-- land where pkg-config looks, which is where every autotools package
+-- in this index already puts it.
+
+return {
+  name           = "libuv",
+  version        = "1.53.0",
+  summary        = "Multi-platform support library with a focus on asynchronous I/O",
+  url            = "https://dist.libuv.org/dist/v1.53.0/libuv-v1.53.0.tar.gz",
+  sha256         = "cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64",
+  deps           = { "glibc" },
+  build_system   = "cmake",
+  configure_args = { "-DCMAKE_BUILD_TYPE=Release",
+                     "-DCMAKE_INSTALL_LIBDIR=lib",
+                     "-DLIBUV_BUILD_TESTS=OFF",
+                     "-Wno-dev" },
+  test           = "test -f ${DESTDIR}/usr/include/uv.h"
+    .. " && find ${DESTDIR}/usr -name 'libuv.so*' | grep -q ."
+    .. " && find ${DESTDIR}/usr -name 'libuv.pc' | grep -q .",
+}

@@ -1,12 +1,12 @@
 return {
   name    = "libvpx",
-  version = "12.0.0",
-  summary = "VP8/VP9 video codec",
-  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/libvpx/libvpx-12.0.0.tar.gz",
-  sha256  = "a95aa6b7b4a20aa5ca7f82d3377836bcb6a4a295a51428a5c589e9f55f943076",
-  deps    = { "glibc" },
+  version = "1.17.0",
+  summary = "VP8/VP9 codec library (webm)",
+  url     = "https://raw.githubusercontent.com/gretagen/zeta-constructs/refs/heads/main/packages/libvpx/libvpx-1.17.0.tar.gz",
+  sha256  = "3022ce71fa22abec7fa6c86f3c726a4182e755c988f27312665698e389010a62",
+  deps    = { "glibc", "gcc" },
   archive = { strip = 1 },
   test    = function(p)
-    p:run("test -f " .. p.install_root .. "/usr/lib/libvpx.so.12")
+    p:run("grep -q 'Version: 1.17.0' " .. p.install_root .. "/usr/lib/pkgconfig/vpx.pc && test -f " .. p.install_root .. "/usr/include/vpx/vpx_decoder.h && test -f " .. p.install_root .. "/usr/lib/libvpx.so")
   end,
 }
