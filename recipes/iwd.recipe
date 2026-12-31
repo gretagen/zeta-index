@@ -1,0 +1,61 @@
+-- iwd.recipe — 3.12-1: iNet Wireless Daemon, rebuilt as a proper
+-- construct binary. The previous manifest carried a build function
+-- (configure/make/install ran at provide time), so every target
+-- machine source-built iwd and failed without a full build env
+-- ("Readline library is required" — PKG_CHECK_MODULES couldn't see
+-- readline.pc); it also bypassed clean_stage. Now: built once here,
+-- installs everywhere are extract-only. Same configure flags as the
+-- old build fn (--localstatedir=/var keeps /usr/var out; external
+-- ell; no man pages).
+--
+-- 3.12-1 fixes two things the first recipe pass got wrong:
+--
+-- 1. The payload shipped NO systemd units, while the dbus activation
+--    file still says SystemdService=iwd.service — so every iwctl/iwtui
+--    attempt died with "Launch helper exited with unknown return code
+--    1" (journal-confirmed). Units install by default
+--    (enable_systemd_service is on unless explicitly disabled), so
+--    they come back with the custom build script, and the test below
+--    pins usr/lib/systemd/system/iwd.service against this ever
+--    regressing again.
+--
+-- 2. configure died with "Readline library is required": readline.pc
+--    carries Requires.private: tinfo and NEITHER libtinfo NOR ncurses
+--    ships tinfo.pc here (ncurses only has the wide tinfow.pc), so
+--    pkg-config rejects readline outright. The build script drops a
+--    minimal build-scoped tinfo.pc (the libtinfo.so.6 it describes is
+--    installed) into PKG_CONFIG_PATH — the same build-tree-only shadow
+--    trick the g-ir-scanner workaround uses. Shipping tinfo.pc from
+--    libtinfo itself would be the systemic fix; until then every
+--    readline-consuming build needs this.
+--
+-- configure only checks D-Bus/systemd *directory paths*, no extra libs
+-- needed beyond readline.
+--
+-- clean_stage = false: the toolchain's clean_stage strips every unit
+-- file (usr/lib/systemd, *.service), but this box runs systemd as PID1
+-- and nacelle's sysmd-services contract says "unit files ship with the
+-- package; the generator only toggles enablement" — the dbus
+-- activation file delegates to SystemdService=iwd.service, so without
+-- usr/lib/systemd/system/iwd.service there is no way to reach the
+-- daemon at all. iwd's payload contains nothing else the guard would
+-- reject (dbus files, binaries, /etc/iwd).
+
+return {
+  name         = "iwd",
+  version      = "3.12-1",
+  summary      = "Wireless daemon (iNet Wireless Daemon)",
+  url          = "https://deb.debian.org/debian/pool/main/i/iwd/iwd_3.12.orig.tar.xz",
+  sha256       = "d89a5e45c7180170e19be828f9e944a768c593758094fc57a358d0e7c4cb1a49",
+  deps         = { "glibc", "ell", "readline" },
+  build_system = "custom",
+  build_script = "build-iwd.sh",
+  clean_stage  = false,
+  post_install = "mkdir -p etc/iwd",
+  test         = "test -x ${DESTDIR}/usr/libexec/iwd"
+    .. " && test -x ${DESTDIR}/usr/bin/iwctl"
+    .. " && test -d ${DESTDIR}/etc/iwd"
+    -- the units the dbus activation file delegates to (3.12-1)
+    .. " && test -f ${DESTDIR}/usr/lib/systemd/system/iwd.service"
+    .. " && ! strings ${DESTDIR}/usr/libexec/iwd | grep -q /usr/var",
+}

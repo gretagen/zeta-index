@@ -1,0 +1,26 @@
+-- xapp.recipe — 3.4.5: common library for the X-Apps project
+-- (github linuxmint/xapp, GPL-3.0/LGPL-3.0). Meson with docs enabled
+-- as Arch builds it; the python modules get byte-compiled afterwards
+-- because meson does not implement autotools' py-compile (the -s flag
+-- keeps the stage prefix out of the recorded paths). vala and
+-- gobject-introspection must be on the build host.
+
+return {
+  name           = "xapp",
+  version        = "3.4.5",
+  summary        = "Common library for the X-Apps project (xapp)",
+  url            = "https://github.com/linuxmint/xapp/archive/refs/tags/3.4.5.tar.gz",
+  sha256         = "9a1af2a88ca01a30e5bce197494409929e0e8884985b10b1f4b8f0bbba9450ce",
+  deps           = { "bash", "cairo", "libdconf", "gdk-pixbuf", "glib", "glibc",
+                     "gtk-layer-shell", "gtk3", "hicolor-icon-theme",
+                     "libdbusmenu-gtk3", "gcc", "libgnomekbd", "libX11", "pango",
+                     "python", "python-gobject", "python-setproctitle", "wayland",
+                     "xapp-symbolic-icons" },
+  build_system   = "custom",
+  build_script   = "build-xapp.sh",
+  test           = "ls ${DESTDIR}/usr/lib/libxapp.so* | grep -q ."
+    -- python side ships as a GI override, plus the typelib the scanner
+    -- wrapper produced
+    .. " && test -f $(echo ${DESTDIR}/usr/lib/python*/site-packages)/gi/overrides/XApp.py"
+    .. " && ls ${DESTDIR}/usr/lib/girepository-1.0/ | grep -q XApp",
+}

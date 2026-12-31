@@ -1,0 +1,21 @@
+-- libvorbis.recipe, 1.3.7: Vorbis audio codec libraries (xiph.org,
+-- BSD-like). Same story as libogg: the old payload had only the three
+-- .so files, no vorbis/*.h and no vorbis.pc, which blocks every
+-- encoder/consumer build (LMMS ogg export among them). Builds against
+-- the libogg recipe's headers via pkg-config. SONAMEs (libvorbis.so.0,
+-- libvorbisfile.so.3, libvorbisenc.so.2) are unchanged.
+
+return {
+  name         = "libvorbis",
+  version      = "1.3.7",
+  summary      = "Vorbis audio codec libraries",
+  url          = "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz",
+  sha256       = "0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab",
+  deps         = { "glibc", "gcc", "libogg" },
+  build_system = "autotools",
+  configure_args = { "--disable-examples" },
+  test         = "test -f ${DESTDIR}/usr/lib/libvorbis.so.0"
+    .. " && test -f ${DESTDIR}/usr/include/vorbis/codec.h"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/vorbis.pc"
+    .. " && test -f ${DESTDIR}/usr/lib/pkgconfig/vorbisenc.pc",
+}

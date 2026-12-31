@@ -1,0 +1,27 @@
+-- mpg123 1.33.7: MPEG audio decoder, libmpg123 + libout123 + mpg123
+-- CLI. Replaces the old libs-only payload (3 .so files, no pc, no
+-- headers), which left gst-plugins-good's ext/mpg123 disabled and
+-- with it the system's only MP3 *decoder* plugin (lame only
+-- encodes). Official mpg123.de tarball ships a pre-generated
+-- configure. Output drivers are auto-detected (pulse is on the
+-- host); the build script verifies what actually linked.
+
+return {
+  name         = "mpg123",
+  version      = "1.33.7",
+  summary      = "MPEG audio decoder library and player",
+  url          = "https://mpg123.de/download/mpg123-1.33.7.tar.bz2",
+  sha256       = "31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee",
+  -- deps: pulse (default-ish audio) plus the four extra output
+  -- drivers mpg123's auto-detection linked against ambient libs:
+  -- closure demands each declared (all are indexed)
+  deps         = { "glibc", "gcc", "pulseaudio", "sdl2", "openal",
+                   "portaudio", "sndio" },
+  build_system = "autotools",
+  -- staged mpg123 can't find its own libout123.so (in stage/usr/lib,
+  -- not on the loader path), hence LD_LIBRARY_PATH for the version run
+  test         = "test -x ${DESTDIR}/usr/bin/mpg123"
+    .. " && LD_LIBRARY_PATH=${DESTDIR}/usr/lib"
+    .. " ${DESTDIR}/usr/bin/mpg123 --version | grep -q '1.33.7'"
+    .. " && grep -q 'Version: 1.33.7' ${DESTDIR}/usr/lib/pkgconfig/libmpg123.pc",
+}

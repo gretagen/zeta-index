@@ -1,0 +1,28 @@
+-- firefox.recipe, 162.0: release-channel Mozilla Firefox as an official
+-- en-US binary repack, matching the 153.0.3 payload this replaces
+-- (firefox/ remapped to usr/lib/firefox, launcher symlink, desktop entry).
+-- No compilation: build-firefox.sh only rearranges what Mozilla ships, so
+-- an update is a version + sha256 bump here. sha256 comes from Mozilla's
+-- SHA256SUMS for the 162.0 linux-x86_64 en-US tarball.
+-- archive_format xz: the payload is ~90 MiB, gz would exceed the 100 MiB
+-- threshold in recipe.lua.
+
+return {
+  name           = "firefox",
+  version        = "162.0",
+  summary        = "Mozilla Firefox web browser (standalone build)",
+  url            = "https://archive.mozilla.org/pub/firefox/releases/162.0/linux-x86_64/en-US/firefox-162.0.tar.xz",
+  sha256         = "3cd015b2a42a2ae679680bfc711c3fcc1e18efc76c0c1a91e3a020b5a1747c03",
+  deps           = {
+    "glibc", "alsa-lib", "at-spi2-core", "cairo", "fontconfig", "freetype",
+    "gdk-pixbuf", "glib", "glycin", "gtk3", "libX11", "libXcomposite",
+    "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXrandr",
+    "libXrender", "libxcb", "pango", "pciutils",
+  },
+  build_system   = "custom",
+  build_script   = "build-firefox.sh",
+  archive_format = "xz",
+  test           = "test -x ${DESTDIR}/usr/bin/firefox"
+    .. " && test -f ${DESTDIR}/usr/lib/firefox/application.ini"
+    .. " && ${DESTDIR}/usr/lib/firefox/firefox --version | grep -q 162.0",
+}
