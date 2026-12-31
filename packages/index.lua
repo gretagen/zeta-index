@@ -1006,6 +1006,7 @@ return {
   { name = "pulseplayer", version = "0.1.0", summary = "Terminal music player TUI (Textual, mpv, CAVA visualizer)", file_hash = "0e199f2b11ab54ccc1a5aa7f0f728624cc32ac736d33b3f278764b152592f659" },
   { name = "pwvucontrol", version = "0.5.3", summary = "PipeWire volume control applet (GTK4/libadwaita)", file_hash = "58d4829afa0711b6ee0b75410392ce3457730673193da6d0f7d54b7f570abdb2" },
   { name = "python", version = "3.14.7", summary = "The Python programming language", file_hash = "6836fdef2d909309cfb638def1200c0adc5bc6c8d6fbd28e2f4c27ac95ad770f" },
+  { name = "python-annotated-types", version = "0.8.0", summary = "Reusable constraints for type annotations (Python module)", file_hash="db4f0c6a10f2c206c16121330ba753649f56990cc5f250fd40065af8308d3434" },
   { name = "python-argcomplete", version = "3.9.3", summary = "Shell completion for argparse (Python module)", file_hash = "f7badf1691946f3fafae9dbf98a63c007fba2a2c8ec15c7dd35756db11811069" },
   { name = "python-base58", version = "2.1.1", summary = "Base58 and Base58Check encoding (Python module)", file_hash = "ec8c2f3004baabb602398535a10d279c5f51d8ff7a6ad1e62808dcb80422c867" },
   { name = "python-cairo", version = "1.29.2", summary = "Python bindings for cairo", file_hash = "e7d200827a4731462feb824524954938242385d9505364e04711028fad8e1e72" },
