@@ -238,7 +238,7 @@ return {
   { name = "gnutls", version = "30.42.0-2", summary = "TLS library", file_hash = "285883453f5dc24df26c25365541b4528b6b537f6a7b78b9a94f109f3f8d50c5" },
   { name = "gobject-introspection", version = "1.86.0", summary = "GObject introspection data and tooling", file_hash = "c4b10ba02bb8ea5dc1dd78037332cff06d74edab01820d73fd62ab1491c23818" },
   { name = "gobject-introspection-runtime", version = "1.86.0", summary = "Introspection system for GObject-based libraries - runtime", file_hash = "7c6d1bc60f809249d233be1ab0d9e30f428c13c8000fc13c9bcc5360ae8a7883" },
-  { name = "golang", version = "1.27.3", summary = "Go compiler and standard toolchain", file_hash = "8dc22110ee6480d056f91f9e07890acb8a332d550f49cf5efbb292ec7692e330" },
+  { name = "golang", version = "1.27.5", summary = "Go compiler and standard toolchain", file_hash = "18d0ad80a658583df22eac54716d75b79edb2baaac96c5bde5c5966712df0a32" },
   { name = "gpgme", version = "2.1.0", summary = "Library providing access to GnuPG crypto functions", file_hash = "ba734177816c9447c2f2cd5f6ef45f9614c11dc87a1d9107fd750c9819399c98" },
   { name = "gpgmepp", version = "2.2.0", summary = "C++ bindings for GPGME", file_hash = "060aa1d296cabaab788e3bb1e17b13fa78eb15742825ff4c28f20451d4a87e04" },
   { name = "graphene", version = "1.10.8-3", summary = "Thin layer of math types for graphic libraries (required by GTK4)", file_hash = "e4964e22dcb6f659f7e5a85a6e2e93f58356882fc1879f59ade02bc771922277" },

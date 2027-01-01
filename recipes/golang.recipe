@@ -1,4 +1,4 @@
--- golang.recipe — 1.27.3: official Go toolchain from go.dev (prebuilt
+-- golang.recipe — 1.27.5: official Go toolchain from go.dev (prebuilt
 -- bootstrap-style distribution; no compilation needed). The whole tree
 -- lands at /usr/lib/go with relative symlinks from /usr/bin — the go
 -- binary re-derives GOROOT from its own /proc/self/exe path, so no
@@ -7,10 +7,10 @@
 
 return {
   name         = "golang",
-  version      = "1.27.3",
+  version      = "1.27.5",
   summary      = "Go compiler and standard toolchain",
-  url          = "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
-  sha256       = "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
+  url          = "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+  sha256       = "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
   deps         = { "glibc" },
   build_system = "custom",
   build_script = "build-golang.sh",
