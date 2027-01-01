@@ -827,6 +827,8 @@ return {
   { name = "lxsession", version = "0.5.6", summary = "LXDE session manager (Arch binary)", file_hash = "b28953b991447ebab7c836afa37eaf595ae1a473a2dfefa04e15d81f643bd5b9" },
   { name = "lxtask", version = "0.1.12", summary = "LXDE task manager (Arch binary)", file_hash = "ed1c9fd24a8c1b00a3e13cd5a0de80542871ef9a1e179929839f71ff598d3681" },
   { name = "ly", version = "1.0.3", summary = "TUI display manager (pam + xcb)", file_hash = "e44acb54647339c29eb75315c323a9c6550c579acd68496d357315173352da31" },
+  { name = "lynucks-hal", version = "7.4.0", summary = "Lynucks 7.4.0-hal system kernel (modules and initramfs included)", file_hash = "5118ad6833043aa5db5eaab6788df7409282b8c7040d05f25af562e34ce6bbe9" },
+  { name = "lynucks-hal-headers", version = "7.4.0", summary = "Prepared 7.4.0-hal kernel tree for out-of-tree module builds", file_hash = "e02d10f877981fc465cf1d76b4acb404839c6bbe8a4e069e351594e5c8329dd0" },
   { name = "lz4", version = "1.10.0", summary = "LZ4 compression library", file_hash = "4d10ec075b680dd02c0278ff0914cfd9b455bd885ee9c28dcf25e94edd6d7b42" },
   { name = "lzlib", version = "1.12", summary = "LZ-compression library (lzip runtime)", file_hash = "fafb6355c098f42f4e81491526270c51c673287b15776010994876d02728de10" },
   { name = "lzo", version = "2.10", summary = "Portable lossless data compression library (liblzo2)", file_hash = "13612c3aed3c9e9df6f6fe490c90b0bc59135bb2535cce2695b8da7851b22b28" },
